@@ -37,6 +37,11 @@ class PublisherTest : public ::testing::Test
 
 TEST_F(PublisherTest, TestReadAndWrite)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_data_publishing");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "PublisherImpl publishes received data to the shared-memory channel.");
     // For given shared memory path create publisher
     auto publisher = PublisherImpl<test::FakeTimeInfo, test::FakeTimeInfoIpc>("some_machine", shared_memory_path_);
 
@@ -55,6 +60,10 @@ TEST_F(PublisherTest, TestReadAndWrite)
 
 TEST_F(PublisherTest, TestWriteWithoutInit)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_data_publishing");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "error-guessing");
+    ::testing::Test::RecordProperty("Description", "PublisherImpl does not publish data before it is initialized.");
     // For given shared memory path create publisher
     auto publisher = PublisherImpl<test::FakeTimeInfo, test::FakeTimeInfoIpc>("some_machine", shared_memory_path_);
 

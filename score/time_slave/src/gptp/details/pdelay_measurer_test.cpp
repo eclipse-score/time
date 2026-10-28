@@ -61,6 +61,11 @@ TEST_F(PeerDelayMeasurerTest, GetResult_BeforeAnyMessage_IsInvalid)
 
 TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenReqAndResp_NoResult)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description", "PeerDelayMeasurer rejects a PdelayResp whose sequence ID does not match the PdelayReq.");
     // Default req_.ptpHdr.sequenceId == 0; resp has seqId == 1 → mismatch.
     measurer_.OnResponse(MakeResp(1U, 100LL, 180LL));
     measurer_.OnResponseFollowUp(MakeResp(1U, 80LL));
@@ -69,6 +74,12 @@ TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenReqAndResp_NoResult)
 
 TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenRespAndFup_NoResult)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_fu_rx");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "PeerDelayMeasurer yields no result for a PdelayRespFollowUp whose sequence ID differs from the request.");
     // resp seqId == 0 (matches default req_), resp_fup seqId == 1 → mismatch.
     measurer_.OnResponse(MakeResp(0U, 100LL, 180LL));
     measurer_.OnResponseFollowUp(MakeResp(1U, 80LL));
@@ -91,6 +102,11 @@ TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenRespAndFup_NoResult)
 
 TEST_F(PeerDelayMeasurerTest, Computation_SymmetricLink_CorrectDelay)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_computation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "PeerDelayMeasurer computes propagation delay from symmetric Pdelay timestamps.");
     measurer_.OnResponse(MakeResp(0U, /*t2=*/100LL, /*t4=*/180LL));
     measurer_.OnResponseFollowUp(MakeResp(0U, /*t3=*/80LL));
 
@@ -101,6 +117,11 @@ TEST_F(PeerDelayMeasurerTest, Computation_SymmetricLink_CorrectDelay)
 
 TEST_F(PeerDelayMeasurerTest, Computation_AsymmetricLink_CorrectDelay)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_computation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "PeerDelayMeasurer computes propagation delay from asymmetric Pdelay timestamps.");
     // t1=0, t2=200, t3=150, t4=400  →  ((200-0) + (400-150)) / 2 = (200+250)/2 = 225
     measurer_.OnResponse(MakeResp(0U, 200LL, 400LL));
     measurer_.OnResponseFollowUp(MakeResp(0U, 150LL));
@@ -119,6 +140,11 @@ TEST_F(PeerDelayMeasurerTest, Computation_AsymmetricLink_CorrectDelay)
 
 TEST_F(PeerDelayMeasurerTest, Computation_CorrectionField_AppliedToT3)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_computation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "PeerDelayMeasurer applies the correctionField when computing propagation delay.");
     measurer_.OnResponse(MakeResp(0U, 100LL, 180LL, /*corr_ns=*/2LL));
     measurer_.OnResponseFollowUp(MakeResp(0U, 80LL));
 

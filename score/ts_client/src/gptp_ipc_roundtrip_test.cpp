@@ -45,12 +45,22 @@ class GptpIpcRoundtripTest : public ::testing::Test
 
 TEST_F(GptpIpcRoundtripTest, ReceiverOpen_AfterPublisherOpen_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shared_memory_mgmt");
+    ::testing::Test::RecordProperty("FullyVerifies", "comp_req__ts_client__publisher_creates");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "A receiver can open a channel created by the publisher.");
     ASSERT_TRUE(pub_.Open(name_));
     EXPECT_TRUE(rx_.Open(name_));
 }
 
 TEST_F(GptpIpcRoundtripTest, ReceiverReceive_BeforeAnyPublish_ReturnsNullopt)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__seqlock_protocol");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "Receiver returns no data when the seqlock indicates nothing has been published yet.");
     ASSERT_TRUE(pub_.Open(name_));
     ASSERT_TRUE(rx_.Open(name_));
     // seq_confirm is initialised to 1 (≠ seq=0) by GptpIpcRegion's constructor,
@@ -60,6 +70,11 @@ TEST_F(GptpIpcRoundtripTest, ReceiverReceive_BeforeAnyPublish_ReturnsNullopt)
 
 TEST_F(GptpIpcRoundtripTest, PublishReceive_BasicFields_RoundtripCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__time_correlation_data");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "Basic time-correlation fields round-trip intact through the IPC channel.");
     ASSERT_TRUE(pub_.Open(name_));
     ASSERT_TRUE(rx_.Open(name_));
 
@@ -84,6 +99,11 @@ TEST_F(GptpIpcRoundtripTest, PublishReceive_BasicFields_RoundtripCorrectly)
 
 TEST_F(GptpIpcRoundtripTest, PublishReceive_StatusFlags_RoundtripCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__sync_status_data");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "Synchronization status flags round-trip intact through the IPC channel.");
     ASSERT_TRUE(pub_.Open(name_));
     ASSERT_TRUE(rx_.Open(name_));
 
@@ -105,6 +125,11 @@ TEST_F(GptpIpcRoundtripTest, PublishReceive_StatusFlags_RoundtripCorrectly)
 
 TEST_F(GptpIpcRoundtripTest, PublishReceive_SyncFupData_RoundtripCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__sync_fup_data");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "Sync/FollowUp metadata fields round-trip intact through the IPC channel.");
     ASSERT_TRUE(pub_.Open(name_));
     ASSERT_TRUE(rx_.Open(name_));
 
@@ -132,6 +157,10 @@ TEST_F(GptpIpcRoundtripTest, PublishReceive_SyncFupData_RoundtripCorrectly)
 
 TEST_F(GptpIpcRoundtripTest, PublishReceive_PDelayData_RoundtripCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__pdelay_data");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "PDelay metadata fields round-trip intact through the IPC channel.");
     ASSERT_TRUE(pub_.Open(name_));
     ASSERT_TRUE(rx_.Open(name_));
 
@@ -177,6 +206,11 @@ TEST_F(GptpIpcRoundtripTest, MultiplePublish_LastValueIsVisible)
 
 TEST_F(GptpIpcRoundtripTest, ReceiverOpen_WrongMagic_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shm_validation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "Receiver rejects a shared-memory region with an invalid magic identifier.");
     ManualShm shm{name_};
     ASSERT_TRUE(shm.Valid());
 
@@ -189,6 +223,11 @@ TEST_F(GptpIpcRoundtripTest, ReceiverOpen_WrongMagic_ReturnsFalse)
 
 TEST_F(GptpIpcRoundtripTest, Receive_PersistentOddSeq_ExhaustsRetriesAndReturnsNullopt)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__seqlock_protocol");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "Receiver aborts read when seqlock remains in an in-progress odd sequence state.");
     ManualShm shm{name_};
     ASSERT_TRUE(shm.Valid());
 
@@ -202,6 +241,11 @@ TEST_F(GptpIpcRoundtripTest, Receive_PersistentOddSeq_ExhaustsRetriesAndReturnsN
 
 TEST_F(GptpIpcRoundtripTest, Receive_SeqConfirmMismatch_ExhaustsRetriesAndReturnsNullopt)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__seqlock_protocol");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "Receiver aborts read when seqlock sequence and confirmation counters mismatch.");
     ManualShm shm{name_};
     ASSERT_TRUE(shm.Valid());
 

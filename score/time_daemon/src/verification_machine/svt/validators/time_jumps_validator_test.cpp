@@ -62,6 +62,13 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_P(TimeJumpsValidatorParamTest, ValidationTest)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_detection");
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_recovery");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "TimeJumpsValidator detects forward/backward jumps and clears jump state after consecutive valid frames.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeJumpsValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
@@ -103,6 +110,13 @@ TEST_P(TimeJumpsValidatorParamTest, ValidationTest)
 
 TEST(TimeJumpsValidatorTest, RepeatedDeliveryOfSameFrameDoesNotClearTimeJump)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_recovery");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "TimeJumpsValidator does not count repeated delivery of the same frame as consecutive valid frames when "
+        "clearing time jump state.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeJumpsValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
@@ -149,6 +163,11 @@ TEST(TimeJumpsValidatorTest, RepeatedDeliveryOfSameFrameDoesNotClearTimeJump)
 
 TEST(TimeJumpsValidatorTest, JumpToPastWithinThresholdIsNotFlagged)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_detection");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description", "TimeJumpsValidator does not flag a backward deviation within the configured threshold.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeJumpsValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
@@ -195,6 +214,11 @@ TEST(TimeJumpsValidatorTest, JumpToPastWithinThresholdIsNotFlagged)
 
 TEST(TimeJumpsValidatorTest, JumpToFutureWithinThresholdIsNotFlagged)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_detection");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description", "TimeJumpsValidator does not flag a forward deviation within the configured threshold.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeJumpsValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
@@ -241,6 +265,12 @@ TEST(TimeJumpsValidatorTest, JumpToFutureWithinThresholdIsNotFlagged)
 
 TEST(TimeJumpsValidatorTest, StaysInInitialSyncDebouncingWhenThresholdNotElapsed)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__sync_debounce");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "TimeJumpsValidator stays in initial synchronization debouncing until the debounce threshold elapses.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeJumpsValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
