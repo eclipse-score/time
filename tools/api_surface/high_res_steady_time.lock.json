@@ -75,6 +75,12 @@
       "signature": "class HighResSteadyClockBackend"
     },
     {
+      "name": "HighResSteadyClockBackend",
+      "qualified_name": "score::time::HighResSteadyClockBackend::HighResSteadyClockBackend",
+      "kind": "constructor",
+      "signature": "constexpr HighResSteadyClockBackend : void () noexcept"
+    },
+    {
       "name": "~HighResSteadyClockBackend",
       "qualified_name": "score::time::HighResSteadyClockBackend::~HighResSteadyClockBackend",
       "kind": "destructor",

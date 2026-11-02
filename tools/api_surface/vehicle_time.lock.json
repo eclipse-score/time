@@ -105,6 +105,12 @@
       "signature": "class VehicleClockBackend"
     },
     {
+      "name": "VehicleClockBackend",
+      "qualified_name": "score::time::VehicleClockBackend::VehicleClockBackend",
+      "kind": "constructor",
+      "signature": "constexpr VehicleClockBackend : void () noexcept"
+    },
+    {
       "name": "~VehicleClockBackend",
       "qualified_name": "score::time::VehicleClockBackend::~VehicleClockBackend",
       "kind": "destructor",

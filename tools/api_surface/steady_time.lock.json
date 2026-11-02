@@ -75,6 +75,12 @@
       "signature": "class SteadyClockBackend"
     },
     {
+      "name": "SteadyClockBackend",
+      "qualified_name": "score::time::SteadyClockBackend::SteadyClockBackend",
+      "kind": "constructor",
+      "signature": "constexpr SteadyClockBackend : void () noexcept"
+    },
+    {
       "name": "~SteadyClockBackend",
       "qualified_name": "score::time::SteadyClockBackend::~SteadyClockBackend",
       "kind": "destructor",
