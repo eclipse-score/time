@@ -180,17 +180,16 @@ void SvtCallbackDispatcher::PollAndDispatch() noexcept
     // validator uses the same convention). Offering it would notify an update that never happened.
     // The same snapshot is also published (empty) when the TimeSlave restarts. It is skipped just the same, so
     // subscribers get no "stream reset" notification and keep the last delivered value until the next Sync.
-    if (snapshot.value().sync_fup_data.sync_ingress_timestamp != 0U)
+    if (snapshot->sync_fup_data.sync_ingress_timestamp != 0U)
     {
-        sync_data_slot_.TryToEnvoke(ConvertSyncData(snapshot.value().sync_fup_data));
+        sync_data_slot_.TryToEnvoke(ConvertSyncData(snapshot->sync_fup_data));
     }
     // Likewise, a zero response receipt timestamp means that no pDelay measurement has completed yet.
-    if (snapshot.value().pdelay_data.response_receipt_timestamp != 0U)
+    if (snapshot->pdelay_data.response_receipt_timestamp != 0U)
     {
-        pdelay_slot_.TryToEnvoke(ConvertPDelayData(snapshot.value().pdelay_data));
+        pdelay_slot_.TryToEnvoke(ConvertPDelayData(snapshot->pdelay_data));
     }
-    status_slot_.TryToEnvoke(
-        VehicleTimeStatus{ConvertPtpStatus(snapshot.value().status), snapshot.value().rate_deviation});
+    status_slot_.TryToEnvoke(VehicleTimeStatus{ConvertPtpStatus(snapshot->status), snapshot->rate_deviation});
 }
 
 }  // namespace score::time::detail
