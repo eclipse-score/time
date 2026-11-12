@@ -43,13 +43,13 @@ class HighResSteadyQClock final : public HighResSteadyClockBackend
 
     /// @brief Returns the current HIRS snapshot from the QNX hardware clock.
     /// @return The current HIRS clock snapshot.
-    ClockSnapshot<HighResSteadyTime::Timepoint, NoStatus> Now() const noexcept override;
+    [[nodiscard]] ClockSnapshot<HighResSteadyTime::Timepoint, NoStatus> Now() const noexcept override;
 
   private:
     /// @brief Converts raw hardware clock cycles to nanoseconds.
     /// @param clock_cycles  The raw cycle count from @c Neutrino::ClockCycles().
     /// @return The equivalent duration in nanoseconds.
-    std::chrono::nanoseconds ClockCyclesToNanoseconds(std::uint64_t clock_cycles) const noexcept;
+    [[nodiscard]] std::chrono::nanoseconds ClockCyclesToNanoseconds(std::uint64_t clock_cycles) const noexcept;
 };
 
 }  // namespace qtime

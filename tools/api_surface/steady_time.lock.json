@@ -90,7 +90,7 @@
       "name": "Now",
       "qualified_name": "score::time::SteadyClockBackend::Now",
       "kind": "method",
-      "signature": "Now : ClockSnapshot<std::chrono::steady_clock::time_point, NoStatus> () const noexcept"
+      "signature": "Now : ClockSnapshot<std::chrono::steady_clock::time_point, NoStatus> () const noexcept [[nodiscard]]"
     }
   ],
   "version": "1"
