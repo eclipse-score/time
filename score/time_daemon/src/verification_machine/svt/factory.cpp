@@ -21,33 +21,31 @@
 
 namespace score::td
 {
-namespace
-{
-constexpr auto kTimeoutThreshold = std::chrono::nanoseconds{3'300'000'000};
-constexpr auto kTimeJumpThreshold = std::chrono::nanoseconds{500'000};
-constexpr auto kSyncDebounceThreshold = std::chrono::nanoseconds{5'000'000'000};
-constexpr auto kValidFramesThreshold = 2U;
-}  // namespace
 
 // req-Id: comp_req__time_daemon__startup, comp_req__time_daemon__timeout_detection
 // req-Id: comp_req__time_daemon__time_jump_detection, comp_req__time_daemon__sync_debounce
 // req-Id: comp_req__time_daemon__time_jump_recovery
-std::shared_ptr<SvtVerificationMachine> CreateSvtVerificationMachine(const std::string& name)
+std::shared_ptr<SvtVerificationMachine> CreateSvtVerificationMachine(const SvtVerificationMachineConfig& config)
 {
+    const auto reception_timeout = config.reception_timeout.Get();
+    const auto max_time_jump_allowed = config.max_time_jump_allowed.Get();
+    const auto sync_debounce_threshold = config.sync_debounce_threshold.Get();
+    const auto valid_frames_threshold = config.valid_frames_threshold.Get();
+
     auto machine = std::make_shared<SvtVerificationMachine>(
-        name,
+        std::string{config.name.Get()},
         []() {
-            return std::make_unique<SynchronizationValidator>(/*args for validation*/);
+            return std::make_unique<SynchronizationValidator>();
         },
-        []() {
+        [reception_timeout]() {
             return std::make_unique<TimeoutValidator>(score::time::HighResSteadyClock::GetInstance(),
-                                                      kTimeoutThreshold);
+                                                      reception_timeout);
         },
-        []() {
+        [max_time_jump_allowed, sync_debounce_threshold, valid_frames_threshold]() {
             return std::make_unique<TimeJumpsValidator>(score::time::HighResSteadyClock::GetInstance(),
-                                                        kTimeJumpThreshold,
-                                                        kValidFramesThreshold,
-                                                        kSyncDebounceThreshold);
+                                                        max_time_jump_allowed,
+                                                        valid_frames_threshold,
+                                                        sync_debounce_threshold);
         });
 
     return machine;

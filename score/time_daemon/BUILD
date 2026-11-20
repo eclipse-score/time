@@ -70,6 +70,25 @@ alias(
     visibility = ["//visibility:public"],
 )
 
+alias(
+    name = "config_value",
+    actual = "//score/time_daemon/src/common/config:config_value",
+    visibility = ["//visibility:public"],
+)
+
+# Standard S-CORE Vehicle Time timebase
+alias(
+    name = "score_vehicle_timebase_handler",
+    actual = "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_handler",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "score_vehicle_timebase_default_config",
+    actual = "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_default_config",
+    visibility = ["//visibility:public"],
+)
+
 # Reusable machine building blocks
 alias(
     name = "msg_broker",

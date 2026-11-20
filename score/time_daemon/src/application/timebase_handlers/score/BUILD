@@ -20,6 +20,8 @@ cc_library(
     visibility = ["//score/time_daemon/src/application:__pkg__"],
     deps = [
         "//score/time_daemon/src/application/timebase_handlers:timebase_handler_factory",
+        "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_config",
+        "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_default_config",
         "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_handler",
     ],
     alwayslink = True,

@@ -19,7 +19,7 @@ namespace score::td
 {
 
 ///
-/// \brief Common path for svt publisher and receiver
+/// \brief Shared memory path of the svt receiver. Configure the svt publisher with the same path.
 ///
 const std::string kSvtShmemPath{"/svt_shmem_path"};
 

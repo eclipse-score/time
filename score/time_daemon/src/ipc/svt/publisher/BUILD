@@ -14,6 +14,18 @@
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
 cc_library(
+    name = "svt_publisher_config",
+    hdrs = [
+        "svt_publisher_config.h",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    visibility = ["//score/time_daemon:__subpackages__"],
+    deps = [
+        "//score/time_daemon/src/common/config:config_value",
+    ],
+)
+
+cc_library(
     name = "factory",
     srcs = ["factory.cpp"],
     hdrs = [
@@ -23,9 +35,9 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
+        ":svt_publisher_config",
         "//score/time_daemon/src/common/data_types:ptp_time_info",
         "//score/time_daemon/src/ipc/core:publisher_impl",
-        "//score/time_daemon/src/ipc/svt:config",
         "//score/time_daemon/src/ipc/svt:time_info",
     ],
 )

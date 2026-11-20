@@ -14,6 +14,7 @@
 #define SCORE_TIME_DAEMON_SRC_IPC_SVT_PUBLISHER_FACTORY_H
 
 #include "score/time_daemon/src/ipc/svt/publisher/svt_publisher.h"
+#include "score/time_daemon/src/ipc/svt/publisher/svt_publisher_config.h"
 
 #include <memory>
 
@@ -23,9 +24,10 @@ namespace score::td
 ///
 /// \brief Method that creates publisher implementation object
 ///
+/// \param config Name and shared memory path of the publisher instance
 /// \return Ipc publisher implementation for svt
 ///
-std::shared_ptr<SvtPublisher> CreateSvtPublisher(const std::string& machine_name);
+std::shared_ptr<SvtPublisher> CreateSvtPublisher(const SvtPublisherConfig& config);
 
 }  // namespace score::td
 

@@ -10,6 +10,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
+#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler.h"
 #include "score/time_daemon/src/ipc/svt/receiver/factory.h"
 #include "score/ts_client/src/gptp_ipc_publisher.h"
@@ -72,7 +73,7 @@ class VehicleTimeHandlerTest : public ::testing::Test
 
     score::ts::details::GptpIpcPublisher publisher_;
     score::cpp::stop_source stop_source_;
-    ScoreVehicleTimebaseHandler handler_;
+    ScoreVehicleTimebaseHandler handler_{kScoreVehicleTimebaseConfig};
     std::uint16_t sequence_id_{0U};
 };
 

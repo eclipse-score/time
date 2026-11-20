@@ -13,17 +13,15 @@
 #include "score/time_daemon/src/control_flow_divider/ptp/factory.h"
 
 #include "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider.h"
-#include <chrono>
 #include <memory>
 #include <string>
 
 namespace score::td
 {
 
-std::shared_ptr<PtpControlFlowDivider> CreatePtpControlFlowDivider(const std::string& name,
-                                                                   std::chrono::milliseconds timeout)
+std::shared_ptr<PtpControlFlowDivider> CreatePtpControlFlowDivider(const PtpControlFlowDividerConfig& config)
 {
-    return std::make_shared<PtpControlFlowDivider>(name, timeout);
+    return std::make_shared<PtpControlFlowDivider>(std::string{config.name.Get()}, config.republish_timeout.Get());
 }
 
 }  // namespace score::td
