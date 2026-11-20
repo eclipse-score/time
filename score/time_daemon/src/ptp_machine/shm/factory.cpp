@@ -12,17 +12,16 @@
  ********************************************************************************/
 #include "score/time_daemon/src/ptp_machine/shm/factory.h"
 #include "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine.h"
-#include <chrono>
 #include <memory>
 #include <string>
 
 namespace score::td
 {
 
-std::shared_ptr<GPTPShmMachine> CreateGPTPShmMachine(const std::string& name, const std::string& ipc_name)
+std::shared_ptr<GPTPShmMachine> CreateGPTPShmMachine(const GPTPShmMachineConfig& config)
 {
-    constexpr std::chrono::milliseconds updateInterval(50);
-    return std::make_shared<GPTPShmMachine>(name, updateInterval, ipc_name);
+    return std::make_shared<GPTPShmMachine>(
+        std::string{config.name.Get()}, config.poll_period.Get(), std::string{config.ipc_name.Get()});
 }
 
 }  // namespace score::td

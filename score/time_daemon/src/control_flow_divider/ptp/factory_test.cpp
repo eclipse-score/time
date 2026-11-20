@@ -28,7 +28,8 @@ class PtpControlFlowDividerFactoryTest : public ::testing::Test
 
 TEST_F(PtpControlFlowDividerFactoryTest, CreateInstance)
 {
-    auto divider = CreatePtpControlFlowDivider("TestDivider", 100ms);
+    auto divider =
+        CreatePtpControlFlowDivider(PtpControlFlowDividerConfig{MachineName{"TestDivider"}, RepublishTimeout{100ms}});
 
     ASSERT_NE(divider, nullptr);
     EXPECT_EQ(divider->GetName(), "TestDivider");
@@ -36,8 +37,10 @@ TEST_F(PtpControlFlowDividerFactoryTest, CreateInstance)
 
 TEST_F(PtpControlFlowDividerFactoryTest, CreateMultipleInstances)
 {
-    auto divider1 = CreatePtpControlFlowDivider("Divider1", 50ms);
-    auto divider2 = CreatePtpControlFlowDivider("Divider2", 100ms);
+    auto divider1 =
+        CreatePtpControlFlowDivider(PtpControlFlowDividerConfig{MachineName{"Divider1"}, RepublishTimeout{50ms}});
+    auto divider2 =
+        CreatePtpControlFlowDivider(PtpControlFlowDividerConfig{MachineName{"Divider2"}, RepublishTimeout{100ms}});
 
     ASSERT_NE(divider1, nullptr);
     ASSERT_NE(divider2, nullptr);
@@ -47,7 +50,8 @@ TEST_F(PtpControlFlowDividerFactoryTest, CreateMultipleInstances)
 
 TEST_F(PtpControlFlowDividerFactoryTest, InitializeCreatedInstance)
 {
-    auto divider = CreatePtpControlFlowDivider("TestDivider", 100ms);
+    auto divider =
+        CreatePtpControlFlowDivider(PtpControlFlowDividerConfig{MachineName{"TestDivider"}, RepublishTimeout{100ms}});
 
     ASSERT_NE(divider, nullptr);
     EXPECT_TRUE(divider->Init());

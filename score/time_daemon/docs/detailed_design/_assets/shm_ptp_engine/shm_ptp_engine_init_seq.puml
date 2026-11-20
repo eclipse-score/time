@@ -34,7 +34,7 @@ participant "MessageBroker" as broker #LightCyan
 
 == Construction ==
 
-tb -> machine ** : CreateGPTPShmMachine("shm", "/gptp_ptp_info")
+tb -> machine ** : CreateGPTPShmMachine(config)\n(name, poll_period, ipc_name = "/gptp_ptp_info")
 activate tb
 activate machine
 machine -> engine ** : ShmPTPEngine("/gptp_ptp_info")

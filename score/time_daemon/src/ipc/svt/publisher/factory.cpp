@@ -11,7 +11,6 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_daemon/src/ipc/svt/publisher/factory.h"
-#include "score/time_daemon/src/ipc/svt/config.h"
 #include "score/time_daemon/src/ipc/svt/publisher/svt_publisher.h"
 #include <memory>
 #include <string>
@@ -19,9 +18,9 @@
 namespace score::td
 {
 
-std::shared_ptr<SvtPublisher> CreateSvtPublisher(const std::string& machine_name)
+std::shared_ptr<SvtPublisher> CreateSvtPublisher(const SvtPublisherConfig& config)
 {
-    return std::make_shared<SvtPublisher>(machine_name, kSvtShmemPath);
+    return std::make_shared<SvtPublisher>(std::string{config.name.Get()}, std::string{config.shm_name.Get()});
 }
 
 }  // namespace score::td

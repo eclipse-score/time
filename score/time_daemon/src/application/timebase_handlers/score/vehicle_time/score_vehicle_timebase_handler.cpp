@@ -19,32 +19,24 @@
 #include "score/time_daemon/src/ptp_machine/shm/factory.h"
 #include "score/time_daemon/src/verification_machine/svt/factory.h"
 
-#include <chrono>
-
 namespace score::td
 {
-namespace
-{
 
-// comp_req__time_daemon__startup: overall initialization fails if not completed within 20 seconds.
-constexpr std::chrono::seconds kInitTimeout{20};
-
-}  // namespace
-
-ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler() noexcept
-    : GenericTimebaseHandler<PtpTimeInfo>{"vehicle_time"}
+ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler(const VehicleTimebaseConfig& config) noexcept
+    : GenericTimebaseHandler<PtpTimeInfo>{"vehicle_time"}, config_{config}
 {
 }
 
 void ScoreVehicleTimebaseHandler::CreateComponents() noexcept
 {
-    constexpr std::chrono::milliseconds kCtrlFlowDividerTimeout{250};
+    // All machine timeouts count from the common start of the initialization worker.
+    const auto init_timeout = config_.init_timeout.Get();
+
     // Start the control flow divider before the gPTP machine sends data.
-    auto ctrl_flow_divider =
-        Add(CreatePtpControlFlowDivider("ptp_control_flow_divider", kCtrlFlowDividerTimeout), kInitTimeout);
-    auto gptp_machine = Add(CreateGPTPShmMachine("ptp_worker"), kInitTimeout);
-    auto verification_machine = Add(CreateSvtVerificationMachine("time_verification_worker"), kInitTimeout);
-    auto ipc_publisher = Add(CreateSvtPublisher("svt_ipc_publisher"), kInitTimeout);
+    auto ctrl_flow_divider = Add(CreatePtpControlFlowDivider(config_.control_flow_divider), init_timeout);
+    auto gptp_machine = Add(CreateGPTPShmMachine(config_.ptp_machine), init_timeout);
+    auto verification_machine = Add(CreateSvtVerificationMachine(config_.verification_machine), init_timeout);
+    auto ipc_publisher = Add(CreateSvtPublisher(config_.publisher), init_timeout);
 
     const auto input_ptp_data_topic = Topic("in_ptp_data");
     const auto raw_ptp_data_topic = Topic("raw_ptp_data");

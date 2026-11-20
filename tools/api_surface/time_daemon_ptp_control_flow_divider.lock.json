@@ -6,7 +6,7 @@
       "name": "CreatePtpControlFlowDivider",
       "qualified_name": "score::td::CreatePtpControlFlowDivider",
       "kind": "function",
-      "signature": "CreatePtpControlFlowDivider : std::shared_ptr<PtpControlFlowDivider> (const std::string &, std::chrono::milliseconds)"
+      "signature": "CreatePtpControlFlowDivider : std::shared_ptr<PtpControlFlowDivider> (const PtpControlFlowDividerConfig &)"
     },
     {
       "name": "kBufferSize",
@@ -139,6 +139,48 @@
       "qualified_name": "score::td::PtpControlFlowDivider::~Producer<T>",
       "kind": "destructor",
       "signature": "~Producer<T> : void ()"
+    },
+    {
+      "name": "RepublishTimeout",
+      "qualified_name": "score::td::RepublishTimeout",
+      "kind": "type_alias",
+      "signature": "using RepublishTimeout = ConfigValue<std::chrono::milliseconds, struct RepublishTimeoutTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::RepublishTimeout::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::RepublishTimeout::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "RepublishTimeoutTag",
+      "qualified_name": "score::td::RepublishTimeoutTag",
+      "kind": "forward_class",
+      "signature": "struct RepublishTimeoutTag"
+    },
+    {
+      "name": "PtpControlFlowDividerConfig",
+      "qualified_name": "score::td::PtpControlFlowDividerConfig",
+      "kind": "struct",
+      "signature": "struct PtpControlFlowDividerConfig"
+    },
+    {
+      "name": "name",
+      "qualified_name": "score::td::PtpControlFlowDividerConfig::name",
+      "kind": "field",
+      "signature": "name"
+    },
+    {
+      "name": "republish_timeout",
+      "qualified_name": "score::td::PtpControlFlowDividerConfig::republish_timeout",
+      "kind": "field",
+      "signature": "republish_timeout"
     }
   ],
   "version": "1"
