@@ -12,6 +12,7 @@
  ********************************************************************************/
 #include "score/time_daemon/src/application/time_daemon.h"
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
+#include "score/time_daemon/src/config_provider.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -43,7 +44,7 @@ class TimebaseHandlerMock : public TimebaseHandler
         }
     }
 
-    MOCK_METHOD(void, Initialize, (), (noexcept, override));
+    MOCK_METHOD(void, Initialize, (const ConfigProvider&), (noexcept, override));
     MOCK_METHOD(void, Start, (const score::cpp::stop_token&), (noexcept, override));
     MOCK_METHOD(void, RunOnce, (), (noexcept, override));
     MOCK_METHOD(void, Stop, (), (noexcept, override));
@@ -58,7 +59,7 @@ class TimebaseHandlerMock : public TimebaseHandler
 std::vector<std::unique_ptr<TimebaseHandler>> CreateTimebaseHandlers()
 {
     auto handler = std::make_unique<::testing::StrictMock<TimebaseHandlerMock>>();
-    EXPECT_CALL(*handler, Initialize());
+    EXPECT_CALL(*handler, Initialize(::testing::_));
     EXPECT_CALL(*handler, IsFailed()).WillRepeatedly(::testing::Return(false));
 
     std::vector<std::unique_ptr<TimebaseHandler>> handlers;
@@ -95,12 +96,30 @@ TEST_F(TimeDaemonTest, InitializesHandlersFromLinkedFactory)
     EXPECT_EQ(daemon.Initialize(context_), EXIT_SUCCESS);
 }
 
+TEST_F(TimeDaemonTest, PassesSameConfigProviderToEveryHandler)
+{
+    auto& first = AddHandler();
+    auto& second = AddHandler();
+    TimeDaemon daemon{std::move(handlers_)};
+    const ConfigProvider* received_provider{nullptr};
+    const ::testing::InSequence sequence;
+    EXPECT_CALL(first, Initialize(::testing::_)).WillOnce([&received_provider](const ConfigProvider& config_provider) {
+        received_provider = &config_provider;
+    });
+    EXPECT_CALL(second, Initialize(::testing::_)).WillOnce([&received_provider](const ConfigProvider& config_provider) {
+        EXPECT_NE(received_provider, nullptr);
+        EXPECT_EQ(received_provider, &config_provider);
+    });
+
+    EXPECT_EQ(daemon.Initialize(context_), EXIT_SUCCESS);
+}
+
 TEST_F(TimeDaemonTest, RunsOneInjectedHandler)
 {
     auto& handler = AddHandler();
     TimeDaemon daemon{std::move(handlers_)};
     const ::testing::InSequence sequence;
-    EXPECT_CALL(handler, Initialize());
+    EXPECT_CALL(handler, Initialize(::testing::_));
     EXPECT_CALL(handler, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(handler, RunOnce()).WillOnce([this]() {
         stop_source_.request_stop();
@@ -117,8 +136,8 @@ TEST_F(TimeDaemonTest, PollsEveryHandlerInOrderAndStopsInReverseOrder)
     auto& second = AddHandler();
     TimeDaemon daemon{std::move(handlers_)};
     const ::testing::InSequence sequence;
-    EXPECT_CALL(first, Initialize());
-    EXPECT_CALL(second, Initialize());
+    EXPECT_CALL(first, Initialize(::testing::_));
+    EXPECT_CALL(second, Initialize(::testing::_));
     EXPECT_CALL(first, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(second, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(first, RunOnce());
@@ -140,8 +159,8 @@ TEST_F(TimeDaemonTest, CompletesThePollingPassWhenAHandlerRequestsStop)
     auto& second = AddHandler();
     TimeDaemon daemon{std::move(handlers_)};
     const ::testing::InSequence sequence;
-    EXPECT_CALL(first, Initialize());
-    EXPECT_CALL(second, Initialize());
+    EXPECT_CALL(first, Initialize(::testing::_));
+    EXPECT_CALL(second, Initialize(::testing::_));
     EXPECT_CALL(first, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(second, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(first, RunOnce()).WillOnce([this]() {
@@ -163,8 +182,8 @@ TEST_F(TimeDaemonTest, StopsInitializedHandlersWithoutPollingWhenAlreadyCancelle
     auto& second = AddHandler();
     TimeDaemon daemon{std::move(handlers_)};
     const ::testing::InSequence sequence;
-    EXPECT_CALL(first, Initialize());
-    EXPECT_CALL(second, Initialize());
+    EXPECT_CALL(first, Initialize(::testing::_));
+    EXPECT_CALL(second, Initialize(::testing::_));
     EXPECT_CALL(first, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(second, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(second, Stop());
@@ -181,8 +200,8 @@ TEST_F(TimeDaemonTest, ReturnsFailureAndStopsAllHandlersWhenAHandlerFails)
     auto& second = AddHandler();
     TimeDaemon daemon{std::move(handlers_)};
     const ::testing::InSequence sequence;
-    EXPECT_CALL(first, Initialize());
-    EXPECT_CALL(second, Initialize());
+    EXPECT_CALL(first, Initialize(::testing::_));
+    EXPECT_CALL(second, Initialize(::testing::_));
     EXPECT_CALL(first, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(second, Start(::testing::Ref(stop_token_)));
     EXPECT_CALL(first, RunOnce());
@@ -209,7 +228,7 @@ TEST_F(TimeDaemonTest, RejectsNullEntriesBeforeInitializingAnyHandler)
     auto& handler = AddHandler();
     handlers_.emplace_back();
     TimeDaemon daemon{std::move(handlers_)};
-    EXPECT_CALL(handler, Initialize()).Times(0);
+    EXPECT_CALL(handler, Initialize(::testing::_)).Times(0);
 
     EXPECT_EQ(daemon.Initialize(context_), EXIT_FAILURE);
 }

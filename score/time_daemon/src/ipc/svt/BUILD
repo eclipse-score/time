@@ -47,6 +47,8 @@ cc_test(
     ],
     tags = ["unit"],
     deps = [
+        ":config",
+        ":time_info",
         "//score/time_daemon/src/common/data_types:ptp_time_info",
         "//score/time_daemon/src/ipc/svt/publisher:factory",
         "//score/time_daemon/src/ipc/svt/receiver:factory",
@@ -75,6 +77,9 @@ cc_unit_test_suites_for_host_and_qnx(
     cc_unit_tests = [
         ":common_factory_test",
         ":svt_time_info_test",
+    ],
+    test_suites_from_sub_packages = [
+        "//score/time_daemon/src/ipc/svt/publisher:unit_test_suite",
     ],
     visibility = ["//score/time_daemon/src/ipc:__subpackages__"],
 )

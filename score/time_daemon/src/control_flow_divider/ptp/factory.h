@@ -14,10 +14,9 @@
 #define SCORE_TIME_DAEMON_SRC_CONTROL_FLOW_DIVIDER_PTP_FACTORY_H
 
 #include "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider.h"
+#include "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_config.h"
 
-#include <chrono>
 #include <memory>
-#include <string>
 
 namespace score::td
 {
@@ -25,16 +24,13 @@ namespace score::td
 /**
  * @brief Factory function to create a configured PtpControlFlowDivider.
  *
- * Creates and configures a PtpControlFlowDivider instance with the specified
- * parameters. The timeout determines how long the divider waits for new data
- * before publishing empty data to maintain consistent publishing rates.
+ * The republish timeout determines how long the divider waits for new data
+ * before publishing the last data again to maintain consistent publishing rates.
  *
- * @param name The name of the control flow divider instance
- * @param timeout Maximum time to wait for new data before publishing empty data
+ * @param config Name and republish timeout of the control flow divider instance
  * @return A fully configured PtpControlFlowDivider instance
  */
-std::shared_ptr<PtpControlFlowDivider> CreatePtpControlFlowDivider(const std::string& name,
-                                                                   std::chrono::milliseconds timeout);
+std::shared_ptr<PtpControlFlowDivider> CreatePtpControlFlowDivider(const PtpControlFlowDividerConfig& config);
 
 }  // namespace score::td
 

@@ -29,6 +29,7 @@ cc_library(
 cc_unit_test_suites_for_host_and_qnx(
     name = "unit_test_suite",
     test_suites_from_sub_packages = [
+        "//score/time_daemon/src/common/config:unit_test_suite",
         "//score/time_daemon/src/common/data_types:unit_test_suite",
         "//score/time_daemon/src/common/data_flow:unit_test_suite",
         "//score/time_daemon/src/common/machines:unit_test_suite",

@@ -14,13 +14,26 @@
 #include "score/time_daemon/src/common/data_types/ptp_time_info.h"
 #include "score/time_daemon/src/verification_machine/svt/factory.h"
 
-#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <chrono>
 #include <memory>
 
 namespace score::td
 {
+namespace
+{
+
+using namespace std::chrono_literals;
+
+constexpr SvtVerificationMachineConfig kTestConfig{
+    MachineConfig{MachineName{"TestMachine"}, InitTimeout{20s}},
+    ReceptionTimeout{1s},
+    MaxTimeJumpAllowed{2ms},
+    SyncDebounceThreshold{4s},
+    ValidFramesThreshold{3U},
+};
+
+}  // namespace
 
 class SvtVerificationMachineTest : public ::testing::Test
 {
@@ -32,7 +45,7 @@ class SvtVerificationMachineTest : public ::testing::Test
 
 TEST_F(SvtVerificationMachineTest, ProcessesValidTimeInfo)
 {
-    std::shared_ptr<SvtVerificationMachine> vm = CreateSvtVerificationMachine("TestMachine");
+    std::shared_ptr<SvtVerificationMachine> vm = CreateSvtVerificationMachine(kTestConfig);
 
     PtpTimeInfo::ReferenceClock::time_point cur_local_time{std::chrono::nanoseconds{2000000000ULL}};
     std::chrono::nanoseconds cur_ptp_time{1000000000ULL};
@@ -43,7 +56,7 @@ TEST_F(SvtVerificationMachineTest, ProcessesValidTimeInfo)
 
 TEST_F(SvtVerificationMachineTest, HandlesPipelineValidation)
 {
-    std::shared_ptr<SvtVerificationMachine> vm = CreateSvtVerificationMachine("TestMachine");
+    std::shared_ptr<SvtVerificationMachine> vm = CreateSvtVerificationMachine(kTestConfig);
 
     PtpTimeInfo::ReferenceClock::time_point cur_local_time{std::chrono::nanoseconds{2000000000ULL}};
     std::chrono::nanoseconds cur_ptp_time{1000000000ULL};
