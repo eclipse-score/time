@@ -11,18 +11,21 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-# MODULE-SPECIFIC: instantiates the shared CodeQL analysis for this module.
-# Other modules can reuse codeql.bzl, codeql_lint.py, and config.yaml by
-# copying those three files and providing their own coding-standards.yaml.
-load(":codeql.bzl", "codeql_analysis")
+load("@score_tools//codeql:defs.bzl", "codeql_sca")
 
-# MODULE-SPECIFIC: declares the MISRA deviation file as an explicit Bazel
-# target so that incremental rebuilds detect changes to it.
-filegroup(
-    name = "coding_standards",
-    srcs = ["coding-standards.yaml"],
+# Linux analysis. Test/mock packages are excluded automatically.
+codeql_sca(
+    name = "sca_linux",
+    configs = ["x86_64-linux"],  # production GCC 12.2 toolchain; no LLVM
+    safety_level = "ASIL",
+    targets = ["//score/..."],
 )
 
-codeql_analysis(
-    coding_standards = ":coding_standards",
+# QNX analysis (run in CI only; needs the QNX SDP + license).
+codeql_sca(
+    name = "sca_qnx",
+    configs = ["x86_64-qnx"],
+    platform = "qnx",
+    safety_level = "ASIL",
+    targets = ["//score/..."],
 )
