@@ -223,7 +223,7 @@ git_override(
 
 ## Integration Test Framework dependencies
 
-bazel_dep(name = "score_itf", version = "0.7.0")
+bazel_dep(name = "score_itf", version = "1.0.0")
 
 bazel_dep(name = "bazel_skylib", version = "1.9.0", dev_dependency = True)
 
