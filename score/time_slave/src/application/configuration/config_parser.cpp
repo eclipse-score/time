@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -148,21 +149,23 @@ class JsonObjectReader
         out = value->As<bool>().value();
     }
 
-    /// Read a nested object property. Returns nullptr if the key is missing or not an object.
-    const JsonObject* NestedObject(std::string_view key)
+    /// Open a nested object property as a reader of its own, which reports into the same error
+    /// list. Returns nullopt if the key is missing; a value that is not an object is reported.
+    template <std::size_t N>
+    std::optional<JsonObjectReader> NestedReader(std::string_view key, const std::array<std::string_view, N>& keys)
     {
         const auto* value = Find(key);
         if (value == nullptr)
         {
-            return nullptr;
+            return std::nullopt;
         }
         const auto result = value->As<JsonObject>();
         if (!result.has_value())
         {
             Error(key, "has wrong type: expected object");
-            return nullptr;
+            return std::nullopt;
         }
-        return &result.value().get();
+        return JsonObjectReader{result.value().get(), key, keys, errors_};
     }
 
     /// Report keys that the schema does not declare. Call after all properties were read.
@@ -201,32 +204,30 @@ class JsonObjectReader
 };
 
 /// Parse the optional "phc" nested object. If absent, @p cfg keeps defaults.
-void ParsePhcConfig(JsonObjectReader& root, std::vector<std::string>& errors, details::PhcConfig& cfg)
+void ParsePhcConfig(JsonObjectReader& root, details::PhcConfig& cfg)
 {
-    const JsonObject* phc_obj = root.NestedObject(cs::kPhcKey);
-    if (phc_obj == nullptr)
+    auto reader = root.NestedReader(cs::kPhcKey, cs::kPhcKeys);
+    if (!reader.has_value())
     {
         return;
     }
-    JsonObjectReader reader{*phc_obj, cs::kPhcKey, cs::kPhcKeys, errors};
-    reader.Bool(cs::kPhcEnabled, cfg.enabled);
-    reader.String(cs::kPhcDevice, cfg.device);
-    reader.Int(cs::kPhcStepThresholdNs, cfg.step_threshold_ns);
-    reader.Finish();
+    reader->Bool(cs::kPhcEnabled, cfg.enabled);
+    reader->String(cs::kPhcDevice, cfg.device);
+    reader->Int(cs::kPhcStepThresholdNs, cfg.step_threshold_ns);
+    reader->Finish();
 }
 
 /// Parse the optional "qnx" nested object. If absent, @p qnx keeps defaults.
-void ParseQnxConfig(JsonObjectReader& root, std::vector<std::string>& errors, TimeSlaveConfig::QnxSettings& qnx)
+void ParseQnxConfig(JsonObjectReader& root, TimeSlaveConfig::QnxSettings& qnx)
 {
-    const JsonObject* qnx_obj = root.NestedObject(cs::kQnxKey);
-    if (qnx_obj == nullptr)
+    auto reader = root.NestedReader(cs::kQnxKey, cs::kQnxKeys);
+    if (!reader.has_value())
     {
         return;
     }
-    JsonObjectReader reader{*qnx_obj, cs::kQnxKey, cs::kQnxKeys, errors};
-    reader.String(cs::kQnxBpfDevicePath, qnx.bpf_device_path);
-    reader.Bool(cs::kQnxSeeSent, qnx.see_sent);
-    reader.Finish();
+    reader->String(cs::kQnxBpfDevicePath, qnx.bpf_device_path);
+    reader->Bool(cs::kQnxSeeSent, qnx.see_sent);
+    reader->Finish();
 }
 
 }  // namespace
@@ -274,8 +275,8 @@ ConfigParseResult ParseConfig(const std::string& path)
     reader.Int(cs::kJumpFutureThresholdNs, opts.jump_future_threshold_ns);
     reader.String(cs::kShmPath, cfg.shm_path);
 
-    ParsePhcConfig(reader, result.errors, opts.phc_config);
-    ParseQnxConfig(reader, result.errors, cfg.qnx);
+    ParsePhcConfig(reader, opts.phc_config);
+    ParseQnxConfig(reader, cfg.qnx);
     reader.Finish();
 
     return result;
