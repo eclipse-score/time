@@ -83,7 +83,7 @@ class JsonObjectReader
     }
 
     /// Read a string property; leaves @p out unchanged if the key is missing or invalid.
-    void String(const cs::StringProperty& prop, std::string& out)
+    void ReadString(const cs::StringProperty& prop, std::string& out)
     {
         const auto* value = Find(prop.key);
         if (value == nullptr)
@@ -103,7 +103,7 @@ class JsonObjectReader
     /// unchanged if the key is missing or invalid. The static_asserts above the reader check that
     /// each schema range fits into its destination type.
     template <typename T>
-    void Int(const cs::IntProperty& prop, T& out)
+    void ReadInt(const cs::IntProperty& prop, T& out)
     {
         const auto* value = Find(prop.key);
         if (value == nullptr)
@@ -134,7 +134,7 @@ class JsonObjectReader
     }
 
     /// Read a bool property; leaves @p out unchanged if the key is missing or invalid.
-    void Bool(const cs::BoolProperty& prop, bool& out)
+    void ReadBool(const cs::BoolProperty& prop, bool& out)
     {
         const auto* value = Find(prop.key);
         if (value == nullptr)
@@ -211,9 +211,9 @@ void ParsePhcConfig(JsonObjectReader& root, details::PhcConfig& cfg)
     {
         return;
     }
-    reader->Bool(cs::kPhcEnabled, cfg.enabled);
-    reader->String(cs::kPhcDevice, cfg.device);
-    reader->Int(cs::kPhcStepThresholdNs, cfg.step_threshold_ns);
+    reader->ReadBool(cs::kPhcEnabled, cfg.enabled);
+    reader->ReadString(cs::kPhcDevice, cfg.device);
+    reader->ReadInt(cs::kPhcStepThresholdNs, cfg.step_threshold_ns);
     reader->Finish();
 }
 
@@ -225,8 +225,8 @@ void ParseQnxConfig(JsonObjectReader& root, TimeSlaveConfig::QnxSettings& qnx)
     {
         return;
     }
-    reader->String(cs::kQnxBpfDevicePath, qnx.bpf_device_path);
-    reader->Bool(cs::kQnxSeeSent, qnx.see_sent);
+    reader->ReadString(cs::kQnxBpfDevicePath, qnx.bpf_device_path);
+    reader->ReadBool(cs::kQnxSeeSent, qnx.see_sent);
     reader->Finish();
 }
 
@@ -267,13 +267,13 @@ ConfigParseResult ParseConfig(const std::string& path)
     auto& opts = cfg.engine_opts;
 
     JsonObjectReader reader{obj_result.value().get(), "", cs::kRootKeys, result.errors};
-    reader.String(cs::kIfaceName, opts.iface_name);
-    reader.Int(cs::kDomainNumber, opts.domain_number);
-    reader.Int(cs::kPdelayReqIntervalMs, opts.pdelay_req_interval_ms);
-    reader.Int(cs::kPdelayWarmupMs, opts.pdelay_warmup_ms);
-    reader.Int(cs::kSyncTimeoutMs, opts.sync_timeout_ms);
-    reader.Int(cs::kJumpFutureThresholdNs, opts.jump_future_threshold_ns);
-    reader.String(cs::kShmPath, cfg.shm_path);
+    reader.ReadString(cs::kIfaceName, opts.iface_name);
+    reader.ReadInt(cs::kDomainNumber, opts.domain_number);
+    reader.ReadInt(cs::kPdelayReqIntervalMs, opts.pdelay_req_interval_ms);
+    reader.ReadInt(cs::kPdelayWarmupMs, opts.pdelay_warmup_ms);
+    reader.ReadInt(cs::kSyncTimeoutMs, opts.sync_timeout_ms);
+    reader.ReadInt(cs::kJumpFutureThresholdNs, opts.jump_future_threshold_ns);
+    reader.ReadString(cs::kShmPath, cfg.shm_path);
 
     ParsePhcConfig(reader, opts.phc_config);
     ParseQnxConfig(reader, cfg.qnx);
