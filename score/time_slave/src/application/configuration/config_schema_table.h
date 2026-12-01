@@ -33,6 +33,13 @@ namespace config_schema
 /// so a schema change can never be silently ignored at runtime.
 /// Defaults are not repeated here: they live in the C++ config structs, and the same test
 /// checks those against the schema's "default" values.
+///
+/// Adding a key needs all of these (the build or tests fail if one of the first four is missing):
+///   1. the property in time_slave_config_schema.json, with a "default";
+///   2. an entry in this table, and its key in the matching k*Keys array;
+///   3. the field and its default in the C++ config struct;
+///   4. a Read* call in config_parser.cpp, and an Expect* call in config_schema_consistency_test;
+///   5. a case in config_parser_test, and an entry in the configuration guide.
 
 struct IntProperty
 {

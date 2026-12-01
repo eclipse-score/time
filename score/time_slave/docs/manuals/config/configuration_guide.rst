@@ -106,8 +106,7 @@ The parser enforces the keys, types and ranges listed in
 test (``config_schema_consistency_test``) compares both with
 ``time_slave_config_schema.json`` in both directions and fails if the schema
 uses a constraint the parser does not implement, so they cannot drift apart
-unnoticed. When changing the schema, update ``config_schema_table.h`` and the
-struct defaults accordingly.
+unnoticed.
 
 PHC configuration
 -----------------
