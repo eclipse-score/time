@@ -77,12 +77,11 @@ class SchemaConsistencyTest : public ::testing::Test
         return keys;
     }
 
-    static const JsonObject& Child(const JsonObject& obj, std::string_view key)
+    /// Returns nullptr if the key is missing or not an object. Callers ASSERT_NE on the result.
+    static const JsonObject* Child(const JsonObject& obj, std::string_view key)
     {
         const auto r = score::json::GetAttribute<JsonObject>(std::cref(obj), key);
-        EXPECT_TRUE(r.has_value()) << "missing object '" << key << "'";
-        static const JsonObject kEmpty;
-        return r.has_value() ? r.value().get() : kEmpty;
+        return r.has_value() ? &r.value().get() : nullptr;
     }
 
     static void ExpectKeywordsSubsetOf(const JsonObject& obj,
@@ -123,7 +122,9 @@ class SchemaConsistencyTest : public ::testing::Test
             EXPECT_EQ(required.value().get().size(), 0U) << where << ": the parser does not support required keys";
         }
 
-        const std::set<std::string> schema_keys = Keys(Child(schema, "properties"));
+        const JsonObject* properties = Child(schema, "properties");
+        ASSERT_NE(properties, nullptr) << where << " has no properties";
+        const std::set<std::string> schema_keys = Keys(*properties);
         std::set<std::string> table;
         for (const auto key : table_keys)
         {
@@ -135,7 +136,9 @@ class SchemaConsistencyTest : public ::testing::Test
     static void ExpectInt(const JsonObject& props, const cs::IntProperty& p, std::int64_t struct_default)
     {
         const std::string key{p.key};
-        const JsonObject& s = Child(props, key);
+        const JsonObject* child = Child(props, key);
+        ASSERT_NE(child, nullptr) << key << " is missing from the schema";
+        const JsonObject& s = *child;
         ExpectKeywordsSubsetOf(s, kScalarKeywords, key);
         EXPECT_EQ(Type(s), "integer") << key;
         const auto min = score::json::GetAttribute<std::int64_t>(std::cref(s), "minimum");
@@ -152,7 +155,9 @@ class SchemaConsistencyTest : public ::testing::Test
     static void ExpectBool(const JsonObject& props, const cs::BoolProperty& p, bool struct_default)
     {
         const std::string key{p.key};
-        const JsonObject& s = Child(props, key);
+        const JsonObject* child = Child(props, key);
+        ASSERT_NE(child, nullptr) << key << " is missing from the schema";
+        const JsonObject& s = *child;
         ExpectKeywordsSubsetOf(s, kScalarKeywords, key);
         EXPECT_EQ(Type(s), "boolean") << key;
         const auto def = score::json::GetAttribute<bool>(std::cref(s), "default");
@@ -163,7 +168,9 @@ class SchemaConsistencyTest : public ::testing::Test
     static void ExpectString(const JsonObject& props, const cs::StringProperty& p, std::string_view struct_default)
     {
         const std::string key{p.key};
-        const JsonObject& s = Child(props, key);
+        const JsonObject* child = Child(props, key);
+        ASSERT_NE(child, nullptr) << key << " is missing from the schema";
+        const JsonObject& s = *child;
         ExpectKeywordsSubsetOf(s, kScalarKeywords, key);
         EXPECT_EQ(Type(s), "string") << key;
         const auto def = score::json::GetAttribute<std::string_view>(std::cref(s), "default");
@@ -181,7 +188,9 @@ class SchemaConsistencyTest : public ::testing::Test
 TEST_F(SchemaConsistencyTest, RootMatchesTable)
 {
     ExpectObjectMatches(*root_, cs::kRootKeys, "<root>", true);
-    const JsonObject& props = Child(*root_, "properties");
+    const JsonObject* props_child = Child(*root_, "properties");
+    ASSERT_NE(props_child, nullptr) << "root has no properties";
+    const JsonObject& props = *props_child;
     ExpectString(props, cs::kIfaceName, defaults_.engine_opts.iface_name);
     ExpectInt(props, cs::kDomainNumber, defaults_.engine_opts.domain_number);
     ExpectInt(props, cs::kPdelayReqIntervalMs, defaults_.engine_opts.pdelay_req_interval_ms);
@@ -193,9 +202,15 @@ TEST_F(SchemaConsistencyTest, RootMatchesTable)
 
 TEST_F(SchemaConsistencyTest, PhcMatchesTable)
 {
-    const JsonObject& phc = Child(Child(*root_, "properties"), cs::kPhcKey);
+    const JsonObject* root_props = Child(*root_, "properties");
+    ASSERT_NE(root_props, nullptr) << "root has no properties";
+    const JsonObject* phc_child = Child(*root_props, cs::kPhcKey);
+    ASSERT_NE(phc_child, nullptr) << "schema has no phc object";
+    const JsonObject& phc = *phc_child;
     ExpectObjectMatches(phc, cs::kPhcKeys, "phc", false);
-    const JsonObject& props = Child(phc, "properties");
+    const JsonObject* props_child = Child(phc, "properties");
+    ASSERT_NE(props_child, nullptr) << "phc has no properties";
+    const JsonObject& props = *props_child;
     ExpectBool(props, cs::kPhcEnabled, defaults_.engine_opts.phc_config.enabled);
     ExpectString(props, cs::kPhcDevice, defaults_.engine_opts.phc_config.device);
     ExpectInt(props, cs::kPhcStepThresholdNs, defaults_.engine_opts.phc_config.step_threshold_ns);
@@ -203,9 +218,15 @@ TEST_F(SchemaConsistencyTest, PhcMatchesTable)
 
 TEST_F(SchemaConsistencyTest, QnxMatchesTable)
 {
-    const JsonObject& qnx = Child(Child(*root_, "properties"), cs::kQnxKey);
+    const JsonObject* root_props = Child(*root_, "properties");
+    ASSERT_NE(root_props, nullptr) << "root has no properties";
+    const JsonObject* qnx_child = Child(*root_props, cs::kQnxKey);
+    ASSERT_NE(qnx_child, nullptr) << "schema has no qnx object";
+    const JsonObject& qnx = *qnx_child;
     ExpectObjectMatches(qnx, cs::kQnxKeys, "qnx", false);
-    const JsonObject& props = Child(qnx, "properties");
+    const JsonObject* props_child = Child(qnx, "properties");
+    ASSERT_NE(props_child, nullptr) << "qnx has no properties";
+    const JsonObject& props = *props_child;
     ExpectString(props, cs::kQnxBpfDevicePath, defaults_.qnx.bpf_device_path);
     ExpectBool(props, cs::kQnxSeeSent, defaults_.qnx.see_sent);
 }
