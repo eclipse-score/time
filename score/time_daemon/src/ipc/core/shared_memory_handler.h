@@ -22,11 +22,13 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
+#include <thread>
 #include <type_traits>
 
 namespace score
@@ -94,6 +96,9 @@ class SharedMemoryHandler
     {
         return (seq & 1U) == 0U;
     }
+
+    /// \brief Max time a reader waits for an in-progress write to finish, per retry.
+    static constexpr std::chrono::microseconds kWriterWaitBudget{50};
 
     /// \brief Object representation of DataType, used to move the payload through the atomic bytes
     using Bytes = std::array<std::uint8_t, sizeof(DataType)>;
@@ -188,7 +193,20 @@ std::optional<DataType> SharedMemoryHandler<DataType>::Receive() const
     {
         for (std::uint8_t retry_cnt = 0U; retry_cnt < max_number_of_read_retries_; ++retry_cnt)
         {
-            const auto seq_before_read = shared_memory_data_->seq_.load(std::memory_order_acquire);
+            auto seq_before_read = shared_memory_data_->seq_.load(std::memory_order_acquire);
+
+            // A write is in progress: give it a bounded time to finish rather than using up all retries at once.
+            // Yielding only helps a writer of the same priority. A writer preempted by a higher priority thread
+            // will not finish in time, and the read fails once the retries are used up.
+            if (!NoWriteInProgress(seq_before_read))
+            {
+                const auto deadline = std::chrono::steady_clock::now() + kWriterWaitBudget;
+                do
+                {
+                    std::this_thread::yield();
+                    seq_before_read = shared_memory_data_->seq_.load(std::memory_order_acquire);
+                } while ((!NoWriteInProgress(seq_before_read)) && (std::chrono::steady_clock::now() < deadline));
+            }
 
             if (NoWriteInProgress(seq_before_read))
             {
