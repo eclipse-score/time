@@ -250,7 +250,7 @@ ConfigParseResult ParseConfig(const std::string& path)
     ConfigParseResult result;
 
     // A directory or a missing path is not a config file: keep the built-in defaults rather than
-    // failing (see the directory-path crash fix). Invalid content is still rejected below.
+    // failing. Invalid content is still rejected below.
     std::error_code ec;
     if (!std::filesystem::is_regular_file(path, ec))
     {
