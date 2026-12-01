@@ -56,7 +56,7 @@ The following command-line arguments are available to configure the
 Default Configuration (`GptpEngineOptions`)
 -------------------------------------------
 
-The following table lists all available options and their default values as defined in the source code. Currently, only ``iface_name`` can be changed without recompiling the application.
+The following table lists the gPTP engine options and their default values as defined in the source code. Each option can be overridden in the JSON configuration file without recompiling the application; the schema defines the allowed values (see `Validation`_). ``phc_config`` is set through the ``"phc"`` object (see `PHC configuration`_).
 
 .. list-table:: GptpEngineOptions Default Values
    :widths: 25 15 60
