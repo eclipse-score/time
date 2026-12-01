@@ -56,6 +56,13 @@ static_assert(FitsIn<std::int64_t>(cs::kJumpFutureThresholdNs),
 static_assert(FitsIn<std::int64_t>(cs::kPhcStepThresholdNs),
               "schema range of step_threshold_ns does not fit its field");
 
+/// True if @p value is a JSON boolean. score::json::Any::As<bool>() also converts JSON numbers,
+/// so numbers must be rejected before the bool conversion is trusted.
+bool IsJsonBool(const score::json::Any& value)
+{
+    return !value.As<score::json::Number>().has_value() && value.As<bool>().has_value();
+}
+
 /// Reads the properties of one JSON object and records every violation of the schema in
 /// @c errors (it never stops at the first one, and never applies an invalid value).
 ///
@@ -133,13 +140,12 @@ class JsonObjectReader
         {
             return;
         }
-        const auto result = value->As<bool>();
-        if (value->As<score::json::Number>().has_value() || !result.has_value())
+        if (!IsJsonBool(*value))
         {
             Error(prop.key, "has wrong type: expected boolean");
             return;
         }
-        out = result.value();
+        out = value->As<bool>().value();
     }
 
     /// Read a nested object property. Returns nullptr if the key is missing or not an object.
