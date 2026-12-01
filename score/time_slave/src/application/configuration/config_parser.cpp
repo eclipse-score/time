@@ -39,6 +39,23 @@ using JsonObject = score::json::Object;
 
 namespace cs = config_schema;
 
+/// True if every value in the schema range of @p prop fits into the C++ field type @p T.
+/// The schema table cannot name the C++ types, so these checks sit next to the reads that use them.
+template <typename T>
+constexpr bool FitsIn(const cs::IntProperty& prop)
+{
+    return prop.min >= std::numeric_limits<T>::min() && prop.max <= std::numeric_limits<T>::max();
+}
+
+static_assert(FitsIn<std::uint8_t>(cs::kDomainNumber), "schema range of domain_number does not fit its field");
+static_assert(FitsIn<int>(cs::kPdelayReqIntervalMs), "schema range of pdelay_req_interval_ms does not fit its field");
+static_assert(FitsIn<int>(cs::kPdelayWarmupMs), "schema range of pdelay_warmup_ms does not fit its field");
+static_assert(FitsIn<int>(cs::kSyncTimeoutMs), "schema range of sync_timeout_ms does not fit its field");
+static_assert(FitsIn<std::int64_t>(cs::kJumpFutureThresholdNs),
+              "schema range of jump_future_threshold_ns does not fit its field");
+static_assert(FitsIn<std::int64_t>(cs::kPhcStepThresholdNs),
+              "schema range of step_threshold_ns does not fit its field");
+
 /// Reads the properties of one JSON object and records every violation of the schema in
 /// @c errors (it never stops at the first one, and never applies an invalid value).
 ///
@@ -75,15 +92,12 @@ class JsonObjectReader
     }
 
     /// Read an integer property and validate it against the schema range; leaves @p out
-    /// unchanged if the key is missing or invalid. The property is a template argument so that
-    /// the compiler verifies the schema range fits into the destination type @p T.
-    template <const cs::IntProperty& Prop, typename T>
-    void Int(T& out)
+    /// unchanged if the key is missing or invalid. The static_asserts above the reader check that
+    /// each schema range fits into its destination type.
+    template <typename T>
+    void Int(const cs::IntProperty& prop, T& out)
     {
-        static_assert(Prop.min >= std::numeric_limits<T>::min() && Prop.max <= std::numeric_limits<T>::max(),
-                      "schema range of this property does not fit into the C++ field type");
-
-        const auto* value = Find(Prop.key);
+        const auto* value = Find(prop.key);
         if (value == nullptr)
         {
             return;
@@ -92,20 +106,20 @@ class JsonObjectReader
         const auto number = value->As<score::json::Number>();
         if (!number.has_value())
         {
-            Error(Prop.key, "has wrong type: expected integer");
+            Error(prop.key, "has wrong type: expected integer");
             return;
         }
         const auto result = number.value().get().As<std::int64_t>();
         if (!result.has_value())
         {
-            Error(Prop.key, "has wrong type: expected integer");
+            Error(prop.key, "has wrong type: expected integer");
             return;
         }
-        if (result.value() < Prop.min || result.value() > Prop.max)
+        if (result.value() < prop.min || result.value() > prop.max)
         {
-            Error(Prop.key,
-                  "is out of range: " + std::to_string(result.value()) + " not in [" + std::to_string(Prop.min) + ", " +
-                      std::to_string(Prop.max) + "]");
+            Error(prop.key,
+                  "is out of range: " + std::to_string(result.value()) + " not in [" + std::to_string(prop.min) + ", " +
+                      std::to_string(prop.max) + "]");
             return;
         }
         out = static_cast<T>(result.value());
@@ -191,7 +205,7 @@ void ParsePhcConfig(JsonObjectReader& root, std::vector<std::string>& errors, de
     JsonObjectReader reader{*phc_obj, cs::kPhcKey, cs::kPhcKeys, errors};
     reader.Bool(cs::kPhcEnabled, cfg.enabled);
     reader.String(cs::kPhcDevice, cfg.device);
-    reader.Int<cs::kPhcStepThresholdNs>(cfg.step_threshold_ns);
+    reader.Int(cs::kPhcStepThresholdNs, cfg.step_threshold_ns);
     reader.Finish();
 }
 
@@ -247,11 +261,11 @@ ConfigParseResult ParseConfig(const std::string& path)
 
     JsonObjectReader reader{obj_result.value().get(), "", cs::kRootKeys, result.errors};
     reader.String(cs::kIfaceName, opts.iface_name);
-    reader.Int<cs::kDomainNumber>(opts.domain_number);
-    reader.Int<cs::kPdelayReqIntervalMs>(opts.pdelay_req_interval_ms);
-    reader.Int<cs::kPdelayWarmupMs>(opts.pdelay_warmup_ms);
-    reader.Int<cs::kSyncTimeoutMs>(opts.sync_timeout_ms);
-    reader.Int<cs::kJumpFutureThresholdNs>(opts.jump_future_threshold_ns);
+    reader.Int(cs::kDomainNumber, opts.domain_number);
+    reader.Int(cs::kPdelayReqIntervalMs, opts.pdelay_req_interval_ms);
+    reader.Int(cs::kPdelayWarmupMs, opts.pdelay_warmup_ms);
+    reader.Int(cs::kSyncTimeoutMs, opts.sync_timeout_ms);
+    reader.Int(cs::kJumpFutureThresholdNs, opts.jump_future_threshold_ns);
     reader.String(cs::kShmPath, cfg.shm_path);
 
     ParsePhcConfig(reader, result.errors, opts.phc_config);
