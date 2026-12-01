@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <fstream>
 #include <limits>
@@ -287,6 +288,15 @@ TEST(ConfigParserTest, ReportsAllErrorsNotJustTheFirst)
     const auto result = ParseConfig(WriteTempFile(
         "multi_error.json", R"({"domain_number": 128, "sync_timeout_ms": 1, "phc": {"enabled": 1}, "typo": 0})"));
     EXPECT_EQ(result.errors.size(), 4U);
+
+    // One error per offending key.
+    for (const std::string_view key : {"domain_number", "sync_timeout_ms", "phc.enabled", "typo"})
+    {
+        const bool reported = std::any_of(result.errors.begin(), result.errors.end(), [key](const std::string& error) {
+            return error.find(key) != std::string::npos;
+        });
+        EXPECT_TRUE(reported) << "no error names '" << key << "'";
+    }
 }
 
 TEST(ConfigParserTest, InvalidValueIsNeverApplied)
