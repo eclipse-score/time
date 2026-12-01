@@ -130,9 +130,10 @@ class SchemaConsistencyTest : public ::testing::Test
         EXPECT_EQ(schema_keys, table) << "schema properties and parser table differ at '" << where << "'";
     }
 
-    static void ExpectInt(const JsonObject& props, const cs::IntProperty& p, std::int64_t struct_default)
+    void ExpectInt(const JsonObject& props, const cs::IntProperty& p, std::int64_t struct_default)
     {
         const std::string key{p.key};
+        checked_.insert(key);
         const JsonObject* child = Child(props, key);
         ASSERT_NE(child, nullptr) << key << " is missing from the schema";
         const JsonObject& s = *child;
@@ -149,9 +150,10 @@ class SchemaConsistencyTest : public ::testing::Test
         EXPECT_LE(struct_default, p.max) << key << ": default outside range";
     }
 
-    static void ExpectBool(const JsonObject& props, const cs::BoolProperty& p, bool struct_default)
+    void ExpectBool(const JsonObject& props, const cs::BoolProperty& p, bool struct_default)
     {
         const std::string key{p.key};
+        checked_.insert(key);
         const JsonObject* child = Child(props, key);
         ASSERT_NE(child, nullptr) << key << " is missing from the schema";
         const JsonObject& s = *child;
@@ -162,9 +164,10 @@ class SchemaConsistencyTest : public ::testing::Test
         EXPECT_EQ(def.value(), struct_default) << key << ": schema default differs from the C++ struct";
     }
 
-    static void ExpectString(const JsonObject& props, const cs::StringProperty& p, std::string_view struct_default)
+    void ExpectString(const JsonObject& props, const cs::StringProperty& p, std::string_view struct_default)
     {
         const std::string key{p.key};
+        checked_.insert(key);
         const JsonObject* child = Child(props, key);
         ASSERT_NE(child, nullptr) << key << " is missing from the schema";
         const JsonObject& s = *child;
@@ -175,8 +178,26 @@ class SchemaConsistencyTest : public ::testing::Test
         EXPECT_EQ(def.value(), struct_default) << key << ": schema default differs from the C++ struct";
     }
 
+    /// Every key in @p table_keys must have gone through ExpectInt/ExpectBool/ExpectString, so a key
+    /// added to the schema and table cannot skip the type, range and default checks. Keys in
+    /// @p checked_elsewhere (nested objects, which have their own tests) are exempt.
+    template <std::size_t N>
+    void ExpectAllKeysChecked(const std::array<std::string_view, N>& table_keys,
+                              const std::set<std::string>& checked_elsewhere = {}) const
+    {
+        for (const auto key : table_keys)
+        {
+            const std::string name{key};
+            EXPECT_TRUE(checked_.count(name) != 0 || checked_elsewhere.count(name) != 0)
+                << name << ": is in the table but this test never checks its type, range and default";
+        }
+    }
+
     /// The C++ structs are the single C++ source of defaults; the schema must agree with them.
     const TimeSlaveConfig defaults_{};
+
+    /// Keys checked so far by ExpectInt/ExpectBool/ExpectString (a fresh fixture per test).
+    std::set<std::string> checked_;
 
     score::json::Any root_any_;
     const JsonObject* root_{nullptr};
@@ -195,6 +216,7 @@ TEST_F(SchemaConsistencyTest, RootMatchesTable)
     ExpectInt(props, cs::kSyncTimeoutMs, defaults_.engine_opts.sync_timeout_ms);
     ExpectInt(props, cs::kJumpFutureThresholdNs, defaults_.engine_opts.jump_future_threshold_ns);
     ExpectString(props, cs::kShmPath, defaults_.shm_path);
+    ExpectAllKeysChecked(cs::kRootKeys, {std::string{cs::kPhcKey}, std::string{cs::kQnxKey}});
 }
 
 TEST_F(SchemaConsistencyTest, PhcMatchesTable)
@@ -211,6 +233,7 @@ TEST_F(SchemaConsistencyTest, PhcMatchesTable)
     ExpectBool(props, cs::kPhcEnabled, defaults_.engine_opts.phc_config.enabled);
     ExpectString(props, cs::kPhcDevice, defaults_.engine_opts.phc_config.device);
     ExpectInt(props, cs::kPhcStepThresholdNs, defaults_.engine_opts.phc_config.step_threshold_ns);
+    ExpectAllKeysChecked(cs::kPhcKeys);
 }
 
 TEST_F(SchemaConsistencyTest, QnxMatchesTable)
@@ -226,6 +249,7 @@ TEST_F(SchemaConsistencyTest, QnxMatchesTable)
     const JsonObject& props = *props_child;
     ExpectString(props, cs::kQnxBpfDevicePath, defaults_.qnx.bpf_device_path);
     ExpectBool(props, cs::kQnxSeeSent, defaults_.qnx.see_sent);
+    ExpectAllKeysChecked(cs::kQnxKeys);
 }
 
 }  // namespace
