@@ -84,11 +84,11 @@ int PeerDelayMeasurer::SendRequest(RawSocket& socket)
 
     ::timespec hwts{};
     const int r = socket.Send(buf, static_cast<int>(len), hwts);
-    const TmvT t1 = TimespecToTmv(hwts);
-    if (r > 0 && IsValidTmv(t1))
+    const TmvT send_ts = TimespecToTmv(hwts);
+    if (r > 0 && IsValidTmv(send_ts))
     {
         std::lock_guard<std::mutex> lk(mutex_);
-        req_.sendHardwareTS = t1;
+        req_.sendHardwareTS = send_ts;
     }
     return r;
 }
