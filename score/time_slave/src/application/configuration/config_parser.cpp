@@ -168,7 +168,9 @@ class JsonObjectReader
         return JsonObjectReader{result.value().get(), key, keys, errors_};
     }
 
-    /// Report keys that the schema does not declare. Call after all properties were read.
+    /// Call after all properties were read. Reports keys in the object that the schema does not
+    /// declare, and keys the schema table declares that the parser never asked for (a missing
+    /// Read* call, which would otherwise ignore that key's value without any error).
     void Finish()
     {
         for (const auto& entry : obj_)
@@ -179,11 +181,20 @@ class JsonObjectReader
                 Error(key, "is not defined by the configuration schema");
             }
         }
+        for (const auto* it = keys_begin_; it != keys_end_; ++it)
+        {
+            if (std::find(requested_.begin(), requested_.end(), *it) == requested_.end())
+            {
+                Error(*it, "is declared in the schema table but is never read by the parser (internal error)");
+            }
+        }
     }
 
   private:
-    const score::json::Any* Find(std::string_view key) const
+    /// Every read goes through here, so this also records that the key was requested.
+    const score::json::Any* Find(std::string_view key)
     {
+        requested_.push_back(key);
         const auto it = obj_.find(key);
         return it == obj_.end() ? nullptr : &it->second;
     }
@@ -201,6 +212,7 @@ class JsonObjectReader
     const std::string_view* keys_begin_;
     const std::string_view* keys_end_;
     std::vector<std::string>& errors_;
+    std::vector<std::string_view> requested_;
 };
 
 /// Parse the optional "phc" nested object. If absent, @p cfg keeps defaults.
