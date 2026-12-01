@@ -12,8 +12,8 @@
    # SPDX-License-Identifier: Apache-2.0
    # *******************************************************************************
 
-time_daemon Documentation
-=========================
+Time
+====
 
 This documentation describes the **time_daemon** and the **score::time** module.
 
