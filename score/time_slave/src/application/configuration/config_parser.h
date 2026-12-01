@@ -26,7 +26,8 @@ namespace ts
 /// Outcome of ParseConfig(): either a fully valid config, or the list of problems found.
 struct ConfigParseResult
 {
-    /// Valid only if ok(). On errors it may be partially filled and must not be used.
+    /// Valid only if ok(). On errors it holds the built-in defaults, never a partial result, but it
+    /// still must not be used as the loaded configuration.
     TimeSlaveConfig config{};
 
     /// One human-readable message per problem (all problems are collected, not just the first).

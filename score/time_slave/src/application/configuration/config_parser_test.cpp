@@ -296,6 +296,21 @@ TEST(ConfigParserTest, InvalidValueIsNeverApplied)
     EXPECT_EQ(result.config.engine_opts.domain_number, TimeSlaveConfig{}.engine_opts.domain_number);
 }
 
+TEST(ConfigParserTest, ErrorsResetConfigToDefaults)
+{
+    // Valid non-default values next to an invalid one: none of them may leak into the result.
+    const auto result = ParseConfig(WriteTempFile(
+        "reset_on_error.json",
+        R"({"iface_name": "eth9", "pdelay_warmup_ms": 5, "domain_number": 128, "phc": {"enabled": true}})"));
+    ASSERT_FALSE(result.ok());
+
+    const TimeSlaveConfig defaults{};
+    EXPECT_EQ(result.config.engine_opts.iface_name, defaults.engine_opts.iface_name);
+    EXPECT_EQ(result.config.engine_opts.pdelay_warmup_ms, defaults.engine_opts.pdelay_warmup_ms);
+    EXPECT_EQ(result.config.engine_opts.domain_number, defaults.engine_opts.domain_number);
+    EXPECT_EQ(result.config.engine_opts.phc_config.enabled, defaults.engine_opts.phc_config.enabled);
+}
+
 /// Boundaries are taken from the table (which the consistency test ties to the schema).
 TEST(ConfigParserTest, RangeBoundariesAreEnforcedExactly)
 {

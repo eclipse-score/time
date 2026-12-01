@@ -291,6 +291,12 @@ ConfigParseResult ParseConfig(const std::string& path)
     ParseQnxConfig(reader, cfg.qnx);
     reader.Finish();
 
+    if (!result.ok())
+    {
+        // Do not hand out a half-filled config: valid values read before an error was found
+        // must not be mistaken for a usable configuration.
+        result.config = TimeSlaveConfig{};
+    }
     return result;
 }
 
