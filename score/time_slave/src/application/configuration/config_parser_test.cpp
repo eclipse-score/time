@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdlib>
 #include <fstream>
 #include <limits>
 #include <string>
@@ -376,6 +377,20 @@ TEST(ConfigParserTest, NonExistentPathReturnsDefaults)
     EXPECT_TRUE(result.ok());
     EXPECT_EQ(result.config.engine_opts.iface_name, "emac0");
     EXPECT_EQ(result.config.shm_path, "/gptp_shmem");
+}
+
+/// The configurations shipped with the product must pass the parser's validation. (BUILD also
+/// checks the same files against the schema; this shows that ParseConfig itself accepts them.)
+TEST(ConfigParserTest, DeployedConfigsAreAccepted)
+{
+    for (const char* env_name : {"TIME_SLAVE_QNX_CONFIG", "TIME_SLAVE_REFERENCE_INTEGRATION_QNX_CONFIG"})
+    {
+        const char* path = std::getenv(env_name);
+        ASSERT_NE(path, nullptr) << env_name << " must point to a deployed config (see BUILD)";
+
+        const auto result = ParseConfig(path);
+        EXPECT_TRUE(result.ok()) << path << ": " << (result.errors.empty() ? "" : result.errors.front());
+    }
 }
 
 }  // namespace

@@ -44,6 +44,15 @@ cc_library(
 cc_test(
     name = "config_parser_test",
     srcs = ["config_parser_test.cpp"],
+    # The deployed configurations, which ParseConfig must accept (see DeployedConfigsAreAccepted).
+    data = [
+        "//score/time_slave/config/qnx:time_slave_qnx_config.json",
+        "//score/time_slave/tests/reference_integration/qnx:time_slave_config.json",
+    ],
+    env = {
+        "TIME_SLAVE_QNX_CONFIG": "$(rootpath //score/time_slave/config/qnx:time_slave_qnx_config.json)",
+        "TIME_SLAVE_REFERENCE_INTEGRATION_QNX_CONFIG": "$(rootpath //score/time_slave/tests/reference_integration/qnx:time_slave_config.json)",
+    },
     tags = ["unit"],
     target_compatible_with = ["@platforms//os:linux"],
     deps = [
