@@ -28,7 +28,9 @@ namespace config_schema
 /// Hand-written mirror of time_slave_config_schema.json (keys, types, ranges).
 ///
 /// The parser enforces exactly these values. config_schema_consistency_test compares this
-/// table with the schema file in both directions, so any drift fails the build's tests.
+/// table with the schema file in both directions (keys, types, ranges), so any drift fails the
+/// build's tests. The same test also fails on any schema keyword the parser does not implement,
+/// so a schema change can never be silently ignored at runtime.
 /// Defaults are not repeated here: they live in the C++ config structs, and the same test
 /// checks those against the schema's "default" values.
 

@@ -13,10 +13,7 @@
 
 // Guards the invariant "the parser enforces exactly what time_slave_config_schema.json says".
 //
-// The parser uses the hand-written table in config_schema_table.h. This test loads the real schema
-// and compares it with the table in both directions (keys, types, ranges), checks the schema
-// defaults against a default-constructed TimeSlaveConfig, and fails on any schema keyword the
-// parser does not implement, so a schema change can never be silently ignored at runtime.
+// See config_schema_table.h for what is compared and why.
 
 #include "score/time_slave/src/application/configuration/config_schema_table.h"
 #include "score/time_slave/src/application/configuration/time_slave_config.h"
