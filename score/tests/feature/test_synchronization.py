@@ -43,7 +43,6 @@ from helpers import (
 from known_issues import (
     XFAIL_264_267_JUMP_LIMIT_BELOW_CLOCK_NOISE,
     XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS,
-    XFAIL_315_DAEMON_DOES_NOT_FOLLOW_RESTARTED_SLAVE,
 )
 
 
@@ -263,7 +262,6 @@ def test_sequence_id_wrap_around_is_no_jump(jump_detection_armed, grandmaster):
     test_type="fault-injection",
     derivation_technique="error-guessing",
 )
-@XFAIL_315_DAEMON_DOES_NOT_FOLLOW_RESTARTED_SLAVE
 @pytest.mark.parametrize("how", ["stopped", "killed"])
 def test_recovers_when_time_slave_is_restarted(
     target, platform, gptp_iface, grandmaster, how

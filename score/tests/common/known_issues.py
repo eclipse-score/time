@@ -95,12 +95,3 @@ XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS = _xfail(
     f"difference ({_issue(310)}, fix: {_pull_request(329)})",
     strict=True,
 )
-
-
-# --- #315: the time daemon does not follow a restarted time slave (fix: PR #322) ------------------------------------
-
-XFAIL_315_DAEMON_DOES_NOT_FOLLOW_RESTARTED_SLAVE = _xfail(
-    "time_daemon connects to the shared memory of the time slave once and does not follow a restarted one "
-    f"({_issue(315)}, fix: {_pull_request(322)})",
-    strict=True,
-)
