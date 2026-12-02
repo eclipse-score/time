@@ -74,6 +74,14 @@ class SharedMemoryHandler
     ///
     /// \brief Read a snapshot from shared memory, retrying if a write overlapped the read.
     ///
+    /// Makes at most `max_number_of_read_retries_` attempts. When a write is in progress, each attempt waits up to
+    /// `kWriterWaitBudget` for it to finish. Under normal scheduling the call therefore returns within roughly
+    /// `max_number_of_read_retries_ * kWriterWaitBudget` plus the copy time. This is not a hard real-time bound,
+    /// because a preempted reader can overshoot it.
+    ///
+    /// \return The latest consistent snapshot, or `std::nullopt` if the shared memory is not mapped or every
+    ///         attempt overlapped a write. Callers must handle `std::nullopt`.
+    ///
     std::optional<DataType> Receive() const;
 
     ///
