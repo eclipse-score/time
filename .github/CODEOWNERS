@@ -4,7 +4,6 @@
 # Syntax: https://help.github.com/articles/about-codeowners/
 
 # default owners
-*  @lavrovvalera @ryan-steel @BjoernAtBosch @eclipse-score/automotive-score-project-leads@
+*  @lavrovvalera @ryan-steel @BjoernAtBosch @eclipse-score/automotive-score-project-leads
 
-/*  @lavrovvalera @ryan-steel @BjoernAtBosch @eclipse-score/automotive-score-project-leads@
 /.github  @lavrovvalera @eclipse-score/automotive-score-project-leads
