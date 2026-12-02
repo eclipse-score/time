@@ -53,7 +53,7 @@ Initialization and Lifecycle
    :version: 1
    :satisfied_by: comp__time_daemon
 
-   If initialization of a time base does not complete within the configured startup timeout, the time_daemon component shall not provide time data and shall terminate.
+   If initialization of a time base does not complete within the configured startup timeout, the time_daemon component shall not provide time data and shall terminate. Initialization includes establishing connections to time data sources, initializing the verification pipeline, and setting up the IPC publisher.
 
 .. comp_req:: Component Shutdown
    :id: comp_req__time_daemon__shutdown
