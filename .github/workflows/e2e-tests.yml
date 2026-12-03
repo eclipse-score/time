@@ -58,9 +58,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
-      - name: Allow unprivileged user namespaces
-        # run_under_qemu creates its own user/network namespace; Ubuntu 24.04 restricts this via AppArmor.
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Allow linux-sandbox
+        # Ubuntu 24.04 restricts user namespaces via AppArmor; run_under_qemu creates its own user/network namespace.
+        uses: eclipse-score/cicd-actions/unblock-user-namespace-for-linux-sandbox@212bbf86267e9381da9d2daf962d12f6feafbc90 # v0.0.2
 
       - name: Run end-to-end tests
         run: |
