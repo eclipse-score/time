@@ -490,7 +490,7 @@
                   
   <section id="time-daemon-user-manual">
 <span id="id1"></span><h1>Time Daemon User Manual<a class="headerlink" href="#time-daemon-user-manual" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-4e34c98c">
+<div class="need_container docutils container" id="SNCB-5077a8ce">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__user_manual_time_daemon">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -509,7 +509,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">realizes: <span class="realizes"><span><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/quality_management/quality_workproducts.html#wp__training_path">wp__training_path</a></span></span></div>
 <div class="line">belongs to: <span class="belongs_to"><span><a class="reference internal" href="../index.html#comp__time_daemon" title="doc__user_manual_time_daemon">comp__time_daemon</a></span></span></div>
@@ -545,6 +546,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="config/configuration_guide.html">TimeDaemon Configuration</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#configuring-the-vehicle-time-timebase">Configuring the Vehicle Time Timebase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#testing-configuration-providers">Testing Configuration Providers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#configuration-values">Configuration Values</a></li>
 </ul>
 </li>
@@ -565,7 +567,7 @@ Proactive machines start in <code class="docutils literal notranslate"><span cla
 Add machines that must run first before their data sources.
 Do not add or connect machines after <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> is the reference implementation of this pattern. Its constructor names the handler
-and keeps a copy of its <code class="docutils literal notranslate"><span class="pre">VehicleTimebaseConfig</span></code>. <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> selects the machines, topics, and wiring for
+and keeps a copy of its <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code>. <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> selects the machines, topics, and wiring for
 Vehicle Time, and creates the machines with the configured names, timings, and initialization timeout.</p>
 <p>The handlers are composed at link time, not selected at runtime. <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> runs every handler returned by
 <code class="docutils literal notranslate"><span class="pre">score::td::CreateTimebaseHandlers()</span></code>, which the linked factory defines. The default
@@ -611,9 +613,9 @@ because both constructors are defined in the same source file. Unit tests can su
 </ul>
 <p>Standard Vehicle Time timebase:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_handler</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> and <code class="docutils literal notranslate"><span class="pre">VehicleTimebaseConfig</span></code>, to configure the
+<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_handler</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> and <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code>, to configure the
 standard Vehicle Time timebase in your own factory. It does not contain the S-CORE values.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_default_config</span></code>: <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code>, the S-CORE values. Link it only to use
+<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>: <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code>, the S-CORE values. Link it only to use
 these values.</p></li>
 </ul>
 <p>Define <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> in one source file. Return the handlers in a

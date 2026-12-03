@@ -490,7 +490,7 @@
                   
   <section id="time-daemon-detailed-design">
 <span id="id1"></span><h1>Time Daemon Detailed Design<a class="headerlink" href="#time-daemon-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-36cd6c99">
+<div class="need_container docutils container" id="SNCB-6c336cf3">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_daemon_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -510,6 +510,7 @@
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_daemon</span></span></span></div>
+<div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">realizes: <span class="realizes"><span><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/implementation/implementation_workproducts.html#wp__sw_implementation">wp__sw_implementation</a></span></span></div>
@@ -730,7 +731,7 @@ receives <code class="docutils literal notranslate"><span class="pre">Stop()</sp
 <h5>Application Interaction Views<a class="headerlink" href="#application-interaction-views" title="Link to this heading">#</a></h5>
 <p>Class diagram:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-081050e2a8c6ab17c1980c5910671a47be7b1bab.svg" type="image/svg+xml" style="width:1756px;height:939px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-b65cfc9b4d41008709c5d69f5228b87ab9bf9f23.svg" type="image/svg+xml" style="width:1796px;height:939px;background:#FFFFFF;"></object></p>
 </div><p>Initialization sequence showing component creation order and MessageBroker subscription wiring:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
 <object data="../../_images/plantuml-466c110fc8f9cb870fd230080acc5a3b67c135a9.svg" type="image/svg+xml" style="width:1833px;height:1052px;background:#FFFFFF;"></object></p>
@@ -937,7 +938,7 @@ struct, and that no member has a default member initializer.</p>
 </div>
 <p>For the standard Vehicle Time setup, the factory <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> accepts the following
 configuration struct:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">VehicleTimebaseConfig</span>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">ScoreVehicleTimebaseConfig</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">PtpControlFlowDividerConfig</span><span class="w"> </span><span class="n">control_flow_divider</span><span class="p">;</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">GPTPShmMachineConfig</span><span class="w"> </span><span class="n">ptp_machine</span><span class="p">;</span>
@@ -946,7 +947,7 @@ configuration struct:</p>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">InitTimeout</span><span class="w"> </span><span class="n">init_timeout</span><span class="p">;</span>
 <span class="p">};</span>
 
-<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateVehicleTimebase</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VehicleTimebaseConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateVehicleTimebase</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">);</span>
 </pre></div>
 </div>
 <p>The handler retains the configuration and uses it in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> to create the machines, register each
@@ -988,7 +989,7 @@ time-jump validators; the synchronization validator has no parameters.</p>
 
 <span class="c1">// kControlFlowDividerConfig, kPtpMachineConfig and kPublisherConfig are defined in the same way.</span>
 
-<span class="k">constexpr</span><span class="w"> </span><span class="n">VehicleTimebaseConfig</span><span class="w"> </span><span class="n">kVehicleTimebaseConfig</span><span class="p">{</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="w"> </span><span class="n">kVehicleTimebaseConfig</span><span class="p">{</span>
 <span class="w">    </span><span class="n">kControlFlowDividerConfig</span><span class="p">,</span>
 <span class="w">    </span><span class="n">kPtpMachineConfig</span><span class="p">,</span>
 <span class="w">    </span><span class="n">kVerificationMachineConfig</span><span class="p">,</span>
@@ -1005,7 +1006,7 @@ depend only on <code class="docutils literal notranslate"><span class="pre">Conf
 <li><p>The timebase declares its configuration struct and <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code>, the configuration of the
 S-CORE default composition, in <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> in its folder. All values are defined in one
 source file, <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.cpp</span></code>. The machine folders contain no configuration values.</p></li>
-<li><p>The source file with the values is a separate library, <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_default_config</span></code>. The handler does
+<li><p>The source file with the values is a separate library, <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>. The handler does
 not depend on it, so an integrator can use the standard Vehicle Time timebase with its own configuration without
 linking the S-CORE values.</p></li>
 <li><p>The S-CORE <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> passes <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code> to <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code>.</p></li>
@@ -1017,7 +1018,7 @@ its timebase configuration struct then holds the configuration structs of these 
 <p>The following sequence shows the standard Vehicle Time configuration from construction to handler setup;
 machine initialization and startup follow later, as described in <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-5cc3dd36131619e7886907d9f7de2df84efd89ff.svg" type="image/svg+xml" style="width:3374px;height:1720px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-d495bcac4840c772088d117a6fca9e46a649f9e0.svg" type="image/svg+xml" style="width:3374px;height:1720px;background:#FFFFFF;"></object></p>
 </div></section>
 <section id="scalability">
 <h4>Scalability<a class="headerlink" href="#scalability" title="Link to this heading">#</a></h4>
