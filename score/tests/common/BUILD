@@ -100,6 +100,7 @@ qnx_ifs(
     name = "target_ifs",
     srcs = [":target_opt_files"],
     build_file = "qnx_aarch64/init.build",
+    extra_build_files = ["//score/tests/common/qnx:tools.build"],
     tags = ["manual"],
     target_compatible_with = [
         "@platforms//cpu:aarch64",

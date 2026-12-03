@@ -59,15 +59,6 @@
     fsevmgr
     waitfor /dev/fsnotify
 
-    echo "---> Starting devb-ram"
-    devb-ram ram capacity=1 blk ramdisk=10m,cache=512k,vnode=256 2>/dev/null
-    waitfor /dev/ram0
-
-    echo "---> mounting ram disk"
-    mkqnx6fs -q /dev/ram0
-    waitfor /dev/ram0
-    mount -t qnx6 /dev/ram0 /tmp_ram
-
     echo "---> Starting mqueue"
     mqueue
     waitfor /dev/mqueue
@@ -89,12 +80,12 @@
     echo "---> Setting hostname"
     hostname qnx-score-time
 
-    echo "---> Generating SSH host key on RAM disk"
-    mkdir -p /tmp_ram/ssh
-    ssh-keygen -t rsa -b 2048 -f /tmp_ram/ssh/ssh_host_rsa_key -N '' -q
+    echo "---> Generating SSH host key"
+    mkdir -p /tmp/ssh
+    ssh-keygen -t rsa -b 2048 -f /tmp/ssh/ssh_host_rsa_key -N '' -q
 
     echo "---> Starting sshd"
-    /proc/boot/sshd -E /tmp/sshd.log -f /var/ssh/sshd_config &
+    /proc/boot/sshd -E /tmp/sshd.log -f /etc/ssh/sshd_config &
     sleep 3
     echo "SSH_READY"
 }
