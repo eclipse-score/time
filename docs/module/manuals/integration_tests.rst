@@ -41,6 +41,10 @@ The same tests run on two targets:
      - ``_qnx_aarch64``
      - none (emulated, slow)
 
+The QNX aarch64 image runs the full suite on the QEMU ``virt`` machine with a tap device. A QNX x86_64 image, booted
+with QEMU user networking (no tap device, no ``sudo``), only runs the smoke test in ``score/tests/qnx_smoke``. Both
+images are built from the same tools fragment and ``/opt`` payload; only the boot block and drivers differ.
+
 .. contents:: On this page
    :local:
    :depth: 2
@@ -60,8 +64,11 @@ Layout
    │   ├── known_issues.py          every xfail marker, one per known defect
    │   ├── vehicle_time_probe/      C++ client that prints vehicle time as JSON
    │   ├── config/                  logging.json and time_slave_config.json deployed to /opt/etc
-   │   └── qnx_aarch64/             QNX image build file and QEMU configuration
-   └── feature/                     tests of the feature requirements (feat_req__time__*)
+   │   ├── qnx/                     tools.build: libraries, tools, sshd and /etc shared by the QNX images
+   │   ├── qnx_aarch64/             boot block, drivers and QEMU configuration (tap0)
+   │   └── qnx_x86_64/              boot block, drivers and QEMU configuration (user networking)
+   ├── feature/                     tests of the feature requirements (feat_req__time__*)
+   └── qnx_smoke/                   smoke test of the time_slave deployment on QNX x86_64
 
 Feature Tests (``feature/``)
 ----------------------------
