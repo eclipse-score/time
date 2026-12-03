@@ -53,7 +53,8 @@ std::int32_t TimeDaemon::Initialize(const score::mw::lifecycle::ApplicationConte
         return EXIT_FAILURE;
     }
 
-    InitializeAllTimebases();
+    const ConfigProvider config_provider{};
+    InitializeAllTimebases(config_provider);
 
     score::mw::log::LogInfo(kAppContext) << "TimeDaemon initialized";
     return EXIT_SUCCESS;
@@ -89,11 +90,11 @@ std::int32_t TimeDaemon::Run(const score::cpp::stop_token& token)
     return EXIT_SUCCESS;
 }
 
-void TimeDaemon::InitializeAllTimebases()
+void TimeDaemon::InitializeAllTimebases(const ConfigProvider& config_provider)
 {
     for (const auto& handler : timebase_handlers_)
     {
-        handler->Initialize();
+        handler->Initialize(config_provider);
     }
 }
 

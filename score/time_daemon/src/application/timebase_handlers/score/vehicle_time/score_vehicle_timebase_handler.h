@@ -15,6 +15,7 @@
 
 #include "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler.h"
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
+#include "score/time_daemon/src/config_provider.h"
 #include "score/time_daemon/src/common/data_types/ptp_time_info.h"
 
 namespace score::td
@@ -26,14 +27,13 @@ namespace score::td
 /// of a Vehicle Time timebase. It integrates with various
 /// subsystems like the GPTP machine, verification machine, IPC publisher,
 /// and control flow divider to provide a fully functional timebase handler.
-/// It creates these machines from the VehicleTimebaseConfig passed to its constructor.
 ///
 /// This class is non-copyable and non-movable to ensure proper resource
 /// management.
 class ScoreVehicleTimebaseHandler final : public GenericTimebaseHandler<PtpTimeInfo>
 {
   public:
-    explicit ScoreVehicleTimebaseHandler(const VehicleTimebaseConfig& config) noexcept;
+    ScoreVehicleTimebaseHandler() noexcept;
     ~ScoreVehicleTimebaseHandler() noexcept override = default;
     ScoreVehicleTimebaseHandler(const ScoreVehicleTimebaseHandler&) = delete;
     ScoreVehicleTimebaseHandler(ScoreVehicleTimebaseHandler&&) = delete;
@@ -41,9 +41,7 @@ class ScoreVehicleTimebaseHandler final : public GenericTimebaseHandler<PtpTimeI
     ScoreVehicleTimebaseHandler& operator=(ScoreVehicleTimebaseHandler&&) = delete;
 
   private:
-    void CreateComponents() noexcept override;
-
-    const VehicleTimebaseConfig config_;
+    void CreateComponents(const ConfigProvider& config_provider) noexcept override;
 };
 
 }  // namespace score::td

@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler.h"
+#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"
 #include "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler.h"
 #include "score/time_daemon/src/common/data_types/ptp_time_info.h"
 #include "score/time_daemon/src/control_flow_divider/ptp/factory.h"
@@ -22,22 +23,23 @@
 namespace score::td
 {
 
-ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler(const VehicleTimebaseConfig& config) noexcept
-    : GenericTimebaseHandler<PtpTimeInfo>{"vehicle_time"}, config_{config}
+ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler() noexcept
+    : GenericTimebaseHandler<PtpTimeInfo>{"vehicle_time"}
 {
 }
 
 // req-Id: comp_req__time_daemon__init_timeout
-void ScoreVehicleTimebaseHandler::CreateComponents() noexcept
+void ScoreVehicleTimebaseHandler::CreateComponents(const ConfigProvider& config_provider) noexcept
 {
+    const auto config = config_provider.Get<ScoreVehicleTimebaseConfig>();
     // All machine timeouts count from the common start of the initialization worker.
-    const auto init_timeout = config_.init_timeout.Get();
+    const auto init_timeout = config.init_timeout.Get();
 
     // Start the control flow divider before the gPTP machine sends data.
-    auto ctrl_flow_divider = Add(CreatePtpControlFlowDivider(config_.control_flow_divider), init_timeout);
-    auto gptp_machine = Add(CreateGPTPShmMachine(config_.ptp_machine), init_timeout);
-    auto verification_machine = Add(CreateSvtVerificationMachine(config_.verification_machine), init_timeout);
-    auto ipc_publisher = Add(CreateSvtPublisher(config_.publisher), init_timeout);
+    auto ctrl_flow_divider = Add(CreatePtpControlFlowDivider(config.control_flow_divider), init_timeout);
+    auto gptp_machine = Add(CreateGPTPShmMachine(config.ptp_machine), init_timeout);
+    auto verification_machine = Add(CreateSvtVerificationMachine(config.verification_machine), init_timeout);
+    auto ipc_publisher = Add(CreateSvtPublisher(config.publisher), init_timeout);
 
     const auto input_ptp_data_topic = Topic("in_ptp_data");
     const auto raw_ptp_data_topic = Topic("raw_ptp_data");

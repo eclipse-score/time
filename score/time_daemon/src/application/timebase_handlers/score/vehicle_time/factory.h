@@ -13,7 +13,6 @@
 #ifndef SCORE_TIME_DAEMON_SRC_APPLICATION_TIMEBASE_HANDLERS_SCORE_VEHICLE_TIME_FACTORY_H
 #define SCORE_TIME_DAEMON_SRC_APPLICATION_TIMEBASE_HANDLERS_SCORE_VEHICLE_TIME_FACTORY_H
 
-#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 
 #include <memory>
@@ -23,9 +22,8 @@ namespace score::td
 
 /// \brief Creates a new Vehicle Time timebase handler
 ///
-/// \param config Configuration of the machines and their initialization timeout. The handler keeps a copy.
 /// \return std::unique_ptr<TimebaseHandler> New Vehicle Time timebase handler
-std::unique_ptr<TimebaseHandler> CreateVehicleTimebase(const VehicleTimebaseConfig& config);
+std::unique_ptr<TimebaseHandler> CreateVehicleTimebase();
 
 }  // namespace score::td
 

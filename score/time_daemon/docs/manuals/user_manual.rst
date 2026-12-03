@@ -58,7 +58,7 @@ Add machines that must run first before their data sources.
 Do not add or connect machines after ``Initialize()``.
 
 ``ScoreVehicleTimebaseHandler`` is the reference implementation of this pattern. Its constructor names the handler
-and keeps a copy of its ``VehicleTimebaseConfig``. ``CreateComponents()`` selects the machines, topics, and wiring for
+and keeps a copy of its ``ScoreVehicleTimebaseConfig``. ``CreateComponents()`` selects the machines, topics, and wiring for
 Vehicle Time, and creates the machines with the configured names, timings, and initialization timeout.
 
 The handlers are composed at link time, not selected at runtime. ``TimeDaemon`` runs every handler returned by
@@ -111,9 +111,9 @@ Generic handler infrastructure:
 
 Standard Vehicle Time timebase:
 
-* ``score_vehicle_timebase_handler``: ``CreateVehicleTimebase()`` and ``VehicleTimebaseConfig``, to configure the
+* ``score_vehicle_timebase_handler``: ``CreateVehicleTimebase()`` and ``ScoreVehicleTimebaseConfig``, to configure the
   standard Vehicle Time timebase in your own factory. It does not contain the S-CORE values.
-* ``score_vehicle_timebase_default_config``: ``kScoreVehicleTimebaseConfig``, the S-CORE values. Link it only to use
+* ``score_vehicle_timebase_config``: ``kScoreVehicleTimebaseConfig``, the S-CORE values. Link it only to use
   these values.
 
 Define ``CreateTimebaseHandlers()`` in one source file. Return the handlers in a

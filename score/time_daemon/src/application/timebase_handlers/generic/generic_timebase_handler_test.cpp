@@ -196,7 +196,7 @@ class TestHandler final : public GenericTimebaseHandler<int>
     using GenericTimebaseHandler<int>::Subscribe;
 
   private:
-    void CreateComponents() noexcept override {}
+    void CreateComponents(const ConfigProvider&) noexcept override {}
 };
 
 class HandlerWithComponents final : public GenericTimebaseHandler<int>
@@ -213,7 +213,7 @@ class HandlerWithComponents final : public GenericTimebaseHandler<int>
     }
 
   private:
-    void CreateComponents() noexcept override
+    void CreateComponents(const ConfigProvider&) noexcept override
     {
         const Topic topic{"values"};
         auto source = Add(std::make_shared<FakeSource>("source", events_, true), kInitTimeout);
@@ -257,7 +257,7 @@ TEST_F(GenericTimebaseHandlerTest, StartInitializesMachinesWithoutStartingThem)
     {
         TestHandler handler{"first_run"};
         handler.Add(source, kInitTimeout);
-        handler.Initialize();
+        handler.Initialize(ConfigProvider{});
         EXPECT_EQ(source->GetInitCallCount(), 0U);
 
         handler.RunOnce();
@@ -277,7 +277,7 @@ TEST_F(GenericTimebaseHandlerTest, StartsProactiveMachinesInAddOrderAndStopsInRe
     TestHandler handler{"start_order"};
     handler.Add(std::make_shared<FakeSource>("first", events, true), kInitTimeout);
     auto second = handler.Add(std::make_shared<FakeSource>("second", events, true), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -302,7 +302,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotRestartWorkingMachinesWhenPolled)
     std::vector<std::string> events;
     TestHandler handler{"working"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, true), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -327,7 +327,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotInitializeOrStartMachinesWhenStoppedBe
     {
         TestHandler handler{"stop_before_run"};
         handler.Add(source, kInitTimeout);
-        handler.Initialize();
+        handler.Initialize(ConfigProvider{});
 
         handler.Stop();
         handler.RunOnce();
@@ -346,7 +346,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotRestartMachinesWhenPolledAfterStop)
     std::vector<std::string> events;
     TestHandler handler{"stop_after_start"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, true), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -370,7 +370,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotStartMachinesWhenStoppedDuringInitiali
     std::vector<std::string> events;
     TestHandler handler{"stop_during_init"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, false), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     const auto init_started = RunUntil(
@@ -397,7 +397,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotReportFailureWhenStopRequestedBeforePo
     std::vector<std::string> events;
     TestHandler handler{"stop_then_poll"};
     handler.Add(std::make_shared<FakeSource>("source", events, false), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
     stop_source_.request_stop();
 
@@ -422,7 +422,7 @@ TEST_F(GenericTimebaseHandlerTest, DeliversDataOfPublisherToSubscribersOfTheSame
     handler.Publish(first_source, topic);
     handler.Publish(second_source, topic);
     handler.Subscribe(sink, topic);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -446,7 +446,7 @@ TEST_F(GenericTimebaseHandlerTest, DisconnectsRetainedProducerAfterRepeatedStopA
         handler.Add(sink, kInitTimeout);
         handler.Publish(source, topic);
         handler.Subscribe(sink, topic);
-        handler.Initialize();
+        handler.Initialize(ConfigProvider{});
         handler.Start(stop_token_);
 
         ASSERT_TRUE(RunUntil(
@@ -495,7 +495,7 @@ TEST_F(GenericTimebaseHandlerTest, DestructionWaitsForPublicationInProgress)
     handler->Add(sink, kInitTimeout);
     handler->Publish(source, topic);
     handler->Subscribe(sink, topic);
-    handler->Initialize();
+    handler->Initialize(ConfigProvider{});
     handler->Start(stop_token_);
 
     const auto publication_is_started = RunUntil(
@@ -558,7 +558,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotStartProactiveMachinesWhenInitializati
     std::vector<std::string> events;
     TestHandler handler{"init_timeout"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, false), std::chrono::seconds{1});
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     EXPECT_FALSE(RunUntil(
@@ -587,7 +587,7 @@ TEST_F(GenericTimebaseHandlerTest, AppliesTheWiringDeclaredInCreateComponents)
 {
     std::vector<std::string> events;
     HandlerWithComponents handler{events};
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
     const auto sink = handler.Sink();
 
