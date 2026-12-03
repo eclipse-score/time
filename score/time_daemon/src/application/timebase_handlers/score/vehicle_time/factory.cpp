@@ -20,9 +20,9 @@
 namespace score::td
 {
 
-std::unique_ptr<TimebaseHandler> CreateVehicleTimebase(const VehicleTimebaseConfig& config)
+std::unique_ptr<TimebaseHandler> CreateVehicleTimebase()
 {
-    return std::make_unique<ScoreVehicleTimebaseHandler>(config);
+    return std::make_unique<ScoreVehicleTimebaseHandler>();
 }
 
 }  // namespace score::td

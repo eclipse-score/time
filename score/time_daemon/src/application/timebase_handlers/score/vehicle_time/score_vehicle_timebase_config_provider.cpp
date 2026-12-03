@@ -10,13 +10,11 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
-#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
+#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"
 
 #include <chrono>
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 namespace
 {
@@ -47,7 +45,7 @@ constexpr SvtPublisherConfig kPublisherConfig{
 
 }  // namespace
 
-constexpr VehicleTimebaseConfig kScoreVehicleTimebaseConfig{
+constexpr ScoreVehicleTimebaseConfig kScoreVehicleTimebaseConfig{
     kControlFlowDividerConfig,
     kPtpMachineConfig,
     kVerificationMachineConfig,
@@ -55,5 +53,10 @@ constexpr VehicleTimebaseConfig kScoreVehicleTimebaseConfig{
     InitTimeout{std::chrono::seconds{20}},  // comp_req__time_daemon__startup
 };
 
-}  // namespace td
-}  // namespace score
+template <>
+const ScoreVehicleTimebaseConfig& ConfigProvider::Get<ScoreVehicleTimebaseConfig>() const noexcept
+{
+    return kScoreVehicleTimebaseConfig;
+}
+
+}  // namespace score::td

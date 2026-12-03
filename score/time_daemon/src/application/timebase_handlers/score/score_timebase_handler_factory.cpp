@@ -13,7 +13,6 @@
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
 
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/factory.h"
-#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 
 #include <memory>
@@ -25,7 +24,8 @@ namespace score::td
 std::vector<std::unique_ptr<TimebaseHandler>> CreateTimebaseHandlers()
 {
     std::vector<std::unique_ptr<TimebaseHandler>> handlers;
-    handlers.push_back(CreateVehicleTimebase(kScoreVehicleTimebaseConfig));
+
+    handlers.push_back(CreateVehicleTimebase());
     return handlers;
 }
 

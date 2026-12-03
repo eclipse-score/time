@@ -45,7 +45,7 @@ Main -> TD ++ : TimeDaemon()
 TD -> Hook ++ : CreateTimebaseHandlers()
 Hook -> Factory ++ : CreateVehicleTimebase(config)
 Factory -> Handler ** : std::make_unique<ScoreVehicleTimebaseHandler>(config)
-note right of Handler : stores a copy of config: VehicleTimebaseConfig\n(one struct per machine + init_timeout,\nused later in CreateComponents)
+note right of Handler : stores a copy of config: ScoreVehicleTimebaseConfig\n(one struct per machine + init_timeout,\nused later in CreateComponents)
 Factory --> Hook -- : std::unique_ptr<TimebaseHandler>
 Hook --> TD -- : std::vector<std::unique_ptr<TimebaseHandler>>
 TD --> Main --

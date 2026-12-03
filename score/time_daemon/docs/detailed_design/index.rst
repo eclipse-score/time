@@ -760,7 +760,7 @@ configuration struct:
 
 .. code-block:: cpp
 
-   struct VehicleTimebaseConfig
+   struct ScoreVehicleTimebaseConfig
    {
        const PtpControlFlowDividerConfig control_flow_divider;
        const GPTPShmMachineConfig ptp_machine;
@@ -769,7 +769,7 @@ configuration struct:
        const InitTimeout init_timeout;
    };
 
-   std::unique_ptr<TimebaseHandler> CreateVehicleTimebase(const VehicleTimebaseConfig& config);
+   std::unique_ptr<TimebaseHandler> CreateVehicleTimebase(const ScoreVehicleTimebaseConfig& config);
 
 The handler retains the configuration and uses it in ``CreateComponents()`` to create the machines, register each
 machine with ``init_timeout`` and connect the machines through the message broker. All machine timeouts count from
@@ -816,7 +816,7 @@ The integrator composes the timebase configuration from ``constexpr`` machine co
 
    // kControlFlowDividerConfig, kPtpMachineConfig and kPublisherConfig are defined in the same way.
 
-   constexpr VehicleTimebaseConfig kVehicleTimebaseConfig{
+   constexpr ScoreVehicleTimebaseConfig kVehicleTimebaseConfig{
        kControlFlowDividerConfig,
        kPtpMachineConfig,
        kVerificationMachineConfig,
@@ -832,7 +832,7 @@ The declarations and the values are in separate files:
 - The timebase declares its configuration struct and ``kScoreVehicleTimebaseConfig``, the configuration of the
   S-CORE default composition, in ``score_vehicle_timebase_config.h`` in its folder. All values are defined in one
   source file, ``score_vehicle_timebase_config.cpp``. The machine folders contain no configuration values.
-- The source file with the values is a separate library, ``score_vehicle_timebase_default_config``. The handler does
+- The source file with the values is a separate library, ``score_vehicle_timebase_config``. The handler does
   not depend on it, so an integrator can use the standard Vehicle Time timebase with its own configuration without
   linking the S-CORE values.
 - The S-CORE ``CreateTimebaseHandlers()`` passes ``kScoreVehicleTimebaseConfig`` to ``CreateVehicleTimebase()``.

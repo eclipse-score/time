@@ -55,8 +55,8 @@ class "GenericTimebaseHandler<T>" as generic_handler #LightCyan {
 }
 
 class "ScoreVehicleTimebaseHandler" as score_vehicle_time_handler #LightCyan {
-    -const VehicleTimebaseConfig config_
-    +ScoreVehicleTimebaseHandler(const VehicleTimebaseConfig& config)
+    -const ScoreVehicleTimebaseConfig config_
+    +ScoreVehicleTimebaseHandler(const ScoreVehicleTimebaseConfig& config)
     #void CreateComponents()
 }
 note right of score_vehicle_time_handler

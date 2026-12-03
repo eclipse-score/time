@@ -28,7 +28,7 @@ namespace td
 ///
 /// Holds one configuration struct per machine and the initialization timeout, which is the deadline for all machines
 /// to complete their initialization. This header provides all types needed to define the configuration.
-struct VehicleTimebaseConfig
+struct ScoreVehicleTimebaseConfig
 {
     const PtpControlFlowDividerConfig control_flow_divider;
     const GPTPShmMachineConfig ptp_machine;
@@ -36,12 +36,6 @@ struct VehicleTimebaseConfig
     const SvtPublisherConfig publisher;
     const InitTimeout init_timeout;
 };
-
-/// \brief Configuration of the Vehicle Time timebase in the S-CORE default composition.
-///
-/// All values are defined in score_vehicle_timebase_config.cpp, as a constant expression. To use them, link the
-/// score_vehicle_timebase_default_config library; integrators with their own configuration do not link it.
-extern const VehicleTimebaseConfig kScoreVehicleTimebaseConfig;
 
 }  // namespace td
 }  // namespace score

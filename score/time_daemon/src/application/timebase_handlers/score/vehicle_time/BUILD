@@ -14,16 +14,18 @@
 load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and_qnx")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
-# Configuration struct of the Vehicle Time timebase. The S-CORE values are in score_vehicle_timebase_default_config.
+# Configuration struct of the Vehicle Time timebase. The S-CORE values are in score_vehicle_timebase_config.
 cc_library(
-    name = "score_vehicle_timebase_config",
+    name = "vehicle_timebase_config",
     hdrs = [
         "score_vehicle_timebase_config.h",
+        "score_vehicle_timebase_config_provider.h",
     ],
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
         "//score/time_daemon/src/common/config:config_value",
+        "//score/time_daemon:config_provider",
         "//score/time_daemon/src/control_flow_divider/ptp:ptp_control_flow_divider_config",
         "//score/time_daemon/src/ipc/svt/publisher:svt_publisher_config",
         "//score/time_daemon/src/ptp_machine/shm:gptp_shm_machine_config",
@@ -34,14 +36,15 @@ cc_library(
 # Values of the Vehicle Time timebase in the S-CORE default composition (kScoreVehicleTimebaseConfig).
 # The handler does not depend on this library, so integrators with their own configuration do not link it.
 cc_library(
-    name = "score_vehicle_timebase_default_config",
+    name = "score_vehicle_timebase_config",
     srcs = [
-        "score_vehicle_timebase_config.cpp",
+        "score_vehicle_timebase_config_provider.cpp",
     ],
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
+    alwayslink = True,
     deps = [
-        ":score_vehicle_timebase_config",
+        ":vehicle_timebase_config",
     ],
 )
 
@@ -60,7 +63,7 @@ cc_library(
         features = COMPILER_WARNING_FEATURES,
         visibility = ["//score/time_daemon:__subpackages__"],
         deps = [
-            ":score_vehicle_timebase_config",
+            ":vehicle_timebase_config",
             "//score/time_daemon/src/application/timebase_handlers:timebase_handler",
             "//score/time_daemon/src/application/timebase_handlers/generic:generic_timebase_handler",
             "//score/time_daemon/src/common/data_types:ptp_time_info",
@@ -107,8 +110,8 @@ cc_test(
         "unit",
     ],
     deps = [
+        ":vehicle_timebase_config",
         ":score_vehicle_timebase_config",
-        ":score_vehicle_timebase_default_config",
         ":score_vehicle_timebase_handler",
         "//score/time_daemon/src/ipc:svt_receiver",
         "//score/ts_client/src:gptp_ipc",

@@ -18,13 +18,14 @@ TimeDaemon Configuration
 ========================
 
 The ``TimeDaemon`` is configured at link time. It reads no configuration file and has no runtime configuration
-options. The configuration is a ``constexpr`` object in the factory that defines
-``score::td::CreateTimebaseHandlers()``; :ref:`time_daemon_link_time_configuration` describes the design.
+options. Configuration types are selected through explicit specializations of ``score::td::ConfigProvider::Get<T>()``.
+``TimeDaemon::Initialize()`` passes one provider to all handlers, which retrieve their typed configurations while
+creating their components.
 
 The default ``//score/time_daemon:time_daemon`` program links the S-CORE factory with the S-CORE default values listed
 below, which are defined in
-``score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.cpp``.
-To use other values, define your own factory with your own configuration and link it with
+``score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.cpp``.
+To use other values, define your own configuration specialization and link it with your factory and
 ``time_daemon_main`` (see :ref:`time_daemon_user_manual`).
 
 The settings of the gPTP slave, e.g. the gPTP domain, the network interface of the slave port, the local hardware
@@ -35,18 +36,22 @@ Configuring the Vehicle Time Timebase
 -------------------------------------
 
 ``CreateVehicleTimebase()`` of the ``@score_time//score/time_daemon:score_vehicle_timebase_handler`` target creates
-the standard Vehicle Time timebase from a ``VehicleTimebaseConfig``. Its header ``factory.h`` provides all types
-needed to define the configuration. Every value must be specified: a forgotten value, a value without its type name,
-or a value in the wrong position does not compile.
+the standard Vehicle Time timebase. During initialization, the handler retrieves ``ScoreVehicleTimebaseConfig`` from
+the provider. Include ``score_vehicle_timebase_config_provider.h`` to declare this specialization and obtain the
+configuration types. Every value must be specified: a forgotten value, a value without its type name, or a value in
+the wrong position does not compile.
 
-The target does not contain the S-CORE values. To use them instead of your own configuration, pass
-``kScoreVehicleTimebaseConfig`` and link ``@score_time//score/time_daemon:score_vehicle_timebase_default_config``.
+The handler target does not contain the S-CORE values. To use them, link
+``@score_time//score/time_daemon:score_vehicle_timebase_config``. For custom values, define exactly one
+``ConfigProvider::Get<ScoreVehicleTimebaseConfig>()`` specialization instead, returning a reference to a configuration
+with static lifetime. Do not also link the default configuration target.
 
-The following factory creates the standard Vehicle Time timebase with the S-CORE default values:
+The following configuration specialization and factory reproduce the S-CORE default values:
 
 .. code-block:: cpp
 
     #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/factory.h"
+    #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"
     #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
 
     #include <chrono>
@@ -58,7 +63,7 @@ The following factory creates the standard Vehicle Time timebase with the S-CORE
     namespace
     {
 
-    constexpr VehicleTimebaseConfig kVehicleTimebaseConfig{
+    constexpr ScoreVehicleTimebaseConfig kVehicleTimebaseConfig{
         PtpControlFlowDividerConfig{
             MachineName{"ptp_control_flow_divider"},
             RepublishTimeout{std::chrono::milliseconds{250}},
@@ -84,14 +89,41 @@ The following factory creates the standard Vehicle Time timebase with the S-CORE
 
     }  // namespace
 
+    template <>
+    const ScoreVehicleTimebaseConfig& ConfigProvider::Get<ScoreVehicleTimebaseConfig>() const noexcept
+    {
+        return kVehicleTimebaseConfig;
+    }
+
     std::vector<std::unique_ptr<TimebaseHandler>> CreateTimebaseHandlers()
     {
         std::vector<std::unique_ptr<TimebaseHandler>> handlers;
-        handlers.push_back(CreateVehicleTimebase(kVehicleTimebaseConfig));
+        handlers.push_back(CreateVehicleTimebase());
         return handlers;
     }
 
     }  // namespace score::td
+
+Testing Configuration Providers
+--------------------------------
+
+The generic handler tests exercise unrelated configuration types and provider forwarding; requesting a type without
+a declared specialization must not compile. The daemon tests verify that every handler receives the same provider.
+
+``score_vehicle_timebase_config_provider_test`` links a custom specialization without the default configuration
+library. It verifies data transfer through configured gPTP and SVT shared memory names and enforces the configured
+initialization timeout when the gPTP channel is absent. The existing handler integration test retains default-provider
+coverage.
+
+Run these tests on the Linux host:
+
+.. code-block:: bash
+
+    bazel test --config=x86_64-linux \
+        //score/time_daemon/src/application:time_daemon_test \
+        //score/time_daemon/src/application/timebase_handlers/generic:generic_timebase_handler_test \
+        //score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_config_provider_test \
+        //score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_handler_integration_test
 
 Configuration Values
 --------------------
@@ -101,7 +133,7 @@ Configuration Values
    :widths: 25 25 15 35
 
    * - Value
-     - ``VehicleTimebaseConfig`` member
+     - ``ScoreVehicleTimebaseConfig`` member
      - S-CORE default
      - Reference
    * - Synchronization timeout period
