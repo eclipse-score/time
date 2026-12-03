@@ -24,8 +24,8 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
-        "//score/time_daemon/src/common/config:config_value",
         "//score/time_daemon:config_provider",
+        "//score/time_daemon/src/common/config:config_value",
         "//score/time_daemon/src/control_flow_divider/ptp:ptp_control_flow_divider_config",
         "//score/time_daemon/src/ipc/svt/publisher:svt_publisher_config",
         "//score/time_daemon/src/ptp_machine/shm:gptp_shm_machine_config",
@@ -42,10 +42,10 @@ cc_library(
     ],
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
-    alwayslink = True,
     deps = [
         ":vehicle_timebase_config",
     ],
+    alwayslink = True,
 )
 
 [
@@ -95,9 +95,36 @@ cc_library(
 cc_unit_test_suites_for_host_and_qnx(
     name = "unit_test_suite",
     cc_unit_tests = [
+        ":score_vehicle_timebase_config_provider_test",
         ":score_vehicle_timebase_handler_integration_test",
     ],
     visibility = ["//score/time_daemon/src/application:__pkg__"],
+)
+
+# Link the test's configuration specialization instead of the S-CORE defaults.
+cc_test(
+    name = "score_vehicle_timebase_config_provider_test",
+    srcs = [
+        "score_vehicle_timebase_config_provider_test.cpp",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = [
+        "exclusive",
+        "unit",
+    ],
+    deps = [
+        ":score_vehicle_timebase_handler",
+        ":vehicle_timebase_config",
+        "//score/time_daemon:config_provider",
+        "//score/time_daemon/src/application/timebase_handlers:timebase_handler",
+        "//score/time_daemon/src/ipc:svt_receiver",
+        "//score/ts_client/src:gptp_ipc",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@score_baselibs//score/language/futurecpp",
+        "@score_baselibs//score/mw/log:console_only_backend",
+        "@score_communication//score/memory/shared",
+    ],
 )
 
 cc_test(
@@ -110,9 +137,9 @@ cc_test(
         "unit",
     ],
     deps = [
-        ":vehicle_timebase_config",
         ":score_vehicle_timebase_config",
         ":score_vehicle_timebase_handler",
+        ":vehicle_timebase_config",
         "//score/time_daemon/src/ipc:svt_receiver",
         "//score/ts_client/src:gptp_ipc",
         "@googletest//:gtest",

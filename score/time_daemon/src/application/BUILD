@@ -73,6 +73,7 @@ cc_test(
     tags = ["unit"],
     deps = [
         ":time_daemon_core",
+        "//score/time_daemon:config_provider",
         "//score/time_daemon/src/application/timebase_handlers:timebase_handler",
         "//score/time_daemon/src/application/timebase_handlers:timebase_handler_factory",
         "@googletest//:gtest",
