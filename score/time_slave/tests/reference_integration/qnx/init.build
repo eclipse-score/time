@@ -90,10 +90,4 @@
     echo "SSH_READY"
 }
 
-#############################################
-### TimeSlave deployment directories ###
-#############################################
 [dperms=755 type=dir] /opt
-[dperms=755 type=dir] /opt/time_slave
-[dperms=755 type=dir] /opt/time_slave/bin
-[dperms=755 type=dir] /opt/time_slave/etc

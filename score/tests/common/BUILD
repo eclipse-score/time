@@ -16,6 +16,7 @@ load("@rules_python//python:defs.bzl", "py_library")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 load("@score_rules_imagefs//rules/linux:ext4.bzl", "ext4")
 load("@score_rules_imagefs//rules/qnx:ifs.bzl", "qnx_ifs")
+load("//tools/lint:json_schema_validator.bzl", "validate_json_schema_test")
 
 package(default_visibility = ["//score/tests:__subpackages__"])
 
@@ -81,6 +82,15 @@ pkg_filegroup(
     ],
     prefix = "/opt",
     tags = ["manual"],
+    visibility = ["//score/time_slave/tests:__subpackages__"],
+)
+
+validate_json_schema_test(
+    name = "validate_time_slave_config_schema",
+    json = "config/time_slave_config.json",
+    schema = "//score/time_slave/src/application/configuration:time_slave_config_schema",
+    tags = ["lint"],
+    target_compatible_with = ["@platforms//os:linux"],
 )
 
 # Additional disk that the ITF Ubuntu image mounts on /opt.

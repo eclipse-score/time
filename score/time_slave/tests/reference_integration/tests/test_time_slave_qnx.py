@@ -27,14 +27,14 @@ GPTP_IFACE = "vtnet0"
 def test_config_file_present(target):
     """The JSON config is deployed to the expected path."""
     exit_code, output = target.execute(
-        "ls -l /opt/time_slave/etc/time_slave_config.json"
+        "ls -l /opt/etc/time_slave_config.json"
     )
     assert exit_code == 0, f"config file missing: {output!r}"
 
 
 def test_binary_present(target):
     """The time_slave binary is deployed and executable."""
-    exit_code, output = target.execute("ls -l /opt/time_slave/bin/time_slave")
+    exit_code, output = target.execute("ls -l /opt/bin/time_slave")
     assert exit_code == 0, f"binary missing: {output!r}"
 
 
@@ -57,7 +57,12 @@ def test_config_loaded(target):
     resolution, which proves the config file was read and its iface_name
     applied before the gPTP engine attempted initialisation.
     """
-    cmd = "cd /opt/time_slave && ./bin/time_slave 2>&1 ; true"
+    # The shared config only has a placeholder interface, which GPTP_IFACE overrides. The time limit is
+    # needed because time_slave keeps running when it starts successfully.
+    cmd = (
+        f"cd /opt && GPTP_IFACE={GPTP_IFACE} timeout 10 "
+        "./bin/time_slave --config /opt/etc/time_slave_config.json 2>&1 ; true"
+    )
     _, output = target.execute(cmd)
     output_str = (
         output.decode("utf-8", errors="replace")
