@@ -38,7 +38,10 @@ qnx_ifs(
         ":time_slave_etc",
     ],
     build_file = "init.build",
-    extra_build_files = ["tools.build"],
+    extra_build_files = [
+        "//score/tests/common/qnx:tools.build",
+        "tools_x86_64.build",
+    ],
     tags = ["manual"],
     target_compatible_with = ["@platforms//os:qnx"],
     visibility = ["//visibility:public"],
