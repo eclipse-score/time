@@ -5012,6 +5012,20 @@
     "FullyVerifies": null
   },
   {
+    "name": "score/tests/common/validate_time_slave_config_schema",
+    "file": null,
+    "line": null,
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
     "name": "GptpEngineIpcPipelineTest__SyncFollowUp_IsPublishedToReceiver",
     "file": "score/time_slave/src/gptp/gptp_engine_ipc_pipeline_integration_test.cpp",
     "line": "227",

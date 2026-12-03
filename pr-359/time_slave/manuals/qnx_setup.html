@@ -573,14 +573,13 @@ cp<span class="w"> </span>time_slave_qnx_config.json<span class="w"> </span>/opt
 <section id="reference-integration-test">
 <h2>Reference integration test<a class="headerlink" href="#reference-integration-test" title="Link to this heading">#</a></h2>
 <p>A reference integration test is provided at
-<code class="docutils literal notranslate"><span class="pre">score/time_slave/tests/reference_integration/</span></code>. It boots a minimal
-QNX QEMU image containing the TimeSlave binary and a QNX configuration
-file, starts the process, and verifies that it configures itself
-correctly, opens the shared-memory channel, and begins publishing gPTP
-snapshots.</p>
+<code class="docutils literal notranslate"><span class="pre">score/tests/qnx_smoke/</span></code>. It boots the QNX x86_64 QEMU image, which
+shares its tools and <code class="docutils literal notranslate"><span class="pre">/opt</span></code> payload with the aarch64 image of the
+end-to-end tests, and verifies that the TimeSlave binary and its
+configuration are deployed and that the process starts with them.</p>
 <p>Run it with:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>bazel<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--config<span class="o">=</span>x86_64-qnx<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>//score/time_slave/tests/reference_integration:time_slave_qnx_ref_integ
+<span class="w">    </span>//score/tests/qnx_smoke:test_time_slave_qnx_qemu_x86_64
 </pre></div>
 </div>
 </section>
