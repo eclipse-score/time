@@ -11,9 +11,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-"""Macro for the end-to-end tests that run in QEMU, on Linux x86_64 and QNX aarch64."""
+"""Macros for the end-to-end tests that run in QEMU, on Linux x86_64 and QNX (aarch64 and x86_64)."""
 
 load("@score_itf//:defs.bzl", "py_itf_test")
+
+# The tests use the original ITF plugins (qemu_plugin, attribute_plugin), which score_itf serves through its
+# compatibility layer. The fixtures and helpers are written against that API (target.execute, execute_async), and
+# its QEMU execute differs from the target-file API's command.exec (stdout only, 30 s to connect and 180 s to run,
+# no exception on timeout). Moving to py_itf_test(target = ...) needs a target file per image and a review of every
+# call that relies on these semantics, so it is a change of its own.
 
 def qemu_itf_tests(name, srcs):
     """Defines the end-to-end tests `srcs` for Linux x86_64 (<name>_linux_x86_64) and QNX aarch64 (<name>_qnx_aarch64).
@@ -30,6 +36,7 @@ def qemu_itf_tests(name, srcs):
     """
     py_itf_test(
         name = name + "_linux_x86_64",
+        size = "enormous",  # boots a VM
         timeout = "long",
         srcs = srcs,
         args = [
@@ -63,7 +70,8 @@ def qemu_itf_tests(name, srcs):
 
     py_itf_test(
         name = name + "_qnx_aarch64",
-        timeout = "eternal",  # QNX is emulated, the whole suite takes longer than 15 minutes
+        size = "enormous",  # boots a VM
+        timeout = "long",  # QNX is emulated, the suite takes about 5 minutes
         srcs = srcs,
         args = [
             "--qemu-kernel=$(location //score/tests/common:target_ifs)",
