@@ -136,7 +136,7 @@ test:clang-tidy --extra_toolchains=@llvm_toolchain//:cc-toolchain-x86_64-linux
 # QEMU integration tests (py_itf_test) — powered by score_itf
 # -------------------------------------------------------------------------------
 # Runs the test inside a user/network namespace that creates its own tap0 device,
-# so no host tap device or sudo is needed. Requires access to /dev/kvm.
+# so no host tap device or sudo is needed. The Linux target requires access to /dev/kvm; QNX is emulated and does not.
 # Run with: bazel test --config=x86_64-linux --config=qemu //score/tests/feature:test_feature_qemu_linux_x86_64
 test:qemu --run_under=@score_itf//scripts:run_under_qemu
 # ext4 toolchain to build the disk image with the binaries under test (--qemu-disk).
