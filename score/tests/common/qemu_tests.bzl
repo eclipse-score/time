@@ -26,7 +26,7 @@ def qemu_itf_tests(name, srcs):
 
     Both need CAP_NET_RAW for the grandmaster, hence run them with --config=qemu. They are tagged manual, so they
     are not part of //score/... and are run by naming them:
-      sg kvm -c 'bazel test --config=qemu //score/tests/<dir>:<name>_linux_x86_64'
+      sg kvm -c 'bazel test --config=x86_64-linux --config=qemu //score/tests/<dir>:<name>_linux_x86_64'
     QNX is emulated, so it needs no KVM but boots slowly:
       bazel test --config=arm64-qnx --config=qemu //score/tests/<dir>:<name>_qnx_aarch64
 

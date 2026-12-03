@@ -13,7 +13,7 @@
 # *******************************************************************************
 
 # Prepares a Debian/Ubuntu host to run the QEMU integration tests, e.g.
-#   bazel test --config=qemu //score/tests/feature:test_feature_qemu_linux_x86_64
+#   bazel test --config=x86_64-linux --config=qemu //score/tests/feature:test_feature_qemu_linux_x86_64
 #
 # - installs the QEMU and cloud-image tools used by the image build and test plugin
 # - makes /dev/kvm accessible to the current user by adding them to the group that

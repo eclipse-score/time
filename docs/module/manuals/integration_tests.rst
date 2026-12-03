@@ -217,12 +217,12 @@ Commands
 --------
 
 The test targets are tagged ``integration``, ``qemu`` and ``manual``, so they are not part of ``//score/...``; run them by
-name with ``--config=qemu``.
+name with ``--config=qemu`` and the platform config of the target (``x86_64-linux`` or ``arm64-qnx``).
 
 .. code-block:: sh
 
    # Feature tests on Linux x86_64 (KVM)
-   sg kvm -c 'bazel test --config=qemu //score/tests/feature:test_feature_qemu_linux_x86_64'
+   sg kvm -c 'bazel test --config=x86_64-linux --config=qemu //score/tests/feature:test_feature_qemu_linux_x86_64'
 
    # Feature tests on QNX aarch64 (emulated, no KVM needed; takes much longer)
    bazel test --config=arm64-qnx --config=qemu //score/tests/feature:test_feature_qemu_qnx_aarch64
