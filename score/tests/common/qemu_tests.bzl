@@ -117,7 +117,6 @@ def qemu_qnx_x86_64_test(name, srcs):
         plugins = ["@score_itf//score/itf/plugins:qemu_plugin"],
         tags = [
             "integration",
-            "manual",
             "qemu",
         ],
         target_compatible_with = [

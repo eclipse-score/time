@@ -36,6 +36,8 @@ py_library(
         "known_issues.py",
     ],
     imports = ["."],
+    # Only a dependency of the tests; has no Python toolchain in the QNX target configuration.
+    tags = ["manual"],
 )
 
 # Application that requests vehicle time from the time daemon and prints it as JSON.
