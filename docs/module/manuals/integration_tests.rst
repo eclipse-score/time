@@ -111,7 +111,8 @@ How It Works
 #. **Boot.** The ITF QEMU plugin boots the image and provides the ``target`` fixture, which runs commands on the
    guest over SSH (``target.execute()`` / ``target.execute_async()``). With ``--config=qemu`` the test runs under
    ``@score_itf//scripts:run_under_qemu``. This creates a private user and network namespace with its own
-   ``tap0`` device, so you don't need sudo or a host tap device, and the grandmaster gets ``CAP_NET_RAW``.
+   ``tap0`` device, so no host tap device is needed, and the grandmaster gets ``CAP_NET_RAW``. Creating the namespace
+   must be allowed for unprivileged users, see `Host Setup`_.
 #. **Grandmaster.** ``score/tests/common/gptp_grandmaster.py`` sends two-step Sync/Follow_Up on ``tap0``
    (125 ms by default) and answers the slave's Pdelay_Req. Its time is the host ``CLOCK_REALTIME`` plus an offset
    (``GM_OFFSET_NS``, 1 h), so a result that just echoes the guest's own clock cannot pass. Tests can change it
@@ -201,6 +202,17 @@ The script installs the QEMU packages and adds you to the group that owns ``/dev
 owns that GID, as can happen in a container, it creates a local ``kvm`` group with it. Log in again, or prefix
 commands with ``sg kvm -c '...'``.
 
+On Ubuntu 24.04 and later, AppArmor blocks unprivileged user namespaces by default, and ``run_under_qemu`` needs one.
+The script lifts this until the next reboot; to do it yourself, or to make it permanent:
+
+.. code-block:: sh
+
+   sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+   # permanent:
+   echo 'kernel.apparmor_restrict_unprivileged_userns=0' | sudo tee /etc/sysctl.d/99-userns.conf
+
+Apart from this one-time setup, the tests need no root rights and no host tap device.
+
 Commands
 --------
 
@@ -212,7 +224,7 @@ name with ``--config=qemu``.
    # Feature tests on Linux x86_64 (KVM)
    sg kvm -c 'bazel test --config=qemu //score/tests/feature:test_feature_qemu_linux_x86_64'
 
-   # Feature tests on QNX aarch64 (emulated, no KVM needed; takes much longer, timeout "eternal")
+   # Feature tests on QNX aarch64 (emulated, no KVM needed; takes much longer)
    bazel test --config=arm64-qnx --config=qemu //score/tests/feature:test_feature_qemu_qnx_aarch64
 
 The QNX target needs the QNX SDP toolchain and license, like any other ``--config=arm64-qnx`` build.
@@ -240,6 +252,8 @@ Troubleshooting
 
 - **Permission denied on** ``/dev/kvm`` **, or a very slow boot / ping timeout on Linux:** you are not in the KVM
   group in this shell. Re-run with ``sg kvm -c '...'`` or log in again.
+- ``unshare: write failed /proc/self/uid_map: Operation not permitted`` **, or** ``unshare`` **denied, at the start of a
+  run:** unprivileged user namespaces are blocked, see `Host Setup`_.
 - ``PermissionError`` **when the grandmaster opens its socket:** you ran without ``--config=qemu``, so there is no
   namespace with ``CAP_NET_RAW`` and ``tap0``.
 - **Platform-dependent failures (timing, rate, jumps):** check whether the test is covered by a non-strict marker

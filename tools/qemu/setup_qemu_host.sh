@@ -18,6 +18,8 @@
 # - installs the QEMU and cloud-image tools used by the image build and test plugin
 # - makes /dev/kvm accessible to the current user by adding them to the group that
 #   owns /dev/kvm (creating a local group with the same GID if needed)
+# - on Ubuntu 24.04 and later, allows unprivileged user namespaces, which run_under_qemu
+#   needs for its private user and network namespace. The setting lasts until the next reboot.
 #
 # Re-running the script is safe. Group membership only applies to new login
 # sessions, so log out and back in (or use `sg kvm -c "<command>"`) afterwards.
@@ -44,6 +46,12 @@ fi
 echo "Installing packages: ${PACKAGES[*]}"
 ${SUDO} apt-get update
 ${SUDO} env DEBIAN_FRONTEND=noninteractive apt-get install -y "${PACKAGES[@]}"
+
+USERNS_SYSCTL=kernel.apparmor_restrict_unprivileged_userns
+if [[ "$(sysctl -n "${USERNS_SYSCTL}" 2>/dev/null || true)" == "1" ]]; then
+  echo "Allowing unprivileged user namespaces (${USERNS_SYSCTL}=0, until the next reboot)"
+  ${SUDO} sysctl -w "${USERNS_SYSCTL}=0"
+fi
 
 if [[ ! -e /dev/kvm ]]; then
   echo "warning: /dev/kvm does not exist; QEMU will fall back to software emulation (TCG)" >&2
