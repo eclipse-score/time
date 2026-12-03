@@ -1,29 +1,5 @@
 [
   {
-    "name": "SteadyClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
-    "file": "score/time/steady_time/src/steady_clock_adapter_test.cpp",
-    "line": 45,
-    "need": "comp_req__steady_time__snapshot",
-    "verify_type": "partially",
-    "result": "passed",
-    "result_text": "",
-    "repo_name": "local_repo",
-    "hash": "",
-    "url": ""
-  },
-  {
-    "name": "SystemClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
-    "file": "score/time/system_time/src/system_clock_adapter_test.cpp",
-    "line": 45,
-    "need": "comp_req__system_time__snapshot",
-    "verify_type": "partially",
-    "result": "passed",
-    "result_text": "",
-    "repo_name": "local_repo",
-    "hash": "",
-    "url": ""
-  },
-  {
     "name": "VehicleClockTest__NowReturnsSynchronizedStatusAndTimepoint",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
     "line": 53,
@@ -31,7 +7,7 @@
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
-    "repo_name": "local_repo",
+    "repo_name": "score_time",
     "hash": "",
     "url": ""
   },
@@ -43,7 +19,7 @@
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
-    "repo_name": "local_repo",
+    "repo_name": "score_time",
     "hash": "",
     "url": ""
   },
@@ -55,7 +31,7 @@
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
-    "repo_name": "local_repo",
+    "repo_name": "score_time",
     "hash": "",
     "url": ""
   },
@@ -67,7 +43,7 @@
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
-    "repo_name": "local_repo",
+    "repo_name": "score_time",
     "hash": "",
     "url": ""
   },
@@ -79,7 +55,7 @@
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
-    "repo_name": "local_repo",
+    "repo_name": "score_time",
     "hash": "",
     "url": ""
   },
@@ -91,7 +67,31 @@
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
-    "repo_name": "local_repo",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": ""
+  },
+  {
+    "name": "SteadyClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
+    "file": "score/time/steady_time/src/steady_clock_adapter_test.cpp",
+    "line": 45,
+    "need": "comp_req__steady_time__snapshot",
+    "verify_type": "partially",
+    "result": "passed",
+    "result_text": "",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": ""
+  },
+  {
+    "name": "SystemClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
+    "file": "score/time/system_time/src/system_clock_adapter_test.cpp",
+    "line": 45,
+    "need": "comp_req__system_time__snapshot",
+    "verify_type": "partially",
+    "result": "passed",
+    "result_text": "",
+    "repo_name": "score_time",
     "hash": "",
     "url": ""
   }
