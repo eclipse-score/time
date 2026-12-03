@@ -22,6 +22,10 @@ concurrency:
 
 # The QEMU tests are tagged "manual" (they need --config=qemu, KVM and CAP_NET_RAW), so they are
 # not part of //score/... and must be named explicitly here.
+#
+# The workflow always starts, so that it can be a required check. On pull requests the `changes` job skips the
+# expensive job when no relevant file changed; a skipped job counts as passing. Pushes, merge groups and manual runs
+# always run the tests.
 on:
   pull_request:
     types: [opened, reopened, synchronize]
@@ -33,7 +37,38 @@ on:
   workflow_dispatch:
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - name: Check for changes that affect the end-to-end tests
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          echo "Changed files:"; echo "$files"
+          if echo "$files" | grep -qE '^(score/|third_party/|tools/qemu/|MODULE\.bazel|\.bazelrc$|REPO\.bazel$|project_config\.bzl$|\.github/workflows/e2e-tests\.yml$)'; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "No file that affects the end-to-end tests changed, skipping them."
+          fi
+
   e2e-linux-x86_64:
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
