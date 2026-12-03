@@ -12,14 +12,14 @@
  ********************************************************************************/
 #include "score/time_daemon/src/verification_machine/svt/validators/synchronization_validator.h"
 #include "score/mw/log/logging.h"
+#include "score/time_daemon/src/common/data_types/ptp_time_info.h"
 #include "score/time_daemon/src/common/logging_contexts.h"
+#include "score/time_daemon/src/verification_machine/core/verification_stage.h"
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
-SynchronizationValidator::SynchronizationValidator() : is_synchronized_{false} {}
+SynchronizationValidator::SynchronizationValidator() : VerificationStage<PtpTimeInfo>(), is_synchronized_{false} {}
 
 // req-Id: comp_req__time_daemon__sync_validation, comp_req__time_daemon__error_reaction
 void SynchronizationValidator::DoValidation(PtpTimeInfo& data)
@@ -41,5 +41,4 @@ void SynchronizationValidator::DoValidation(PtpTimeInfo& data)
     }
 }
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
