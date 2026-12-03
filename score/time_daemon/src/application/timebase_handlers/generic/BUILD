@@ -50,6 +50,7 @@ cc_test(
     tags = ["unit"],
     deps = [
         ":generic_timebase_handler",
+        "//score/time_daemon:config_provider",
         "//score/time_daemon/src/common/data_flow",
         "//score/time_daemon/src/common/machines",
         "//score/time_daemon/src/msg_broker",

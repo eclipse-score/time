@@ -107,8 +107,9 @@ The following configuration specialization and factory reproduce the S-CORE defa
 Testing Configuration Providers
 --------------------------------
 
-The generic handler tests exercise unrelated configuration types and provider forwarding; requesting a type without
-a declared specialization must not compile. The daemon tests verify that every handler receives the same provider.
+The generic handler tests use one timebase configuration containing the source and sink settings and verify provider
+forwarding. Only the timebase configuration has a provider specialization; requesting an unsupported type must not
+compile. The daemon tests verify that every handler receives the same provider.
 
 ``score_vehicle_timebase_config_provider_test`` links a custom specialization without the default configuration
 library. It verifies data transfer through configured gPTP and SVT shared memory names and enforces the configured

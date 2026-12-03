@@ -12,6 +12,7 @@
  ********************************************************************************/
 #include "score/time_daemon/src/application/time_daemon.h"
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
+#include "score/time_daemon/src/config_provider.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -91,6 +92,24 @@ class TimeDaemonTest : public ::testing::Test
 TEST_F(TimeDaemonTest, InitializesHandlersFromLinkedFactory)
 {
     TimeDaemon daemon{};
+
+    EXPECT_EQ(daemon.Initialize(context_), EXIT_SUCCESS);
+}
+
+TEST_F(TimeDaemonTest, PassesSameConfigProviderToEveryHandler)
+{
+    auto& first = AddHandler();
+    auto& second = AddHandler();
+    TimeDaemon daemon{std::move(handlers_)};
+    const ConfigProvider* received_provider{nullptr};
+    const ::testing::InSequence sequence;
+    EXPECT_CALL(first, Initialize(::testing::_)).WillOnce([&received_provider](const ConfigProvider& config_provider) {
+        received_provider = &config_provider;
+    });
+    EXPECT_CALL(second, Initialize(::testing::_)).WillOnce([&received_provider](const ConfigProvider& config_provider) {
+        EXPECT_NE(received_provider, nullptr);
+        EXPECT_EQ(received_provider, &config_provider);
+    });
 
     EXPECT_EQ(daemon.Initialize(context_), EXIT_SUCCESS);
 }
