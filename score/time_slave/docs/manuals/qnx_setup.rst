@@ -105,15 +105,14 @@ Reference integration test
 **************************
 
 A reference integration test is provided at
-``score/time_slave/tests/reference_integration/``. It boots a minimal
-QNX QEMU image containing the TimeSlave binary and a QNX configuration
-file, starts the process, and verifies that it configures itself
-correctly, opens the shared-memory channel, and begins publishing gPTP
-snapshots.
+``score/tests/qnx_smoke/``. It boots the QNX x86_64 QEMU image, which
+shares its tools and ``/opt`` payload with the aarch64 image of the
+end-to-end tests, and verifies that the TimeSlave binary and its
+configuration are deployed and that the process starts with them.
 
 Run it with:
 
 .. code-block:: shell
 
    bazel test --config=x86_64-qnx \
-       //score/time_slave/tests/reference_integration:time_slave_qnx_ref_integ
+       //score/tests/qnx_smoke:test_time_slave_qnx_qemu_x86_64

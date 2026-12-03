@@ -89,3 +89,39 @@ def qemu_itf_tests(name, srcs):
             "@platforms//os:qnx",
         ],
     )
+
+def qemu_qnx_x86_64_test(name, srcs):
+    """Defines the test `name`, which runs `srcs` on the QNX x86_64 image.
+
+    The image is booted with QEMU user networking, so unlike qemu_itf_tests it needs neither a tap device nor
+    --config=qemu. QNX is emulated on x86_64 as well, hence no KVM either:
+      bazel test --config=x86_64-qnx //score/tests/<dir>:<name>
+
+    Args:
+      name: name of the test target.
+      srcs: the test modules.
+    """
+    py_itf_test(
+        name = name,
+        size = "enormous",
+        timeout = "short",
+        srcs = srcs,
+        args = [
+            "--qemu-config=$(location //score/tests/common:qnx_x86_64/qemu_config.json)",
+            "--qemu-image=$(location //score/tests/common:target_ifs_x86_64)",
+        ],
+        data = [
+            "//score/tests/common:qnx_x86_64/qemu_config.json",
+            "//score/tests/common:target_ifs_x86_64",
+        ],
+        plugins = ["@score_itf//score/itf/plugins:qemu_plugin"],
+        tags = [
+            "integration",
+            "manual",
+            "qemu",
+        ],
+        target_compatible_with = [
+            "@platforms//cpu:x86_64",
+            "@platforms//os:qnx",
+        ],
+    )

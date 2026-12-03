@@ -26,9 +26,7 @@ GPTP_IFACE = "vtnet0"
 
 def test_config_file_present(target):
     """The JSON config is deployed to the expected path."""
-    exit_code, output = target.execute(
-        "ls -l /opt/etc/time_slave_config.json"
-    )
+    exit_code, output = target.execute("ls -l /opt/etc/time_slave_config.json")
     assert exit_code == 0, f"config file missing: {output!r}"
 
 

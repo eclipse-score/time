@@ -20,7 +20,10 @@ load("//tools/lint:json_schema_validator.bzl", "validate_json_schema_test")
 
 package(default_visibility = ["//score/tests:__subpackages__"])
 
-exports_files(["qnx_aarch64/qemu_config.json"])
+exports_files([
+    "qnx_aarch64/qemu_config.json",
+    "qnx_x86_64/qemu_config.json",
+])
 
 # Helpers, known issues (xfail markers), fixtures and the gPTP grandmaster of the end-to-end tests. `imports` makes the modules importable
 # by their plain names (e.g. `from helpers import wait_for`).
@@ -114,6 +117,22 @@ qnx_ifs(
     tags = ["manual"],
     target_compatible_with = [
         "@platforms//cpu:aarch64",
+        "@platforms//os:qnx",
+    ],
+)
+
+# x86_64 QNX image, booted with QEMU user networking (no tap device, no sudo).
+qnx_ifs(
+    name = "target_ifs_x86_64",
+    srcs = [":target_opt_files"],
+    build_file = "qnx_x86_64/init.build",
+    extra_build_files = [
+        "//score/tests/common/qnx:tools.build",
+        "qnx_x86_64/tools.build",
+    ],
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
         "@platforms//os:qnx",
     ],
 )
