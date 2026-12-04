@@ -16,6 +16,7 @@
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
 #include "score/time_daemon/src/common/logging_contexts.h"
+#include "score/time_daemon/src/config_provider.h"
 
 #include "score/concurrency/interruptible_wait.h"
 #include "score/mw/log/logging.h"
@@ -52,7 +53,8 @@ std::int32_t TimeDaemon::Initialize(const score::mw::lifecycle::ApplicationConte
         return EXIT_FAILURE;
     }
 
-    InitializeAllTimebases();
+    const ConfigProvider config_provider{};
+    InitializeAllTimebases(config_provider);
 
     score::mw::log::LogInfo(kAppContext) << "TimeDaemon initialized";
     return EXIT_SUCCESS;
@@ -87,11 +89,11 @@ std::int32_t TimeDaemon::Run(const score::cpp::stop_token& token)
     return EXIT_SUCCESS;
 }
 
-void TimeDaemon::InitializeAllTimebases()
+void TimeDaemon::InitializeAllTimebases(const ConfigProvider& config_provider)
 {
     for (const auto& handler : timebase_handlers_)
     {
-        handler->Initialize();
+        handler->Initialize(config_provider);
     }
 }
 

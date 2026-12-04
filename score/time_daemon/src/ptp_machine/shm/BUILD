@@ -15,6 +15,19 @@ load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
 cc_library(
+    name = "gptp_shm_machine_config",
+    hdrs = [
+        "gptp_shm_machine_config.h",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["QM"],
+    visibility = ["//score/time_daemon:__subpackages__"],
+    deps = [
+        "//score/time_daemon/src/common/config:config_value",
+    ],
+)
+
+cc_library(
     name = "gptp_shm_machine",
     srcs = [
         "factory.cpp",
@@ -27,6 +40,7 @@ cc_library(
     tags = ["QM"],
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
+        ":gptp_shm_machine_config",
         "//score/time_daemon/src/ptp_machine/core:ptp_machine",
         "//score/time_daemon/src/ptp_machine/shm/details:shm_ptp_engine",
         "//score/ts_client/src:gptp_ipc",

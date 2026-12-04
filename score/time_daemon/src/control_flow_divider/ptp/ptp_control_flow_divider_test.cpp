@@ -32,7 +32,8 @@ class PtpControlFlowDividerTest : public ::testing::Test
   protected:
     void SetUp() override
     {
-        divider_ = CreatePtpControlFlowDivider("TestPtpDivider", 100ms);
+        divider_ = CreatePtpControlFlowDivider(
+            PtpControlFlowDividerConfig{MachineName{"TestPtpDivider"}, RepublishTimeout{100ms}});
 
         expected_published_data_count_ = 0U;
         published_data_.clear();

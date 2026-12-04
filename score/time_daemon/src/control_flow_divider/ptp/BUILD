@@ -15,6 +15,19 @@ load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
 cc_library(
+    name = "ptp_control_flow_divider_config",
+    hdrs = [
+        "ptp_control_flow_divider_config.h",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["QM"],
+    visibility = ["//score/time_daemon:__subpackages__"],
+    deps = [
+        "//score/time_daemon/src/common/config:config_value",
+    ],
+)
+
+cc_library(
     name = "ptp_control_flow_divider",
     srcs = [
         "factory.cpp",
@@ -27,6 +40,7 @@ cc_library(
     tags = ["QM"],
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
+        ":ptp_control_flow_divider_config",
         "//score/time_daemon/src/common/data_types:ptp_time_info",
         "//score/time_daemon/src/common/machines",
         "//score/time_daemon/src/control_flow_divider/core:control_flow_divider",

@@ -55,11 +55,14 @@ class "GenericTimebaseHandler<T>" as generic_handler #LightCyan {
 }
 
 class "ScoreVehicleTimebaseHandler" as score_vehicle_time_handler #LightCyan {
+    -const ScoreVehicleTimebaseConfig config_
+    +ScoreVehicleTimebaseHandler(const ScoreVehicleTimebaseConfig& config)
     #void CreateComponents()
 }
 note right of score_vehicle_time_handler
     S-CORE-specific Vehicle Time composition:
-    selects machines, timings, topics, and wiring.
+    selects machines, topics, and wiring;
+    creates the machines from config_.
 end note
 
 class "MessageBroker" as msg_broker #PaleTurquoise

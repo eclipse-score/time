@@ -14,6 +14,19 @@
 load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and_qnx")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
+cc_library(
+    name = "svt_verification_machine_config",
+    hdrs = [
+        "svt_verification_machine_config.h",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["QM"],
+    visibility = ["//score/time_daemon:__subpackages__"],
+    deps = [
+        "//score/time_daemon/src/common/config:config_value",
+    ],
+)
+
 [
     cc_library(
         name = name,
@@ -29,6 +42,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         tags = ["QM"],
         visibility = ["//score/time_daemon:__subpackages__"],
         deps = [
+            ":svt_verification_machine_config",
             "//score/time_daemon/src/common/data_types:ptp_time_info",
             "//score/time_daemon/src/common/machines",
             "//score/time_daemon/src/verification_machine/core:verification_machine",
@@ -69,9 +83,13 @@ cc_test(
     srcs = [
         "svt_verification_machine_test.cpp",
     ],
-    tags = ["unit"],
+    tags = [
+        "exclusive",
+        "unit",
+    ],
     deps = [
         ":svt_verification_machine_for_utests",
+        "//score/time/high_res_steady_time:high_res_steady_time_mock",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@score_baselibs//score/mw/log:console_only_backend",

@@ -17,6 +17,7 @@
 #include "score/time_daemon/src/common/machines/periodic_machine.h"
 #include "score/time_daemon/src/common/machines/proactive_machine.h"
 #include "score/time_daemon/src/common/machines/reactive_machine.h"
+#include "score/time_daemon/src/config_provider.h"
 #include "score/time_daemon/src/msg_broker/topic.h"
 
 #include <gtest/gtest.h>
@@ -30,6 +31,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -40,18 +42,65 @@ namespace td
 namespace
 {
 
+struct TestSourceConfig
+{
+    const char* name;
+    int published_value;
+};
+
+struct TestSinkConfig
+{
+    const char* name;
+};
+
+struct TestTimebaseConfig
+{
+    const TestSourceConfig source;
+    const TestSinkConfig sink;
+};
+
+constexpr TestTimebaseConfig kTestTimebaseConfig{
+    TestSourceConfig{"configured_source", 73},
+    TestSinkConfig{"configured_sink"},
+};
+
+}  // namespace
+
+template <>
+const TestTimebaseConfig& ConfigProvider::Get<TestTimebaseConfig>() const noexcept
+{
+    return kTestTimebaseConfig;
+}
+
+namespace
+{
+
+template <typename T, typename = void>
+struct IsConfigAvailable : std::false_type
+{
+};
+
+template <typename T>
+struct IsConfigAvailable<T, std::void_t<decltype(std::declval<const ConfigProvider&>().Get<T>())>> : std::true_type
+{
+};
+
 constexpr int kPublishedValue{42};
 constexpr std::chrono::seconds kInitTimeout{5};
 
 // Init() runs on the JobRunner thread. Its call counter is atomic.
-// Start() and Stop() run on the test thread. Start() publishes kPublishedValue.
+// Start() and Stop() run on the test thread.
 class FakeSource final : public ProactiveMachine, public Producer<int>
 {
   public:
-    FakeSource(const std::string& name, std::vector<std::string>& events, bool init_result)
+    FakeSource(const std::string& name,
+               std::vector<std::string>& events,
+               bool init_result,
+               int published_value = kPublishedValue)
         : ProactiveMachine{name},
           events_{events},
           init_result_{init_result},
+          published_value_{published_value},
           init_calls_{0U},
           started_{false},
           callback_{}
@@ -68,7 +117,7 @@ class FakeSource final : public ProactiveMachine, public Producer<int>
     {
         started_ = true;
         events_.push_back("start:" + GetName());
-        Publish(kPublishedValue);
+        Publish(published_value_);
     }
 
     void Stop() noexcept override
@@ -102,6 +151,7 @@ class FakeSource final : public ProactiveMachine, public Producer<int>
 
     std::vector<std::string>& events_;
     bool init_result_;
+    int published_value_;
     std::atomic<std::size_t> init_calls_;
     bool started_;
     std::function<void(const int&)> callback_;
@@ -196,14 +246,17 @@ class TestHandler final : public GenericTimebaseHandler<int>
     using GenericTimebaseHandler<int>::Subscribe;
 
   private:
-    void CreateComponents() noexcept override {}
+    void CreateComponents(const ConfigProvider&) noexcept override {}
 };
 
 class HandlerWithComponents final : public GenericTimebaseHandler<int>
 {
   public:
-    explicit HandlerWithComponents(std::vector<std::string>& events)
-        : GenericTimebaseHandler<int>{"with_components"}, events_{events}, sink_{}
+    HandlerWithComponents(std::vector<std::string>& events, const ConfigProvider& expected_config_provider)
+        : GenericTimebaseHandler<int>{"with_components"},
+          events_{events},
+          expected_config_provider_{expected_config_provider},
+          sink_{}
     {
     }
 
@@ -213,18 +266,35 @@ class HandlerWithComponents final : public GenericTimebaseHandler<int>
     }
 
   private:
-    void CreateComponents() noexcept override
+    void CreateComponents(const ConfigProvider& config_provider) noexcept override
     {
+        EXPECT_EQ(&config_provider, &expected_config_provider_);
+        const auto& config = config_provider.Get<TestTimebaseConfig>();
         const Topic topic{"values"};
-        auto source = Add(std::make_shared<FakeSource>("source", events_, true), kInitTimeout);
-        sink_ = Add(std::make_shared<FakeSink>("sink"), kInitTimeout);
+        auto source =
+            Add(std::make_shared<FakeSource>(config.source.name, events_, true, config.source.published_value),
+                kInitTimeout);
+        sink_ = Add(std::make_shared<FakeSink>(config.sink.name), kInitTimeout);
         Publish(source, topic);
         Subscribe(sink_, topic);
     }
 
     std::vector<std::string>& events_;
+    const ConfigProvider& expected_config_provider_;
     std::shared_ptr<FakeSink> sink_;
 };
+
+TEST(ConfigProviderTest, RejectsTypesWithoutDeclaredSpecializations)
+{
+    struct UnsupportedConfig
+    {
+    };
+
+    static_assert(IsConfigAvailable<TestTimebaseConfig>::value);
+    static_assert(!IsConfigAvailable<TestSourceConfig>::value);
+    static_assert(!IsConfigAvailable<TestSinkConfig>::value);
+    static_assert(!IsConfigAvailable<UnsupportedConfig>::value);
+}
 
 class GenericTimebaseHandlerTest : public ::testing::Test
 {
@@ -257,7 +327,7 @@ TEST_F(GenericTimebaseHandlerTest, StartInitializesMachinesWithoutStartingThem)
     {
         TestHandler handler{"first_run"};
         handler.Add(source, kInitTimeout);
-        handler.Initialize();
+        handler.Initialize(ConfigProvider{});
         EXPECT_EQ(source->GetInitCallCount(), 0U);
 
         handler.RunOnce();
@@ -277,7 +347,7 @@ TEST_F(GenericTimebaseHandlerTest, StartsProactiveMachinesInAddOrderAndStopsInRe
     TestHandler handler{"start_order"};
     handler.Add(std::make_shared<FakeSource>("first", events, true), kInitTimeout);
     auto second = handler.Add(std::make_shared<FakeSource>("second", events, true), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -302,7 +372,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotRestartWorkingMachinesWhenPolled)
     std::vector<std::string> events;
     TestHandler handler{"working"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, true), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -327,7 +397,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotInitializeOrStartMachinesWhenStoppedBe
     {
         TestHandler handler{"stop_before_run"};
         handler.Add(source, kInitTimeout);
-        handler.Initialize();
+        handler.Initialize(ConfigProvider{});
 
         handler.Stop();
         handler.RunOnce();
@@ -346,7 +416,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotRestartMachinesWhenPolledAfterStop)
     std::vector<std::string> events;
     TestHandler handler{"stop_after_start"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, true), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -370,7 +440,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotStartMachinesWhenStoppedDuringInitiali
     std::vector<std::string> events;
     TestHandler handler{"stop_during_init"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, false), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     const auto init_started = RunUntil(
@@ -397,7 +467,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotReportFailureWhenStopRequestedBeforePo
     std::vector<std::string> events;
     TestHandler handler{"stop_then_poll"};
     handler.Add(std::make_shared<FakeSource>("source", events, false), kInitTimeout);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
     stop_source_.request_stop();
 
@@ -422,7 +492,7 @@ TEST_F(GenericTimebaseHandlerTest, DeliversDataOfPublisherToSubscribersOfTheSame
     handler.Publish(first_source, topic);
     handler.Publish(second_source, topic);
     handler.Subscribe(sink, topic);
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     ASSERT_TRUE(RunUntil(
@@ -446,7 +516,7 @@ TEST_F(GenericTimebaseHandlerTest, DisconnectsRetainedProducerAfterRepeatedStopA
         handler.Add(sink, kInitTimeout);
         handler.Publish(source, topic);
         handler.Subscribe(sink, topic);
-        handler.Initialize();
+        handler.Initialize(ConfigProvider{});
         handler.Start(stop_token_);
 
         ASSERT_TRUE(RunUntil(
@@ -495,7 +565,7 @@ TEST_F(GenericTimebaseHandlerTest, DestructionWaitsForPublicationInProgress)
     handler->Add(sink, kInitTimeout);
     handler->Publish(source, topic);
     handler->Subscribe(sink, topic);
-    handler->Initialize();
+    handler->Initialize(ConfigProvider{});
     handler->Start(stop_token_);
 
     const auto publication_is_started = RunUntil(
@@ -558,7 +628,7 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotStartProactiveMachinesWhenInitializati
     std::vector<std::string> events;
     TestHandler handler{"init_timeout"};
     auto source = handler.Add(std::make_shared<FakeSource>("source", events, false), std::chrono::seconds{1});
-    handler.Initialize();
+    handler.Initialize(ConfigProvider{});
     handler.Start(stop_token_);
 
     EXPECT_FALSE(RunUntil(
@@ -586,8 +656,9 @@ TEST_F(GenericTimebaseHandlerTest, DoesNotStartProactiveMachinesWhenInitializati
 TEST_F(GenericTimebaseHandlerTest, AppliesTheWiringDeclaredInCreateComponents)
 {
     std::vector<std::string> events;
-    HandlerWithComponents handler{events};
-    handler.Initialize();
+    const ConfigProvider config_provider{};
+    HandlerWithComponents handler{events, config_provider};
+    handler.Initialize(config_provider);
     handler.Start(stop_token_);
     const auto sink = handler.Sink();
 
@@ -597,7 +668,9 @@ TEST_F(GenericTimebaseHandlerTest, AppliesTheWiringDeclaredInCreateComponents)
             return !sink->Received().empty();
         },
         std::chrono::seconds{5}));
-    EXPECT_EQ(sink->Received(), std::vector<int>{kPublishedValue});
+    EXPECT_EQ(sink->Received(), std::vector<int>{kTestTimebaseConfig.source.published_value});
+    EXPECT_EQ(sink->GetName(), kTestTimebaseConfig.sink.name);
+    EXPECT_EQ(events, std::vector<std::string>{"start:configured_source"});
 }
 
 }  // namespace

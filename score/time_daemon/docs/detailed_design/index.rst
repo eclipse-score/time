@@ -194,7 +194,9 @@ Multiple handlers may exist, allowing different timebase implementations while m
 These objects are grouped under ``src/application/timebase_handlers/``. The interface and factory declaration
 live at that package's root, and ``generic/`` contains the reusable implementation. The ``score/`` subtree is
 project-specific: ``score_timebase_handler_factory.cpp`` defines the default S-CORE composition, and
-``ScoreVehicleTimebaseHandler`` in ``score/vehicle_time/`` selects the supplied Vehicle Time pipeline's machines, timings, topics, and wiring.
+``ScoreVehicleTimebaseHandler`` in ``score/vehicle_time/`` selects the supplied Vehicle Time pipeline's machines,
+topics, and wiring. The machine names and timings come from its configuration, whose S-CORE values are defined in
+``score/vehicle_time/score_vehicle_timebase_config.cpp`` (see :ref:`time_daemon_link_time_configuration`).
 The generic contracts and daemon core do not depend on this S-CORE composition.
 
 .. _time_daemon_factory_composition:
@@ -212,7 +214,7 @@ A program linking ``time_daemon_core`` must link exactly one strong definition o
 including when it uses only the injected-handler constructor. Tests may supply a test-only factory implementation.
 The default binary links the ``score_timebase_handler_factory`` library; its
 ``score_timebase_handler_factory.cpp`` provider returns one ``ScoreVehicleTimebaseHandler`` through
-``CreateVehicleTimebase()``. The reusable ``time_daemon_core`` and
+``CreateVehicleTimebase()``, with the S-CORE values in ``kScoreVehicleTimebaseConfig``. The reusable ``time_daemon_core`` and
 ``time_daemon_main`` targets do not supply a provider. Custom binaries link their own provider with
 ``time_daemon_main`` instead of the default executable.
 
@@ -698,71 +700,161 @@ The daemon should have the following logging contexts:
 Variability
 ~~~~~~~~~~~
 
-Configuration files
-^^^^^^^^^^^^^^^^^^^
+.. _time_daemon_link_time_configuration:
 
-The ``TimeDaemon`` uses structured configuration files to enable customization of its runtime behavior. These data could be configured:
+Link-time timebase configuration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1. Component-specific Configuration:
+Timebases are configured in code and fixed when the daemon is linked. The configuration flows through the factory
+composition described in :ref:`time_daemon_factory_composition`: the integrator's ``CreateTimebaseHandlers()``
+selects the timebases and passes their configurations to the timebase factories, and each handler passes the
+machine configurations to the machine factories. The configuration therefore mirrors the machine composition:
 
-   a. Each component can have dedicated configuration sections
-   b. Parameters such as update rates, timeouts, and thresholds can be specified
+- Each machine factory accepts a configuration struct with only the settings of that machine, so the machine and
+  its configuration can be reused in any timebase.
+- The configuration struct of a timebase is a struct of structs: one machine configuration struct per machine,
+  plus the initialization timeout.
 
-2. Topic Configuration:
+All configuration members are ``const`` and have literal types; for example, a machine name holds a
+``std::string_view`` of a string literal, not a ``std::string``. The integrator defines the configuration as a
+``constexpr`` object, so its values are specified once, at compile time, and neither the object nor the handler's
+copy can change.
 
-   a. Topics for the ``Message Broker`` can be defined in configuration
-   b. Publisher and subscriber relationships can be specified externally
-   c. Component roles (publisher/subscriber) can be assigned through configuration
+The integrator must specify every value. Aggregate initialization initializes an omitted member from ``{}``, so a
+forgotten ``std::chrono::nanoseconds`` value would silently become zero. Each value is therefore a
+``ConfigValue<T, Tag>``:
 
-3. File Format and Structure: The configuration files use JSON format for readability and easy parsing:
+- It has no default constructor, so a forgotten value or machine configuration struct is a compile error,
+  regardless of the enabled compiler warnings.
+- Its constructor is ``explicit``, so each value must be written with its type name, for example
+  ``InitTimeout{...}``.
+- Its ``Tag`` gives each alias a distinct type, which a plain ``using`` alias of ``T`` would not. A value in the
+  wrong position therefore does not compile, even if it has the same ``T`` as the expected value, such as the
+  ``std::chrono::nanoseconds`` values of the verification machine.
 
-.. code-block:: json
+These checks require that every member of a configuration struct is a ``ConfigValue`` or a machine configuration
+struct, and that no member has a default member initializer.
 
+.. code-block:: cpp
+
+   template <typename T, typename Tag>
+   class ConfigValue
    {
-     "message_broker": {
-       "topics": [
-         {
-           "name": "raw_ptp_data",
-           "publishers": ["PtpMachine"],
-           "subscribers": ["ControlFlowDivider"]
-         },
-         {
-           "name": "input_ptp_data",
-           "publishers": ["ControlFlowDivider"],
-           "subscribers": ["VerificationMachine"]
-         },
-         {
-           "name": "verified_ptp_data",
-           "publishers": ["VerificationMachine"],
-           "subscribers": ["IPCMachine"]
-         }
-       ]
-     },
-     "ptp_machine": {
-       "update_interval_ms": 50,
-       "ptp_stack_type": "ptp",
-       "ptp_stack_parameters": {
-         "device": "/dev/ptp0"
+     public:
+       constexpr explicit ConfigValue(const T value) noexcept : value_{value} {}
+
+       constexpr T Get() const noexcept
+       {
+           return value_;
        }
-     },
-     "control_flow_divider": {
-       "timeout_ms": 500,
-       "publishing_rate_ms": 100
-     },
-     "verification_machine": {
-       "validation_stages": ["synchronization", "timejumps", "timeout"],
-       "timejumps_parameters": {
-         "max_backward_jump_ns": 100000
-       },
-       "timeout_parameters": {
-         "threshold_ns": 100000
-       }
-     },
-     "ipc_machine": {
-       "shared_memory_name": "vehicle_time",
-       "shared_memory_size": 4096
-     }
-   }
+
+     private:
+       const T value_;
+   };
+
+   using MachineName = ConfigValue<std::string_view, struct MachineNameTag>;
+   using InitTimeout = ConfigValue<std::chrono::seconds, struct InitTimeoutTag>;
+
+For the standard Vehicle Time setup, the factory ``CreateVehicleTimebase()`` accepts the following
+configuration struct:
+
+.. code-block:: cpp
+
+   struct ScoreVehicleTimebaseConfig
+   {
+       const PtpControlFlowDividerConfig control_flow_divider;
+       const GPTPShmMachineConfig ptp_machine;
+       const SvtVerificationMachineConfig verification_machine;
+       const SvtPublisherConfig publisher;
+       const InitTimeout init_timeout;
+   };
+
+   std::unique_ptr<TimebaseHandler> CreateVehicleTimebase(const ScoreVehicleTimebaseConfig& config);
+
+The handler retains the configuration and uses it in ``CreateComponents()`` to create the machines, register each
+machine with ``init_timeout`` and connect the machines through the message broker. All machine timeouts count from
+the common start of the initialization worker (see :ref:`time_daemon_handler_lifecycle`), so ``init_timeout`` is
+the deadline by which all machines must complete their initialization, not a budget per machine. Different
+timeouts per machine require a custom handler.
+
+For example, ``SvtVerificationMachineConfig`` holds the machine name and the parameters of the timeout and
+time-jump validators; the synchronization validator has no parameters.
+
+.. code-block:: cpp
+
+   using ReceptionTimeout = ConfigValue<std::chrono::nanoseconds, struct ReceptionTimeoutTag>;
+   using MaxTimeJumpAllowed = ConfigValue<std::chrono::nanoseconds, struct MaxTimeJumpAllowedTag>;
+   using SyncDebounceThreshold = ConfigValue<std::chrono::nanoseconds, struct SyncDebounceThresholdTag>;
+   using ValidFramesThreshold = ConfigValue<std::uint8_t, struct ValidFramesThresholdTag>;
+
+   struct SvtVerificationMachineConfig
+   {
+       const MachineName name;
+
+       // TimeoutValidator
+       const ReceptionTimeout reception_timeout;
+
+       // TimeJumpsValidator
+       const MaxTimeJumpAllowed max_time_jump_allowed;
+       const SyncDebounceThreshold sync_debounce_threshold;
+       const ValidFramesThreshold valid_frames_threshold;
+   };
+
+   std::shared_ptr<SvtVerificationMachine> CreateSvtVerificationMachine(const SvtVerificationMachineConfig& config);
+
+The integrator composes the timebase configuration from ``constexpr`` machine configurations:
+
+.. code-block:: cpp
+
+   constexpr SvtVerificationMachineConfig kVerificationMachineConfig{
+       MachineName{"time_verification_worker"},
+       ReceptionTimeout{std::chrono::nanoseconds{3'300'000'000}},
+       MaxTimeJumpAllowed{std::chrono::nanoseconds{500'000}},
+       SyncDebounceThreshold{std::chrono::nanoseconds{5'000'000'000}},
+       ValidFramesThreshold{2U},
+   };
+
+   // kControlFlowDividerConfig, kPtpMachineConfig and kPublisherConfig are defined in the same way.
+
+   constexpr ScoreVehicleTimebaseConfig kVehicleTimebaseConfig{
+       kControlFlowDividerConfig,
+       kPtpMachineConfig,
+       kVerificationMachineConfig,
+       kPublisherConfig,
+       InitTimeout{std::chrono::seconds{20}},
+   };
+
+The declarations and the values are in separate files:
+
+- Each machine declares its value aliases and its configuration struct in a separate header in its folder, for
+  example ``svt_verification_machine_config.h`` next to the factory of the verification machine. These headers
+  depend only on ``ConfigValue``, not on the machine implementations.
+- The timebase declares its configuration struct and ``kScoreVehicleTimebaseConfig``, the configuration of the
+  S-CORE default composition, in ``score_vehicle_timebase_config.h`` in its folder. All values are defined in one
+  source file, ``score_vehicle_timebase_config.cpp``. The machine folders contain no configuration values.
+- The source file with the values is a separate library, ``score_vehicle_timebase_config``. The handler does
+  not depend on it, so an integrator can use the standard Vehicle Time timebase with its own configuration without
+  linking the S-CORE values.
+- The S-CORE ``CreateTimebaseHandlers()`` passes ``kScoreVehicleTimebaseConfig`` to ``CreateVehicleTimebase()``.
+
+The standard Vehicle Time factory always creates the same machines. For a different machine composition, the
+integrator provides a custom factory and a custom handler that selects, configures and wires its machines. For
+example, a vendor-specific Vehicle Time handler can combine a vendor PTP machine with suitable S-CORE machines;
+its timebase configuration struct then holds the configuration structs of these machines.
+
+The following sequence shows the standard Vehicle Time configuration from construction to handler setup;
+machine initialization and startup follow later, as described in :ref:`time_daemon_handler_lifecycle`.
+
+.. raw:: html
+
+   <div style="overflow-x: auto; max-width: 100%;">
+
+.. uml:: _assets/config/config_vehicle_time_seq.puml
+   :alt: Link-time configuration of the Vehicle Time handler and machines
+
+.. raw:: html
+
+   </div>
 
 Scalability
 ^^^^^^^^^^^

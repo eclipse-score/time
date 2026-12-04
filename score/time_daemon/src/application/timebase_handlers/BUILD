@@ -15,10 +15,13 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
 
 cc_library(
     name = "timebase_handler",
-    hdrs = ["timebase_handler.h"],
+    hdrs = [
+        "timebase_handler.h",
+    ],
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
+        "//score/time_daemon:config_provider",
         "//score/time_daemon/src/common:logging_contexts",
         "@score_baselibs//score/concurrency",
         "@score_baselibs//score/mw/log:frontend",
