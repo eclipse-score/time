@@ -45,7 +45,6 @@ cc_binary(
     name = "vehicle_time_probe",
     srcs = ["vehicle_time_probe/main.cpp"],
     features = COMPILER_WARNING_FEATURES,
-    tags = ["manual"],
     deps = [
         "//score/time/high_res_steady_time",
         "//score/time/steady_time",
@@ -65,7 +64,6 @@ pkg_files(
     ],
     attributes = pkg_attributes(mode = "0755"),
     prefix = "bin",
-    tags = ["manual"],
 )
 
 pkg_files(
@@ -75,7 +73,6 @@ pkg_files(
         "config/time_slave_config.json",
     ],
     prefix = "etc",
-    tags = ["manual"],
 )
 
 # The same files below /opt, for images that are not extended by a disk.
@@ -86,7 +83,6 @@ pkg_filegroup(
         ":target_config",
     ],
     prefix = "/opt",
-    tags = ["manual"],
     visibility = ["//score/time_slave/tests:__subpackages__"],
 )
 
@@ -116,7 +112,6 @@ qnx_ifs(
     srcs = [":target_opt_files"],
     build_file = "qnx_aarch64/init.build",
     extra_build_files = ["//score/tests/common/qnx:tools.build"],
-    tags = ["manual"],
     target_compatible_with = [
         "@platforms//cpu:aarch64",
         "@platforms//os:qnx",
@@ -132,7 +127,6 @@ qnx_ifs(
         "//score/tests/common/qnx:tools.build",
         "qnx_x86_64/tools.build",
     ],
-    tags = ["manual"],
     target_compatible_with = [
         "@platforms//cpu:x86_64",
         "@platforms//os:qnx",
