@@ -110,6 +110,7 @@ bool operator!=(const PtpTimeInfo& first, const PtpTimeInfo& second) noexcept
     return !(first == second);
 }
 
+// COV_JUSTIFIED_START ptp-time-info-printto-gtest-hook
 /// \brief  gtest compatibility:
 void PrintTo(const PtpStatus& status, std::ostream* out_stream)
 {
@@ -130,5 +131,6 @@ void PrintTo(const PtpTimeInfo& info, std::ostream* out_stream)
 {
     std::ignore = PrintTo(info, *out_stream);
 }
+// COV_JUSTIFIED_STOP
 
 }  // namespace score::td
