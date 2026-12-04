@@ -2466,7 +2466,7 @@
   {
     "name": "VehicleTimeHandlerTest__CreateAndDestroy",
     "file": "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler_integration_test.cpp",
-    "line": "81",
+    "line": "80",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",

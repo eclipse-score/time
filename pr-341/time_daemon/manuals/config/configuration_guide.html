@@ -509,7 +509,7 @@ configuration file of <code class="docutils literal notranslate"><span class="pr
 <h2>Configuring the Vehicle Time Timebase<a class="headerlink" href="#configuring-the-vehicle-time-timebase" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> of the <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon:score_vehicle_timebase_handler</span></code> target creates
 the standard Vehicle Time timebase. During initialization, the handler retrieves <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> from
-the provider. Include <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.h</span></code> to declare this specialization and obtain the
+the provider. Include <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> to declare this specialization and obtain the
 configuration types. Every value must be specified: a forgotten value, a value without its type name, or a value in
 the wrong position does not compile.</p>
 <p>The handler target does not contain the S-CORE values. To use them, link
@@ -518,7 +518,7 @@ the wrong position does not compile.</p>
 with static lifetime. Do not also link the default configuration target.</p>
 <p>The following configuration specialization and factory reproduce the S-CORE default values:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/score/vehicle_time/factory.h"</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"</span>
 
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;chrono&gt;</span>
