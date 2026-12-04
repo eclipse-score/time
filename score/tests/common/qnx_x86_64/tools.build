@@ -1,0 +1,69 @@
+# *******************************************************************************
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+# *******************************************************************************
+
+# x86_64-only part of the image: block device, PCI, 8250 console and PCI virtio network driver.
+
+cam-cdrom.so                             # CAM (Common Access Method) CD-ROM driver
+cam-disk.so                              # CAM disk driver for storage devices
+fs-dos.so                                # DOS file system support
+io-blk.so                                # Block I/O manager
+libcam.so.2                              # CAM library for device access
+libpci.so.3.0                            # PCI library v3.0 for hardware access
+devb-eide           # Block device driver for IDE/SATA hard drives and SSDs
+devc-ser8250        # Serial port driver for 8250/16550 UART controllers (console access)
+pci-server          # PCI bus server
+ptpd2               # IEEE 1588 PTP daemon for the QNX E2E master
+mods-pci.so                              # PCI module support for network hardware
+mods-phy.so                              # Physical layer module for network interfaces
+mods-usb.so                              # USB module support
+libusbdci.so.2                           # USB device controller interface library
+devs-vtnet_pci.so                        # VirtIO network device driver for QEMU/KVM
+#############################################
+### PCI COMPONENTS ###
+#############################################
+# PCI-related shared libraries and modules
+pci/pci_hw-Intel_x86.so                  # Intel x86 PCI hardware support
+pci/pci_slog2.so                         # PCI system logging support
+pci/pci_cap-0x05.so                      # PCI capability handler for MSI
+pci/pci_cap-0x10.so                      # PCI Express capability handler
+pci/pci_cap-0x11.so                      # MSI-X capability handler
+pci/pci_strings.so                       # PCI device string database
+pci/pci_bkwd_compat.so                   # Backward compatibility support
+pci/pci_debug2.so                        # Enhanced PCI debugging support
+
+
+[perms=0444] pci_server.cfg = {
+[buscfg]
+DO_BUS_CONFIG=no
+
+[envars]
+PCI_DEBUG_MODULE=pci_debug2.so
+PCI_HW_MODULE=pci_hw-Intel_x86.so
+PCI_HW_CONFIG_FILE=/proc/boot/pci_hw.cfg
+}
+
+[perms=0444] pci_hw.cfg = {
+[interrupts]
+B0:D17:F0    A    18
+B0:D17:F0    B    19
+B0:D17:F0    C    16
+B0:D17:F0    D    17
+B3:D0:F0     A    18
+B3:D0:F0     B    19
+B3:D0:F0     C    16
+B3:D0:F0     D    17
+}
+
+[uid=0 gid=0 perms=0444] qcrypto.conf = {
+openssl tags=*
+}
