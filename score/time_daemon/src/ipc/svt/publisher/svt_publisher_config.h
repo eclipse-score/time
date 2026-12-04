@@ -17,22 +17,22 @@
 
 #include <string_view>
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
 /// \brief Shared memory path to which the svt publisher writes; the svt receiver reads kSvtShmemPath.
 using SvtShmName = ConfigValue<std::string_view, struct SvtShmNameTag>;
 
 /// \brief Link-time configuration of an SvtPublisher.
+// The configuration is intentionally immutable and non-assignable.
+// NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members)
 struct SvtPublisherConfig
 {
     const MachineName name;
     const SvtShmName shm_name;
 };
+// NOLINTEND(cppcoreguidelines-avoid-const-or-ref-data-members)
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
 
 #endif  // SCORE_TIME_DAEMON_SRC_IPC_SVT_PUBLISHER_SVT_PUBLISHER_CONFIG_H

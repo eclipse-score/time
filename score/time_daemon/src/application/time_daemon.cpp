@@ -16,6 +16,7 @@
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
 #include "score/time_daemon/src/common/logging_contexts.h"
+#include "score/time_daemon/src/config_provider.h"
 
 #include "score/concurrency/interruptible_wait.h"
 #include "score/mw/log/logging.h"

@@ -18,9 +18,7 @@
 #include <chrono>
 #include <string_view>
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
 /// @brief Period at which the machine reads the latest snapshot from the TimeSlave shared memory.
@@ -30,14 +28,16 @@ using PollPeriod = ConfigValue<std::chrono::milliseconds, struct PollPeriodTag>;
 using GptpIpcName = ConfigValue<std::string_view, struct GptpIpcNameTag>;
 
 /// @brief Link-time configuration of a GPTPShmMachine.
+// The configuration is intentionally immutable and non-assignable.
+// NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members)
 struct GPTPShmMachineConfig
 {
     const MachineName name;
     const PollPeriod poll_period;
     const GptpIpcName ipc_name;
 };
+// NOLINTEND(cppcoreguidelines-avoid-const-or-ref-data-members)
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
 
 #endif  // SCORE_TIME_DAEMON_SRC_PTP_MACHINE_SHM_GPTP_SHM_MACHINE_CONFIG_H

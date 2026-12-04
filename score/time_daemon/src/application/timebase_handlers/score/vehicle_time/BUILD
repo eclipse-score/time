@@ -19,7 +19,6 @@ cc_library(
     name = "vehicle_timebase_config",
     hdrs = [
         "score_vehicle_timebase_config.h",
-        "score_vehicle_timebase_config_provider.h",
     ],
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__subpackages__"],
@@ -44,6 +43,12 @@ cc_library(
     visibility = ["//score/time_daemon:__subpackages__"],
     deps = [
         ":vehicle_timebase_config",
+        "//score/time_daemon:config_provider",
+        "//score/time_daemon/src/common/config:config_value",
+        "//score/time_daemon/src/control_flow_divider/ptp:ptp_control_flow_divider_config",
+        "//score/time_daemon/src/ipc/svt/publisher:svt_publisher_config",
+        "//score/time_daemon/src/ptp_machine/shm:gptp_shm_machine_config",
+        "//score/time_daemon/src/verification_machine/svt:svt_verification_machine_config",
     ],
     alwayslink = True,
 )
@@ -64,6 +69,7 @@ cc_library(
         visibility = ["//score/time_daemon:__subpackages__"],
         deps = [
             ":vehicle_timebase_config",
+            "//score/time_daemon:config_provider",
             "//score/time_daemon/src/application/timebase_handlers:timebase_handler",
             "//score/time_daemon/src/application/timebase_handlers/generic:generic_timebase_handler",
             "//score/time_daemon/src/common/data_types:ptp_time_info",

@@ -24,7 +24,7 @@
       "name": "Initialize",
       "qualified_name": "score::td::GenericTimebaseHandler::Initialize",
       "kind": "method",
-      "signature": "Initialize : void () noexcept"
+      "signature": "Initialize : void (const ConfigProvider &) noexcept"
     },
     {
       "name": "Start",
@@ -108,7 +108,7 @@
       "name": "Initialize",
       "qualified_name": "score::td::Initialize",
       "kind": "method",
-      "signature": "Initialize : void () noexcept"
+      "signature": "Initialize : void (const ConfigProvider &) noexcept"
     },
     {
       "name": "RunOnce",

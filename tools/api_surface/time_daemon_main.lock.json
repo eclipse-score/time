@@ -90,7 +90,7 @@
       "name": "Initialize",
       "qualified_name": "score::td::TimebaseHandler::Initialize",
       "kind": "method",
-      "signature": "Initialize : void () noexcept"
+      "signature": "Initialize : void (const ConfigProvider &) noexcept"
     },
     {
       "name": "Start",

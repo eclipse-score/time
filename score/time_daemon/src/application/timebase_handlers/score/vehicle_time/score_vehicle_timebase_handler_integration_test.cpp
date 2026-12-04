@@ -11,7 +11,6 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
-#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler.h"
 #include "score/time_daemon/src/ipc/svt/receiver/factory.h"
 #include "score/ts_client/src/gptp_ipc_publisher.h"

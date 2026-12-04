@@ -10,7 +10,13 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
-#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"
+#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
+#include "score/time_daemon/src/common/config/config_value.h"
+#include "score/time_daemon/src/config_provider.h"
+#include "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_config.h"
+#include "score/time_daemon/src/ipc/svt/publisher/svt_publisher_config.h"
+#include "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_config.h"
+#include "score/time_daemon/src/verification_machine/svt/svt_verification_machine_config.h"
 
 #include <chrono>
 

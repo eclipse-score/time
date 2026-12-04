@@ -15,8 +15,8 @@
 
 #include "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler.h"
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
-#include "score/time_daemon/src/config_provider.h"
 #include "score/time_daemon/src/common/data_types/ptp_time_info.h"
+#include "score/time_daemon/src/config_provider.h"
 
 namespace score::td
 {

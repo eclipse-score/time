@@ -13,8 +13,8 @@
 #ifndef SCORE_TIME_DAEMON_SRC_APPLICATION_TIME_DAEMON_H
 #define SCORE_TIME_DAEMON_SRC_APPLICATION_TIME_DAEMON_H
 
-#include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 #include "score/mw/lifecycle/application.h"
+#include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 
 #include <cstdint>
 #include <memory>
