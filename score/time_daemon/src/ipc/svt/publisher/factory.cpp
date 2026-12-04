@@ -12,6 +12,7 @@
  ********************************************************************************/
 #include "score/time_daemon/src/ipc/svt/publisher/factory.h"
 #include "score/time_daemon/src/ipc/svt/publisher/svt_publisher.h"
+#include "score/time_daemon/src/ipc/svt/publisher/svt_publisher_config.h"
 #include <memory>
 #include <string>
 

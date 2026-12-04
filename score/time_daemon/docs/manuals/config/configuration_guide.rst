@@ -37,7 +37,7 @@ Configuring the Vehicle Time Timebase
 
 ``CreateVehicleTimebase()`` of the ``@score_time//score/time_daemon:score_vehicle_timebase_handler`` target creates
 the standard Vehicle Time timebase. During initialization, the handler retrieves ``ScoreVehicleTimebaseConfig`` from
-the provider. Include ``score_vehicle_timebase_config_provider.h`` to declare this specialization and obtain the
+the provider. Include ``score_vehicle_timebase_config.h`` to declare this specialization and obtain the
 configuration types. Every value must be specified: a forgotten value, a value without its type name, or a value in
 the wrong position does not compile.
 
@@ -51,7 +51,7 @@ The following configuration specialization and factory reproduce the S-CORE defa
 .. code-block:: cpp
 
     #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/factory.h"
-    #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.h"
+    #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
     #include "score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"
 
     #include <chrono>

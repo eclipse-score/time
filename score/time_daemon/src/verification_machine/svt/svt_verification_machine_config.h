@@ -18,9 +18,7 @@
 #include <chrono>
 #include <cstdint>
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
 /// @brief Time without new time synchronization data after which a timeout is indicated.
@@ -37,6 +35,8 @@ using SyncDebounceThreshold = ConfigValue<std::chrono::nanoseconds, struct SyncD
 using ValidFramesThreshold = ConfigValue<std::uint8_t, struct ValidFramesThresholdTag>;
 
 /// @brief Link-time configuration of an SvtVerificationMachine. The SynchronizationValidator has no parameters.
+// The configuration is intentionally immutable and non-assignable.
+// NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members)
 struct SvtVerificationMachineConfig
 {
     const MachineName name;
@@ -49,8 +49,8 @@ struct SvtVerificationMachineConfig
     const SyncDebounceThreshold sync_debounce_threshold;
     const ValidFramesThreshold valid_frames_threshold;
 };
+// NOLINTEND(cppcoreguidelines-avoid-const-or-ref-data-members)
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
 
 #endif  // SCORE_TIME_DAEMON_SRC_VERIFICATION_MACHINE_SVT_SVT_VERIFICATION_MACHINE_CONFIG_H

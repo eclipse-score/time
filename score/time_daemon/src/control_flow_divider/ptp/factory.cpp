@@ -13,6 +13,7 @@
 #include "score/time_daemon/src/control_flow_divider/ptp/factory.h"
 
 #include "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider.h"
+#include "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_config.h"
 #include <memory>
 #include <string>
 

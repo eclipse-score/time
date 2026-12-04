@@ -12,6 +12,7 @@
  ********************************************************************************/
 #include "score/time_daemon/src/ptp_machine/shm/factory.h"
 #include "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine.h"
+#include "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_config.h"
 #include <memory>
 #include <string>
 

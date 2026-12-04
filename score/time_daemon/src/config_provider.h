@@ -22,7 +22,7 @@ class ConfigProvider
 {
   public:
     template <typename T>
-    const T& Get() const noexcept = delete;
+    [[nodiscard]] const T& Get() const noexcept = delete;
 };
 
 }  // namespace td

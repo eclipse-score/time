@@ -21,6 +21,7 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time_daemon:__pkg__"],
     deps = [
+        "//score/time_daemon:config_provider",
         "//score/time_daemon/src/application/timebase_handlers:timebase_handler",
         "//score/time_daemon/src/application/timebase_handlers:timebase_handler_factory",
         "//score/time_daemon/src/common:logging_contexts",
