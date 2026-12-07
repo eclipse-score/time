@@ -67,6 +67,18 @@ class RawSocket
 
     /// @brief Return the underlying file descriptor (for use with @c select / @c poll).
     virtual int GetFd() const = 0;
+
+    /// @brief Translate the receive timestamp returned by @c Recv() into @c CLOCK_MONOTONIC.
+    ///
+    /// @param hwts     Timestamp returned by the preceding @c Recv().
+    /// @param mono_ns  Output: @c CLOCK_MONOTONIC time of reception in nanoseconds.
+    /// @return false if the timestamp cannot be translated; the caller then reads @c CLOCK_MONOTONIC itself.
+    virtual bool HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept
+    {
+        static_cast<void>(hwts);
+        static_cast<void>(mono_ns);
+        return false;
+    }
 };
 
 }  // namespace details

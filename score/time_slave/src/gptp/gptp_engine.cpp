@@ -276,7 +276,11 @@ void GptpEngine::HandlePacket(const std::uint8_t* frame, int len, const ::timesp
             if (msg.ptpHdr.domainNumber != opts_.domain_number)
                 break;
             msg.recvHardwareTS = hw_ts;
-            msg.recvMonoNs = MonoNs();
+            // local_time must refer to the instant of reception, not to the time the packet is handled.
+            if (!socket_->HwTimestampToMonoNs(hwts, msg.recvMonoNs))
+            {
+                msg.recvMonoNs = MonoNs();
+            }
             sync_sm_.OnSync(msg);
             break;
 

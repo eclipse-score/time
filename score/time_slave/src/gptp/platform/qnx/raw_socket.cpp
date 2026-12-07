@@ -25,6 +25,7 @@ extern "C" {
 int qnx_raw_open(const char* ifname);
 int qnx_raw_recv(int fd, void* buf, int len, ::timespec* hwts, int nonblock);
 int qnx_raw_send(int fd, void* buf, int len, ::timespec* hwts);
+int qnx_raw_hwts_to_mono_ns(const ::timespec* hwts, long long* mono_ns);
 }  // extern "C"
 
 namespace score
@@ -54,6 +55,15 @@ bool RawSocketImpl::Open(const std::string& iface)
 bool RawSocketImpl::EnableHwTimestamping()
 {
     // HW timestamping configured inside qnx_raw_open; nothing more needed.
+    return true;
+}
+
+bool RawSocketImpl::HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept
+{
+    long long result = 0;
+    if (qnx_raw_hwts_to_mono_ns(&hwts, &result) != 0)
+        return false;
+    mono_ns = result;
     return true;
 }
 

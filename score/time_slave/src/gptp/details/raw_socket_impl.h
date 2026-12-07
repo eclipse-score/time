@@ -89,9 +89,12 @@ class RawSocketImpl : public RawSocket
         return fd_.load(std::memory_order_relaxed);
     }
 
+    bool HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept override;
+
   private:
     OsSyscalls* sys_{nullptr};
     std::atomic<int> fd_{-1};
+    std::atomic<int> phc_fd_{-1};
     std::string iface_{};
     // Send() is called from the Rx and Pdelay threads; the TX timestamp error queue must not be shared between them.
     std::mutex send_mutex_{};
