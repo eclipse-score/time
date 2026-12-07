@@ -250,8 +250,8 @@
     },
     {
       "name": "operator==",
-      "qualified_name": "score::time::ClockStatus::operator==",
-      "kind": "function",
+      "qualified_name": "score::time::operator==",
+      "kind": "friend",
       "signature": "operator== : bool (const ClockStatus<FlagEnumT, StorageT> &, const ClockStatus<FlagEnumT, StorageT> &) noexcept"
     },
     {
