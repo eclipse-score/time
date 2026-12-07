@@ -310,6 +310,67 @@ extern "C" int qnx_raw_open(const char* ifname)
     return fd;
 }
 
+// Maps a PHC receive timestamp to CLOCK_MONOTONIC. Returns 0 on success, -1 if the PHC cannot be read or
+// the timestamp is not plausible for the PHC clock domain.
+extern "C" int qnx_raw_hwts_to_mono_ns(const timespec* hwts, long long* mono_ns)
+{
+    constexpr int kSamples = 3;
+    // Same bound and reason as in the Linux implementation (platform/linux/raw_socket.cpp).
+    constexpr std::int64_t kMaxFrameAgeNs = kNsPerSec;
+
+    if (hwts == nullptr || mono_ns == nullptr || g_qnx_ctx.promisc_sock < 0)
+        return -1;
+    if (hwts->tv_sec == 0 && hwts->tv_nsec == 0)
+        return -1;
+
+    struct
+    {
+        struct ifdrv ifd;
+        struct ptp_time tm;
+    } cmd{};
+    std::strncpy(cmd.ifd.ifd_name, g_qnx_ctx.iface_name, sizeof(cmd.ifd.ifd_name) - 1U);
+    cmd.ifd.ifd_len = sizeof(cmd.tm);
+    cmd.ifd.ifd_data = &cmd.tm;
+    cmd.ifd.ifd_cmd = PTP_GET_TIME;
+
+    bool have_sample = false;
+    std::int64_t best_width_ns = 0;
+    std::int64_t best_mono_ns = 0;
+    std::int64_t best_phc_ns = 0;
+    for (int i = 0; i < kSamples; ++i)
+    {
+        timespec before{};
+        timespec after{};
+        if (::clock_gettime(CLOCK_MONOTONIC, &before) != 0 ||
+            ::ioctl(g_qnx_ctx.promisc_sock, SIOCGDRVSPEC, &cmd) != 0 || ::clock_gettime(CLOCK_MONOTONIC, &after) != 0)
+        {
+            continue;
+        }
+        const std::int64_t before_ns = (static_cast<std::int64_t>(before.tv_sec) * kNsPerSec) + before.tv_nsec;
+        const std::int64_t after_ns = (static_cast<std::int64_t>(after.tv_sec) * kNsPerSec) + after.tv_nsec;
+        const std::int64_t width_ns = after_ns - before_ns;
+        if (width_ns < 0)
+            continue;
+        if (!have_sample || width_ns < best_width_ns)
+        {
+            have_sample = true;
+            best_width_ns = width_ns;
+            best_mono_ns = before_ns + (width_ns / 2);
+            best_phc_ns = (static_cast<std::int64_t>(cmd.tm.sec) * kNsPerSec) + cmd.tm.nsec;
+        }
+    }
+    if (!have_sample)
+        return -1;
+
+    const std::int64_t hwts_ns = (static_cast<std::int64_t>(hwts->tv_sec) * kNsPerSec) + hwts->tv_nsec;
+    const std::int64_t age_ns = best_phc_ns - hwts_ns;
+    if (age_ns < 0 || age_ns > kMaxFrameAgeNs)
+        return -1;
+
+    *mono_ns = best_mono_ns - age_ns;
+    return 0;
+}
+
 // req-Id: comp_req__time_slave__sync_reception
 extern "C" int qnx_raw_recv(int fd, void* buf, int buf_len, timespec* hwts, int nonblock)
 {
