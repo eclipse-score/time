@@ -155,8 +155,9 @@ bool VerificationMachine<DataType>::Init()
 template <typename DataType>
 auto VerificationMachine<DataType>::ProcessMessage(DataType data) -> DataType
 {
-    SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD_MESSAGE(pipeline_ != nullptr,
-                                                "ProcessMessage shall only be called when pipeline is setup");
+    SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD_MESSAGE(  // COV_JUSTIFIED verification-machine-pipeline-null-guard
+        pipeline_ != nullptr,
+        "ProcessMessage shall only be called when pipeline is setup");
     return pipeline_->Process(std::move(data));
 }
 

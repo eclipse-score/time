@@ -82,9 +82,6 @@ justifications:
     platforms: [linux, qnx]
     reason: >
       Guard against ProcessMessage() being called before the pipeline is set up. The only constructor of VerificationMachine unconditionally calls SetupPipeline() before the object is usable, and SetupPipeline() itself asserts on empty/invalid factories, so pipeline_ is always non-null by the time ProcessMessage()/ OnMessage() can be invoked through the public API. There is no way to reach this assertion-fails branch without modifying the class. Kept as defensive programming against future internal callers of ProcessMessage().
-    locations:
-      - file: score/time_daemon/src/verification_machine/core/verification_machine.h
-        lines: [157]
   - id: ptp-time-info-printto-gtest-hook
     category: other
     platforms: [linux, qnx]
