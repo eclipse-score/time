@@ -29,6 +29,9 @@ constexpr auto kSyncDebounceThreshold = std::chrono::nanoseconds{5'000'000'000};
 constexpr auto kValidFramesThreshold = 2U;
 }  // namespace
 
+// req-Id: comp_req__time_daemon__startup, comp_req__time_daemon__timeout_detection
+// req-Id: comp_req__time_daemon__time_jump_detection, comp_req__time_daemon__sync_debounce
+// req-Id: comp_req__time_daemon__time_jump_recovery
 std::shared_ptr<SvtVerificationMachine> CreateSvtVerificationMachine(const std::string& name)
 {
     auto machine = std::make_shared<SvtVerificationMachine>(
