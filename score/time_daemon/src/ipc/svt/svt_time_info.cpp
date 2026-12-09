@@ -12,18 +12,16 @@
  ********************************************************************************/
 #include "score/time_daemon/src/ipc/svt/svt_time_info.h"
 
+#include "score/time_daemon/src/common/data_types/ptp_time_info.h"
 #include <score/assert.hpp>
 
-#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
+#include <ostream>
 #include <tuple>
 
-namespace score
-{
-namespace td
-{
-namespace svt
+namespace score::td::svt
 {
 
 namespace
@@ -116,6 +114,8 @@ bool operator!=(const TimeBaseSnapshot& first, const TimeBaseSnapshot& second) n
     return !(first == second);
 }
 
+// req-Id: comp_req__time_daemon__published_data_content, comp_req__time_daemon__published_raw_data
+// req-Id: comp_req__time_daemon__time_point_qualifier
 void TimeBaseSnapshot::CreateFrom(const PtpTimeInfo& info)
 {
     SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD_MESSAGE(info.ptp_assumed_time.count() >= 0,
@@ -203,26 +203,24 @@ bool operator!=(const TimeBaseSnapshot& ipcdata, const PtpTimeInfo& data) noexce
 }
 
 /// \brief  gtest compatibility:
-void PrintTo(const TimeBaseStatus& status, std::ostream* os)
+void PrintTo(const TimeBaseStatus& status, std::ostream* out_stream)
 {
-    std::ignore = PrintTo(status, *os);
+    std::ignore = PrintTo(status, *out_stream);
 }
 
-void PrintTo(const SyncFupSnapshot& data, std::ostream* os)
+void PrintTo(const SyncFupSnapshot& data, std::ostream* out_stream)
 {
-    std::ignore = PrintTo(data, *os);
+    std::ignore = PrintTo(data, *out_stream);
 }
 
-void PrintTo(const PDelayDataSnapshot& data, std::ostream* os)
+void PrintTo(const PDelayDataSnapshot& data, std::ostream* out_stream)
 {
-    std::ignore = PrintTo(data, *os);
+    std::ignore = PrintTo(data, *out_stream);
 }
 
-void PrintTo(const TimeBaseSnapshot& info, std::ostream* os)
+void PrintTo(const TimeBaseSnapshot& info, std::ostream* out_stream)
 {
-    std::ignore = PrintTo(info, *os);
+    std::ignore = PrintTo(info, *out_stream);
 }
 
-}  // namespace svt
-}  // namespace td
-}  // namespace score
+}  // namespace score::td::svt

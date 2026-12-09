@@ -12,17 +12,20 @@
  ********************************************************************************/
 #include "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator.h"
 #include "score/mw/log/logging.h"
+#include "score/time_daemon/src/common/data_types/ptp_time_info.h"
 #include "score/time_daemon/src/common/logging_contexts.h"
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <utility>
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
 TimeJumpsValidator::TimeJumpsValidator(PtpTimeInfo::ReferenceClock debouncing_clock,
                                        std::chrono::nanoseconds max_time_jump_allowed,
-                                       std::chrono::nanoseconds sync_debounce_threshold,
-                                       std::uint8_t valid_frames_threshold)
+                                       std::uint8_t valid_frames_threshold,
+                                       std::chrono::nanoseconds sync_debounce_threshold)
     : max_time_jump_allowed_{max_time_jump_allowed},
       sync_debounce_threshold_{sync_debounce_threshold},
       valid_frames_threshold_{valid_frames_threshold},
@@ -53,8 +56,14 @@ void TimeJumpsValidator::DoValidation(PtpTimeInfo& data)
     }
 }
 
+// req-Id: comp_req__time_daemon__time_jump_detection, comp_req__time_daemon__error_reporting
 bool TimeJumpsValidator::IsTimeJumpDetected(const PtpTimeInfo& data)
 {
+    if (!last_sync_frame_.has_value())
+    {
+        return false;
+    }
+
     bool is_time_jump_detected{false};
 
     if (data.sync_fup_data.sync_ingress_timestamp > last_sync_frame_.value().sync_fup_data.sync_ingress_timestamp)
@@ -129,6 +138,7 @@ void TimeJumpsValidator::HandleIdleState(PtpTimeInfo& data)
     }
 }
 
+// req-Id: comp_req__time_daemon__sync_debounce
 void TimeJumpsValidator::HandleInitialSyncDebouncingState(PtpTimeInfo& data)
 {
     ClearTimeJumpFlags(data);
@@ -138,8 +148,26 @@ void TimeJumpsValidator::HandleInitialSyncDebouncingState(PtpTimeInfo& data)
     }
 }
 
+// req-Id: comp_req__time_daemon__time_jump_recovery
 void TimeJumpsValidator::SyncFramesHandler(PtpTimeInfo& data)
 {
+    // A snapshot without a Sync ingress timestamp carries no Sync/FollowUp data (e.g. the empty snapshot a restarted
+    // TimeSlave publishes before its first Sync). It must not be counted as a valid frame or become the reference
+    // for the next prediction. It also marks a gap in the Sync stream: predicting the first real Sync from a
+    // pre-restart frame accumulates PHC/GM drift over the whole gap (~500 us for a few seconds at 100 ppm) and can
+    // report a false time jump. Drop the reference and start over as after a fresh start.
+    if (data.sync_fup_data.sync_ingress_timestamp == 0U)
+    {
+        last_sync_frame_.reset();
+        valid_frames_cnt_ = 0U;
+        time_jump_state_ = TimeJumpState::kNoTimeJump;
+        current_state_ = ProcessingStates::kIdle;
+        score::mw::log::LogDebug(kVerificationMachineContext)
+            << "TimeJumpsValidator: Empty snapshot received, reference dropped. Switch to kIdle state";
+        UpdateStatus(data);
+        return;
+    }
+
     if (last_sync_frame_.has_value() &&
         // When the same sync frame is delivered repeatedly, the repetition is neither a valid
         // frame (which would otherwise clear a time jump too early) nor a jump.
@@ -165,6 +193,7 @@ void TimeJumpsValidator::SyncFramesHandler(PtpTimeInfo& data)
     UpdateStatus(data);
 }
 
+// req-Id: comp_req__time_daemon__error_reaction
 void TimeJumpsValidator::UpdateStatus(PtpTimeInfo& data)
 {
     // Update Time jump flags
@@ -202,5 +231,4 @@ void TimeJumpsValidator::GoToTimeJumpHandling()
     score::mw::log::LogDebug(kVerificationMachineContext) << "TimeJumpsValidator: Switch to kTimeJumpHandling state";
 }
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
