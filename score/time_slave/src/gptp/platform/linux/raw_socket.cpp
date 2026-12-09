@@ -10,6 +10,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
+#include "score/time_slave/src/gptp/details/raw_socket.h"
 #include "score/time_slave/src/gptp/details/raw_socket_impl.h"
 
 #include <arpa/inet.h>
@@ -22,6 +23,7 @@
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <array>
 #include <cerrno>
 #include <cstring>
 #include <ctime>
@@ -51,6 +53,43 @@ void DrainErrQueue(int fd, OsSyscalls& sys) noexcept
     while (sys.recvmsg_call(fd, &msg, MSG_ERRQUEUE) > 0)
     {
     }
+}
+
+/// Walks the control messages and returns the HW-raw timestamp (index 2 of SO_TIMESTAMPING),
+/// or @c kNoHwTimestamp if none is present.
+::timespec ExtractHwTimestamp(::msghdr& msg) noexcept
+{
+    ::timespec result = kNoHwTimestamp;
+    for (::cmsghdr* cm = CMSG_FIRSTHDR(&msg); cm != nullptr; cm = CMSG_NXTHDR(&msg, cm))
+    {
+        if (cm->cmsg_level != SOL_SOCKET || cm->cmsg_type != SO_TIMESTAMPING)
+        {
+            continue;
+        }
+        // SO_TIMESTAMPING delivers three timespec values: [0]=SW, [1]=HW-transformed,
+        // [2]=HW-raw.  Verify the cmsg payload is large enough before indexing.
+        if (cm->cmsg_len < CMSG_LEN(3 * sizeof(::timespec)))
+        {
+            continue;
+        }
+        const auto* stamps = reinterpret_cast<const ::timespec*>(CMSG_DATA(cm));
+        if (stamps[2].tv_sec != 0 || stamps[2].tv_nsec != 0)
+        {
+            result = stamps[2];
+        }
+    }
+    return result;
+}
+
+/// Software fallback used before the HW timestamp source is locked.
+::timespec MonotonicStamp() noexcept
+{
+    ::timespec now{};
+    if (::clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+    {
+        return kNoHwTimestamp;
+    }
+    return now;
 }
 
 }  // namespace
@@ -117,7 +156,10 @@ bool RawSocketImpl::EnableHwTimestamping()
     {
         // Fall back to PTP-only filter
         cfg.rx_filter = HWTSTAMP_FILTER_PTP_V2_L2_EVENT;
-        (void)sys_->ioctl_call(fd, SIOCSHWTSTAMP, &ifr);
+        if (sys_->ioctl_call(fd, SIOCSHWTSTAMP, &ifr) < 0)
+        {
+            return false;
+        }
     }
 
     const int ts_opts = SOF_TIMESTAMPING_TX_HARDWARE | SOF_TIMESTAMPING_RX_HARDWARE | SOF_TIMESTAMPING_RAW_HARDWARE;
@@ -125,6 +167,7 @@ bool RawSocketImpl::EnableHwTimestamping()
     {
         return false;
     }
+    hw_ts_locked_.store(true, std::memory_order_release);
     return true;
 }
 
@@ -135,6 +178,7 @@ void RawSocketImpl::Close()
     if (fd >= 0)
         sys_->close_call(fd);
     iface_.clear();
+    hw_ts_locked_.store(false, std::memory_order_release);
 }
 
 // req-Id: comp_req__time_slave__sync_reception, comp_req__time_slave__platform_support
@@ -164,18 +208,13 @@ int RawSocketImpl::Recv(std::uint8_t* buf, std::size_t buf_len, ::timespec& hwts
     if (len < 0)
         return -1;
 
-    std::memset(&hwts, 0, sizeof(hwts));
-    for (::cmsghdr* cm = CMSG_FIRSTHDR(&msg); cm != nullptr; cm = CMSG_NXTHDR(&msg, cm))
+    if (!hw_ts_locked_.load(std::memory_order_acquire))
     {
-        if (cm->cmsg_level == SOL_SOCKET && cm->cmsg_type == SO_TIMESTAMPING)
-        {
-            if (cm->cmsg_len < CMSG_LEN(3 * sizeof(::timespec)))
-                continue;
-            const auto* ts = reinterpret_cast<const ::timespec*>(CMSG_DATA(cm));
-            if (ts[2].tv_sec != 0 || ts[2].tv_nsec != 0)
-                hwts = ts[2];
-        }
+        hwts = MonotonicStamp();
+        return len;
     }
+
+    hwts = ExtractHwTimestamp(msg);
     return len;
 }
 
@@ -193,35 +232,29 @@ int RawSocketImpl::Send(const void* buf, int len, ::timespec& hwts)
     if (sent < 0)
         return -1;
 
+    if (!hw_ts_locked_.load(std::memory_order_acquire))
+    {
+        hwts = MonotonicStamp();
+        return sent;
+    }
+
     constexpr int kTxTsTimeoutMs = 50;
     ::pollfd pfd{fd, POLLERR, 0};
-    std::memset(&hwts, 0, sizeof(hwts));
+    hwts = kNoHwTimestamp;
     if (sys_->poll_call(&pfd, 1, kTxTsTimeoutMs) > 0 && (pfd.revents & POLLERR) != 0)
     {
-        std::uint8_t tmp[2048];
-        ::iovec iov{tmp, sizeof(tmp)};
-        char ctrl[512];
+        std::array<std::uint8_t, 2048> tmp{};
+        ::iovec iov{tmp.data(), tmp.size()};
+        std::array<char, 512> ctrl{};
         ::msghdr msg{};
         msg.msg_iov = &iov;
         msg.msg_iovlen = 1;
-        msg.msg_control = ctrl;
-        msg.msg_controllen = sizeof(ctrl);
+        msg.msg_control = ctrl.data();
+        msg.msg_controllen = ctrl.size();
 
         if (sys_->recvmsg_call(fd, &msg, MSG_ERRQUEUE) >= 0)
         {
-            for (::cmsghdr* cm = CMSG_FIRSTHDR(&msg); cm != nullptr; cm = CMSG_NXTHDR(&msg, cm))
-            {
-                if (cm->cmsg_level == SOL_SOCKET && cm->cmsg_type == SO_TIMESTAMPING)
-                {
-                    // SO_TIMESTAMPING delivers three timespec values: [0]=SW, [1]=HW-transformed,
-                    // [2]=HW-raw.  Verify the cmsg payload is large enough before indexing ts[2].
-                    if (cm->cmsg_len < CMSG_LEN(3 * sizeof(::timespec)))
-                        continue;
-                    const auto* ts = reinterpret_cast<const ::timespec*>(CMSG_DATA(cm));
-                    if (ts[2].tv_sec != 0 || ts[2].tv_nsec != 0)
-                        hwts = ts[2];
-                }
-            }
+            hwts = ExtractHwTimestamp(msg);
         }
     }
     return sent;

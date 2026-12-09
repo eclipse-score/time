@@ -73,7 +73,7 @@ class GptpIpcReceiver final
     ///
     /// Lets callers run the (syscall-based) @c IsReplaced() check only when the
     /// data stopped advancing instead of on every cycle.
-    bool LastReceiveStale() const;
+    [[nodiscard]] bool LastReceiveStale() const;
 
     /// @brief Checks whether the segment named at @c Open() time has been replaced.
     ///
@@ -84,7 +84,7 @@ class GptpIpcReceiver final
     ///
     /// @return true only if a different segment now exists under the name. false if
     ///         not opened, the name is currently absent, or the segment is unchanged.
-    bool IsReplaced() const;
+    [[nodiscard]] bool IsReplaced() const;
 
     /// @brief Unmaps the shared memory region.
     void Close();
