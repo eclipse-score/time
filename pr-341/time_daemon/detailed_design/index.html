@@ -490,7 +490,7 @@
                   
   <section id="time-daemon-detailed-design">
 <span id="id1"></span><h1>Time Daemon Detailed Design<a class="headerlink" href="#time-daemon-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-e74c22b5">
+<div class="need_container docutils container" id="SNCB-9a1f44e4">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_daemon_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -635,8 +635,10 @@ and clear responsibility boundaries critical for ASIL_B safety qualification.</p
 <h4>Application<a class="headerlink" href="#application" title="Link to this heading">#</a></h4>
 <p>The <code class="docutils literal notranslate"><span class="pre">Application</span></code> component is the main entry point for TimeDaemon, orchestrating lifecycle and initialization of all daemon components.</p>
 <p><code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code> is the standard implementation base for custom timebase handlers. It manages
-machine initialization, startup, shutdown, and message routing. Concrete handlers override <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>
-to select and connect machines for a particular timebase, following <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> as the reference.
+machine initialization, startup, shutdown, and message routing. Concrete handlers override
+<code class="docutils literal notranslate"><span class="pre">CreateComponents(const</span> <span class="pre">ConfigProvider&amp;)</span></code> to select and connect machines for a particular timebase, following
+<code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> as the reference. <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> passes the provider to each handler;
+the handler uses it to retrieve the configuration while creating its components.
 <code class="docutils literal notranslate"><span class="pre">TimebaseHandler</span></code> remains the polymorphic lifecycle contract used by the daemon and handler factory.
 Multiple handlers may exist, allowing different timebase implementations while maintaining consistent application structure.</p>
 <p>These objects are grouped under <code class="docutils literal notranslate"><span class="pre">src/application/timebase_handlers/</span></code>. The interface and factory declaration
@@ -644,7 +646,7 @@ live at that package’s root, and <code class="docutils literal notranslate"><s
 project-specific: <code class="docutils literal notranslate"><span class="pre">score_timebase_handler_factory.cpp</span></code> defines the default S-CORE composition, and
 <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> in <code class="docutils literal notranslate"><span class="pre">score/vehicle_time/</span></code> selects the supplied Vehicle Time pipeline’s machines,
 topics, and wiring. The machine names and timings come from its configuration, whose S-CORE values are defined in
-<code class="docutils literal notranslate"><span class="pre">score/vehicle_time/score_vehicle_timebase_config.cpp</span></code> (see <a class="reference internal" href="#time-daemon-link-time-configuration"><span class="std std-ref">Link-time timebase configuration</span></a>).
+<code class="docutils literal notranslate"><span class="pre">score/vehicle_time/score_vehicle_timebase_config_provider.cpp</span></code> (see <a class="reference internal" href="#time-daemon-link-time-configuration"><span class="std std-ref">Link-time timebase configuration</span></a>).
 The generic contracts and daemon core do not depend on this S-CORE composition.</p>
 <section id="factory-selection-and-ownership">
 <span id="time-daemon-factory-composition"></span><h5>Factory Selection and Ownership<a class="headerlink" href="#factory-selection-and-ownership" title="Link to this heading">#</a></h5>
@@ -666,7 +668,8 @@ duplicates because the linker need not extract both provider objects. Provider l
 selection mechanisms. For integration and build examples, see <a class="reference internal" href="../manuals/user_manual.html#time-daemon-user-manual"><span class="std std-ref">Time Daemon User Manual</span></a>.</p>
 <p>At runtime, <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> rejects an empty handler list or any null entry before calling any
 handler. These are configuration errors, distinct from missing or duplicate factory definitions at link time.
-For a valid list, it calls each handler’s <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code> in list order.</p>
+For a valid list, it creates one <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> and calls each handler’s <code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code> in list
+order.</p>
 <p>Each generic handler retains shared ownership of its machines and <code class="docutils literal notranslate"><span class="pre">MessageBroker</span></code>. Initialization jobs also
 retain their machines while needed. The broker holds weak producer and consumer references, so routing does
 not keep machines alive. The generic base creates the broker; in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>, each concrete handler:</p>
@@ -678,9 +681,10 @@ not keep machines alive. The generic base creates the broker; in <code class="do
 </section>
 <section id="generic-handler-lifecycle">
 <span id="time-daemon-handler-lifecycle"></span><h5>Generic Handler Lifecycle<a class="headerlink" href="#generic-handler-lifecycle" title="Link to this heading">#</a></h5>
-<p>The following lifecycle describes <code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code>. Its owner serializes <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Start()</span></code>, <code class="docutils literal notranslate"><span class="pre">RunOnce()</span></code>, and <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> calls. <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code> is called once, before <code class="docutils literal notranslate"><span class="pre">Start(token)</span></code>:
-it invokes <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>, constructs the initialization <code class="docutils literal notranslate"><span class="pre">JobRunner</span></code>, and sets <code class="docutils literal notranslate"><span class="pre">is_configured_</span></code>.
+<p>The following lifecycle describes <code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code>. Its owner serializes
+<code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code>, <code class="docutils literal notranslate"><span class="pre">Start()</span></code>, <code class="docutils literal notranslate"><span class="pre">RunOnce()</span></code>, and <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> calls.
+<code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code> is called once, before <code class="docutils literal notranslate"><span class="pre">Start(token)</span></code>: it invokes
+<code class="docutils literal notranslate"><span class="pre">CreateComponents(config_provider)</span></code>, constructs the initialization <code class="docutils literal notranslate"><span class="pre">JobRunner</span></code>, and sets <code class="docutils literal notranslate"><span class="pre">is_configured_</span></code>.
 The status remains <code class="docutils literal notranslate"><span class="pre">kIdle</span></code>. Successful daemon initialization therefore means that setup is complete, not that
 machine initialization or startup is complete.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
@@ -731,16 +735,16 @@ receives <code class="docutils literal notranslate"><span class="pre">Stop()</sp
 <h5>Application Interaction Views<a class="headerlink" href="#application-interaction-views" title="Link to this heading">#</a></h5>
 <p>Class diagram:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-b65cfc9b4d41008709c5d69f5228b87ab9bf9f23.svg" type="image/svg+xml" style="width:1796px;height:939px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-50ce287da6641c371c3445bd87a272360e9a0bd6.svg" type="image/svg+xml" style="width:1632px;height:923px;background:#FFFFFF;"></object></p>
 </div><p>Initialization sequence showing component creation order and MessageBroker subscription wiring:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-466c110fc8f9cb870fd230080acc5a3b67c135a9.svg" type="image/svg+xml" style="width:1833px;height:1052px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-0307a4a25e6e7a281e89142475b9c5bffb8203ac.svg" type="image/svg+xml" style="width:1833px;height:1140px;background:#FFFFFF;"></object></p>
 </div><p>Application orchestration is split into four views. Startup, handler starting, and shutdown belong to the same
 <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Run()</span></code> call, which returns only after shutdown. Handler state transitions and initialization-result
 handling are covered by <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>.</p>
 <p>Setup: creation and topic wiring of each handler’s machines.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-e58cbc6ce88753343c6c913c0883e3318a335148.svg" type="image/svg+xml" style="width:835px;height:602px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-0fb100aac9feb295769e919927fed33d69c74c72.svg" type="image/svg+xml" style="width:1161px;height:706px;background:#FFFFFF;"></object></p>
 </div><p>Startup: launch of each handler’s initialization worker.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
 <object data="../../_images/plantuml-f8ed9cd73a9c6e5305d97ae4abedf7f6b75143ad.svg" type="image/svg+xml" style="width:724px;height:421px;background:#FFFFFF;"></object></p>
@@ -936,8 +940,10 @@ struct, and that no member has a default member initializer.</p>
 <span class="k">using</span><span class="w"> </span><span class="n">InitTimeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">seconds</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">InitTimeoutTag</span><span class="o">&gt;</span><span class="p">;</span>
 </pre></div>
 </div>
-<p>For the standard Vehicle Time setup, the factory <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> accepts the following
-configuration struct:</p>
+<p>For the standard Vehicle Time setup, <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> creates a handler without taking a configuration
+argument. During <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>, <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> passes a <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> to the handler. Its
+<code class="docutils literal notranslate"><span class="pre">CreateComponents(const</span> <span class="pre">ConfigProvider&amp;)</span></code> retrieves the following configuration struct through the linked
+<code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code> specialization:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">ScoreVehicleTimebaseConfig</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">PtpControlFlowDividerConfig</span><span class="w"> </span><span class="n">control_flow_divider</span><span class="p">;</span>
@@ -947,10 +953,10 @@ configuration struct:</p>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">InitTimeout</span><span class="w"> </span><span class="n">init_timeout</span><span class="p">;</span>
 <span class="p">};</span>
 
-<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateVehicleTimebase</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateVehicleTimebase</span><span class="p">();</span>
 </pre></div>
 </div>
-<p>The handler retains the configuration and uses it in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> to create the machines, register each
+<p>The handler uses the retrieved configuration in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> to create the machines, register each
 machine with <code class="docutils literal notranslate"><span class="pre">init_timeout</span></code> and connect the machines through the message broker. All machine timeouts count from
 the common start of the initialization worker (see <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>), so <code class="docutils literal notranslate"><span class="pre">init_timeout</span></code> is
 the deadline by which all machines must complete their initialization, not a budget per machine. Different
@@ -1003,13 +1009,15 @@ time-jump validators; the synchronization validator has no parameters.</p>
 <li><p>Each machine declares its value aliases and its configuration struct in a separate header in its folder, for
 example <code class="docutils literal notranslate"><span class="pre">svt_verification_machine_config.h</span></code> next to the factory of the verification machine. These headers
 depend only on <code class="docutils literal notranslate"><span class="pre">ConfigValue</span></code>, not on the machine implementations.</p></li>
-<li><p>The timebase declares its configuration struct and <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code>, the configuration of the
-S-CORE default composition, in <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> in its folder. All values are defined in one
-source file, <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.cpp</span></code>. The machine folders contain no configuration values.</p></li>
+<li><p>The timebase declares its configuration struct and <code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code>
+specialization in <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code>. The S-CORE default configuration and specialization
+definition are in <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.cpp</span></code>. The machine folders contain no S-CORE
+configuration values.</p></li>
 <li><p>The source file with the values is a separate library, <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>. The handler does
 not depend on it, so an integrator can use the standard Vehicle Time timebase with its own configuration without
 linking the S-CORE values.</p></li>
-<li><p>The S-CORE <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> passes <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code> to <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code>.</p></li>
+<li><p>The S-CORE <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> calls <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> without arguments. The handler obtains
+the linked configuration specialization through the <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> passed to <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>.</p></li>
 </ul>
 <p>The standard Vehicle Time factory always creates the same machines. For a different machine composition, the
 integrator provides a custom factory and a custom handler that selects, configures and wires its machines. For
@@ -1018,7 +1026,7 @@ its timebase configuration struct then holds the configuration structs of these 
 <p>The following sequence shows the standard Vehicle Time configuration from construction to handler setup;
 machine initialization and startup follow later, as described in <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-d495bcac4840c772088d117a6fca9e46a649f9e0.svg" type="image/svg+xml" style="width:3374px;height:1720px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-df97e8ba3d63ded52a3641e292cab2820258d67c.svg" type="image/svg+xml" style="width:3544px;height:1755px;background:#FFFFFF;"></object></p>
 </div></section>
 <section id="scalability">
 <h4>Scalability<a class="headerlink" href="#scalability" title="Link to this heading">#</a></h4>

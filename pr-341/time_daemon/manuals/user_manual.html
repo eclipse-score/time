@@ -490,7 +490,7 @@
                   
   <section id="time-daemon-user-manual">
 <span id="id1"></span><h1>Time Daemon User Manual<a class="headerlink" href="#time-daemon-user-manual" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-989fcafb">
+<div class="need_container docutils container" id="SNCB-0ba682a4">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__user_manual_time_daemon">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -557,8 +557,10 @@
 <h2>Composing Timebase Handlers<a class="headerlink" href="#composing-timebase-handlers" title="Link to this heading">#</a></h2>
 <p>The standard way to implement a custom timebase handler is to derive from <code class="docutils literal notranslate"><span class="pre">score::td::GenericTimebaseHandler&lt;T&gt;</span></code>.
 <code class="docutils literal notranslate"><span class="pre">T</span></code> is the message type exchanged by the handler’s machines. Pass a handler name to the base constructor and
-override <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">CreateComponents()</span> <span class="pre">noexcept</span></code> to create and connect the machines. The generic base manages the
-message broker, initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.</p>
+override <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">CreateComponents(const</span> <span class="pre">ConfigProvider&amp;</span> <span class="pre">config_provider)</span> <span class="pre">noexcept</span></code> to create and connect the
+machines. <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> passes the same provider to each handler’s <code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code>; use it to
+retrieve the configuration needed to construct the components. The generic base manages the message broker,
+initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>, call <code class="docutils literal notranslate"><span class="pre">Add()</span></code> for each machine and pass its initialization timeout.
 Each timeout counts from the start of initialization. If a machine’s <code class="docutils literal notranslate"><span class="pre">Init()</span></code> has not succeeded by then,
 the handler fails and does not start its machines.
@@ -566,9 +568,9 @@ Connect the machines with <code class="docutils literal notranslate"><span class
 Proactive machines start in <code class="docutils literal notranslate"><span class="pre">Add()</span></code> order and stop in reverse order.
 Add machines that must run first before their data sources.
 Do not add or connect machines after <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> is the reference implementation of this pattern. Its constructor names the handler
-and keeps a copy of its <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code>. <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> selects the machines, topics, and wiring for
-Vehicle Time, and creates the machines with the configured names, timings, and initialization timeout.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> is the reference implementation of this pattern. Its constructor names the handler.
+<code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> retrieves <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> from the provider, then selects the machines, topics,
+and wiring for Vehicle Time and creates the machines with the configured names, timings, and initialization timeout.</p>
 <p>The handlers are composed at link time, not selected at runtime. <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> runs every handler returned by
 <code class="docutils literal notranslate"><span class="pre">score::td::CreateTimebaseHandlers()</span></code>, which the linked factory defines. The default
 <code class="docutils literal notranslate"><span class="pre">//score/time_daemon:time_daemon</span></code> program uses the S-CORE factory, which creates one <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code>
@@ -587,14 +589,14 @@ To use custom handlers or other configuration values, link your own factory into
             score_vehicle_timebase_handler.h
             score_vehicle_timebase_handler.cpp
             score_vehicle_timebase_config.h
-            score_vehicle_timebase_config.cpp
+            score_vehicle_timebase_config_provider.cpp
             factory.h
             factory.cpp
 </pre></div>
 </div>
 <p>The contracts and <code class="docutils literal notranslate"><span class="pre">generic/</span></code> implementation do not depend on S-CORE’s selected handler composition.
 The <code class="docutils literal notranslate"><span class="pre">score/</span></code> subtree contains the supplied project-specific composition; its Vehicle Time handler selects the machines,
-topics, and wiring, and <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.cpp</span></code> defines the S-CORE values of its configuration.
+topics, and wiring, and <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.cpp</span></code> defines the S-CORE configuration provider.
 Other projects can provide their own compositions and configurations without changing the generic code.</p>
 <p>The public targets for application and custom handler integration are available under <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon</span></code>:</p>
 <p>Application and entry points:</p>
@@ -664,9 +666,10 @@ With more than one directly linked or force-included factory, it reports multipl
 </section>
 <section id="handler-lifecycle">
 <h2>Handler Lifecycle<a class="headerlink" href="#handler-lifecycle" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> owns the handlers. Call <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code> once; it rejects empty lists and null handlers before
-initializing any handler. Otherwise, it performs setup in list order. For generic handlers, setup creates and
-connects machines but does not yet initialize or start them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> owns the handlers. Call its <code class="docutils literal notranslate"><span class="pre">Initialize(context)</span></code> once; it rejects empty lists and null handlers
+before initializing any handler. Otherwise, it creates one <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> and calls each handler’s
+<code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code> in list order. For generic handlers, setup creates and connects machines but does
+not yet initialize or start them.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Run()</span></code> calls <code class="docutils literal notranslate"><span class="pre">RunOnce()</span></code> on each handler in list order, waiting up to 100 ms between passes. Generic handlers
 initialize their machines asynchronously and start proactive machines only after all initialization succeeds.
 A failed initialization calls <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> and enters terminal <code class="docutils literal notranslate"><span class="pre">kStopped</span></code> without starting machines. A stop request
