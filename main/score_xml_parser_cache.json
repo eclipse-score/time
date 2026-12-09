@@ -72,10 +72,10 @@
     "url": ""
   },
   {
-    "name": "SteadyClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
-    "file": "score/time/steady_time/src/steady_clock_adapter_test.cpp",
+    "name": "SystemClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
+    "file": "score/time/system_time/src/system_clock_adapter_test.cpp",
     "line": 45,
-    "need": "comp_req__steady_time__snapshot",
+    "need": "comp_req__system_time__snapshot",
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
@@ -84,10 +84,10 @@
     "url": ""
   },
   {
-    "name": "SystemClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
-    "file": "score/time/system_time/src/system_clock_adapter_test.cpp",
+    "name": "SteadyClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
+    "file": "score/time/steady_time/src/steady_clock_adapter_test.cpp",
     "line": 45,
-    "need": "comp_req__system_time__snapshot",
+    "need": "comp_req__steady_time__snapshot",
     "verify_type": "partially",
     "result": "passed",
     "result_text": "",
