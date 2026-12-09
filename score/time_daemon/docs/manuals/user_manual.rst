@@ -46,8 +46,10 @@ Composing Timebase Handlers
 
 The standard way to implement a custom timebase handler is to derive from ``score::td::GenericTimebaseHandler<T>``.
 ``T`` is the message type exchanged by the handler's machines. Pass a handler name to the base constructor and
-override ``void CreateComponents() noexcept`` to create and connect the machines. The generic base manages the
-message broker, initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.
+override ``void CreateComponents(const ConfigProvider& config_provider) noexcept`` to create and connect the
+machines. ``TimeDaemon`` passes the same provider to each handler's ``Initialize(config_provider)``; use it to
+retrieve the configuration needed to construct the components. The generic base manages the message broker,
+initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.
 
 In ``CreateComponents()``, call ``Add()`` for each machine and pass its initialization timeout.
 Each timeout counts from the start of initialization. If a machine's ``Init()`` has not succeeded by then,
@@ -57,9 +59,9 @@ Proactive machines start in ``Add()`` order and stop in reverse order.
 Add machines that must run first before their data sources.
 Do not add or connect machines after ``Initialize()``.
 
-``ScoreVehicleTimebaseHandler`` is the reference implementation of this pattern. Its constructor names the handler
-and keeps a copy of its ``ScoreVehicleTimebaseConfig``. ``CreateComponents()`` selects the machines, topics, and wiring for
-Vehicle Time, and creates the machines with the configured names, timings, and initialization timeout.
+``ScoreVehicleTimebaseHandler`` is the reference implementation of this pattern. Its constructor names the handler.
+``CreateComponents()`` retrieves ``ScoreVehicleTimebaseConfig`` from the provider, then selects the machines, topics,
+and wiring for Vehicle Time and creates the machines with the configured names, timings, and initialization timeout.
 
 The handlers are composed at link time, not selected at runtime. ``TimeDaemon`` runs every handler returned by
 ``score::td::CreateTimebaseHandlers()``, which the linked factory defines. The default
@@ -83,13 +85,13 @@ Handler-related code is grouped under ``score/time_daemon/src/application/timeba
                 score_vehicle_timebase_handler.h
                 score_vehicle_timebase_handler.cpp
                 score_vehicle_timebase_config.h
-                score_vehicle_timebase_config.cpp
+                score_vehicle_timebase_config_provider.cpp
                 factory.h
                 factory.cpp
 
 The contracts and ``generic/`` implementation do not depend on S-CORE's selected handler composition.
 The ``score/`` subtree contains the supplied project-specific composition; its Vehicle Time handler selects the machines,
-topics, and wiring, and ``score_vehicle_timebase_config.cpp`` defines the S-CORE values of its configuration.
+topics, and wiring, and ``score_vehicle_timebase_config_provider.cpp`` defines the S-CORE configuration provider.
 Other projects can provide their own compositions and configurations without changing the generic code.
 
 The public targets for application and custom handler integration are available under ``@score_time//score/time_daemon``:
@@ -167,9 +169,10 @@ With more than one directly linked or force-included factory, it reports multipl
 Handler Lifecycle
 =================
 
-``TimeDaemon`` owns the handlers. Call ``Initialize()`` once; it rejects empty lists and null handlers before
-initializing any handler. Otherwise, it performs setup in list order. For generic handlers, setup creates and
-connects machines but does not yet initialize or start them.
+``TimeDaemon`` owns the handlers. Call its ``Initialize(context)`` once; it rejects empty lists and null handlers
+before initializing any handler. Otherwise, it creates one ``ConfigProvider`` and calls each handler's
+``Initialize(config_provider)`` in list order. For generic handlers, setup creates and connects machines but does
+not yet initialize or start them.
 
 ``Run()`` calls ``RunOnce()`` on each handler in list order, waiting up to 100 ms between passes. Generic handlers
 initialize their machines asynchronously and start proactive machines only after all initialization succeeds.

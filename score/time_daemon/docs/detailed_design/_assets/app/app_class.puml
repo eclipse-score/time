@@ -41,7 +41,7 @@ class "S-CORE handler factory" as score_factory {
 }
 
 class "TimebaseHandler" as tb_handler #LightCyan{
-    +void Initialize()
+    +void Initialize(const ConfigProvider&)
     +void RunOnce(stop_token&)
     +void Stop()
 }
@@ -51,18 +51,17 @@ note right
 end note
 
 class "GenericTimebaseHandler<T>" as generic_handler #LightCyan {
-    -void CreateComponents()
+    -void CreateComponents(const ConfigProvider&)
 }
 
 class "ScoreVehicleTimebaseHandler" as score_vehicle_time_handler #LightCyan {
-    -const ScoreVehicleTimebaseConfig config_
-    +ScoreVehicleTimebaseHandler(const ScoreVehicleTimebaseConfig& config)
-    #void CreateComponents()
+    +ScoreVehicleTimebaseHandler()
+    -void CreateComponents(const ConfigProvider&)
 }
 note right of score_vehicle_time_handler
     S-CORE-specific Vehicle Time composition:
-    selects machines, topics, and wiring;
-    creates the machines from config_.
+    retrieves its configuration from the provider,
+    then selects machines, topics, and wiring.
 end note
 
 class "MessageBroker" as msg_broker #PaleTurquoise

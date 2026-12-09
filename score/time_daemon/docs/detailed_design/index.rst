@@ -186,8 +186,10 @@ Application
 The ``Application`` component is the main entry point for TimeDaemon, orchestrating lifecycle and initialization of all daemon components.
 
 ``GenericTimebaseHandler<T>`` is the standard implementation base for custom timebase handlers. It manages
-machine initialization, startup, shutdown, and message routing. Concrete handlers override ``CreateComponents()``
-to select and connect machines for a particular timebase, following ``ScoreVehicleTimebaseHandler`` as the reference.
+machine initialization, startup, shutdown, and message routing. Concrete handlers override
+``CreateComponents(const ConfigProvider&)`` to select and connect machines for a particular timebase, following
+``ScoreVehicleTimebaseHandler`` as the reference. ``TimeDaemon::Initialize()`` passes the provider to each handler;
+the handler uses it to retrieve the configuration while creating its components.
 ``TimebaseHandler`` remains the polymorphic lifecycle contract used by the daemon and handler factory.
 Multiple handlers may exist, allowing different timebase implementations while maintaining consistent application structure.
 
@@ -196,7 +198,7 @@ live at that package's root, and ``generic/`` contains the reusable implementati
 project-specific: ``score_timebase_handler_factory.cpp`` defines the default S-CORE composition, and
 ``ScoreVehicleTimebaseHandler`` in ``score/vehicle_time/`` selects the supplied Vehicle Time pipeline's machines,
 topics, and wiring. The machine names and timings come from its configuration, whose S-CORE values are defined in
-``score/vehicle_time/score_vehicle_timebase_config.cpp`` (see :ref:`time_daemon_link_time_configuration`).
+``score/vehicle_time/score_vehicle_timebase_config_provider.cpp`` (see :ref:`time_daemon_link_time_configuration`).
 The generic contracts and daemon core do not depend on this S-CORE composition.
 
 .. _time_daemon_factory_composition:
@@ -226,7 +228,8 @@ selection mechanisms. For integration and build examples, see :ref:`time_daemon_
 
 At runtime, ``TimeDaemon::Initialize()`` rejects an empty handler list or any null entry before calling any
 handler. These are configuration errors, distinct from missing or duplicate factory definitions at link time.
-For a valid list, it calls each handler's ``Initialize()`` in list order.
+For a valid list, it creates one ``ConfigProvider`` and calls each handler's ``Initialize(config_provider)`` in list
+order.
 
 Each generic handler retains shared ownership of its machines and ``MessageBroker``. Initialization jobs also
 retain their machines while needed. The broker holds weak producer and consumer references, so routing does
@@ -241,9 +244,10 @@ not keep machines alive. The generic base creates the broker; in ``CreateCompone
 Generic Handler Lifecycle
 '''''''''''''''''''''''''
 
-The following lifecycle describes ``GenericTimebaseHandler<T>``. Its owner serializes ``Initialize()``,
-``Start()``, ``RunOnce()``, and ``Stop()`` calls. ``Initialize()`` is called once, before ``Start(token)``:
-it invokes ``CreateComponents()``, constructs the initialization ``JobRunner``, and sets ``is_configured_``.
+The following lifecycle describes ``GenericTimebaseHandler<T>``. Its owner serializes
+``Initialize(config_provider)``, ``Start()``, ``RunOnce()``, and ``Stop()`` calls.
+``Initialize(config_provider)`` is called once, before ``Start(token)``: it invokes
+``CreateComponents(config_provider)``, constructs the initialization ``JobRunner``, and sets ``is_configured_``.
 The status remains ``kIdle``. Successful daemon initialization therefore means that setup is complete, not that
 machine initialization or startup is complete.
 
@@ -755,8 +759,10 @@ struct, and that no member has a default member initializer.
    using MachineName = ConfigValue<std::string_view, struct MachineNameTag>;
    using InitTimeout = ConfigValue<std::chrono::seconds, struct InitTimeoutTag>;
 
-For the standard Vehicle Time setup, the factory ``CreateVehicleTimebase()`` accepts the following
-configuration struct:
+For the standard Vehicle Time setup, ``CreateVehicleTimebase()`` creates a handler without taking a configuration
+argument. During ``Initialize()``, ``TimeDaemon`` passes a ``ConfigProvider`` to the handler. Its
+``CreateComponents(const ConfigProvider&)`` retrieves the following configuration struct through the linked
+``ConfigProvider::Get<ScoreVehicleTimebaseConfig>()`` specialization:
 
 .. code-block:: cpp
 
@@ -769,9 +775,9 @@ configuration struct:
        const InitTimeout init_timeout;
    };
 
-   std::unique_ptr<TimebaseHandler> CreateVehicleTimebase(const ScoreVehicleTimebaseConfig& config);
+   std::unique_ptr<TimebaseHandler> CreateVehicleTimebase();
 
-The handler retains the configuration and uses it in ``CreateComponents()`` to create the machines, register each
+The handler uses the retrieved configuration in ``CreateComponents()`` to create the machines, register each
 machine with ``init_timeout`` and connect the machines through the message broker. All machine timeouts count from
 the common start of the initialization worker (see :ref:`time_daemon_handler_lifecycle`), so ``init_timeout`` is
 the deadline by which all machines must complete their initialization, not a budget per machine. Different
@@ -829,13 +835,15 @@ The declarations and the values are in separate files:
 - Each machine declares its value aliases and its configuration struct in a separate header in its folder, for
   example ``svt_verification_machine_config.h`` next to the factory of the verification machine. These headers
   depend only on ``ConfigValue``, not on the machine implementations.
-- The timebase declares its configuration struct and ``kScoreVehicleTimebaseConfig``, the configuration of the
-  S-CORE default composition, in ``score_vehicle_timebase_config.h`` in its folder. All values are defined in one
-  source file, ``score_vehicle_timebase_config.cpp``. The machine folders contain no configuration values.
+- The timebase declares its configuration struct and ``ConfigProvider::Get<ScoreVehicleTimebaseConfig>()``
+  specialization in ``score_vehicle_timebase_config.h``. The S-CORE default configuration and specialization
+  definition are in ``score_vehicle_timebase_config_provider.cpp``. The machine folders contain no S-CORE
+  configuration values.
 - The source file with the values is a separate library, ``score_vehicle_timebase_config``. The handler does
   not depend on it, so an integrator can use the standard Vehicle Time timebase with its own configuration without
   linking the S-CORE values.
-- The S-CORE ``CreateTimebaseHandlers()`` passes ``kScoreVehicleTimebaseConfig`` to ``CreateVehicleTimebase()``.
+- The S-CORE ``CreateTimebaseHandlers()`` calls ``CreateVehicleTimebase()`` without arguments. The handler obtains
+  the linked configuration specialization through the ``ConfigProvider`` passed to ``Initialize()``.
 
 The standard Vehicle Time factory always creates the same machines. For a different machine composition, the
 integrator provides a custom factory and a custom handler that selects, configures and wires its machines. For

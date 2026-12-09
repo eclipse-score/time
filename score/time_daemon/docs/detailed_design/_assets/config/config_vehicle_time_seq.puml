@@ -23,6 +23,7 @@ participant "TimeDaemon" as TD
 
 box "Integrator-provided (linked)" #LightYellow
 participant "CreateTimebaseHandlers()" as Hook
+participant "ConfigProvider::Get<\nScoreVehicleTimebaseConfig>()" as Provider
 end box
 
 box "score: Vehicle Time timebase" #AliceBlue
@@ -43,9 +44,8 @@ end box
 
 Main -> TD ++ : TimeDaemon()
 TD -> Hook ++ : CreateTimebaseHandlers()
-Hook -> Factory ++ : CreateVehicleTimebase(config)
-Factory -> Handler ** : std::make_unique<ScoreVehicleTimebaseHandler>(config)
-note right of Handler : stores a copy of config: ScoreVehicleTimebaseConfig\n(one struct per machine + init_timeout,\nused later in CreateComponents)
+Hook -> Factory ++ : CreateVehicleTimebase()
+Factory -> Handler ** : std::make_unique<ScoreVehicleTimebaseHandler>()
 Factory --> Hook -- : std::unique_ptr<TimebaseHandler>
 Hook --> TD -- : std::vector<std::unique_ptr<TimebaseHandler>>
 TD --> Main --
@@ -54,8 +54,11 @@ TD --> Main --
 
 Main -> TD ++ : Initialize(context)
 TD -> TD : InitializeAllTimebases()
-TD -> Handler ++ : Initialize()
-Handler -> Handler ++ : CreateComponents()
+TD -> TD : ConfigProvider config_provider
+TD -> Handler ++ : Initialize(config_provider)
+Handler -> Handler ++ : CreateComponents(config_provider)
+Handler -> Provider ++ : Get<ScoreVehicleTimebaseConfig>()
+Provider --> Handler -- : linked configuration
 
 Handler -> Divider ** : CreatePtpControlFlowDivider(config.control_flow_divider)
 Handler -> Handler : Add(divider, config.init_timeout.Get())
