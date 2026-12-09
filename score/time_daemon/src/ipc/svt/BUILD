@@ -47,7 +47,10 @@ cc_test(
     ],
     tags = ["unit"],
     deps = [
+        ":config",
+        ":time_info",
         "//score/time_daemon/src/common/data_types:ptp_time_info",
+        "//score/time_daemon/src/ipc/core:receiver_impl",
         "//score/time_daemon/src/ipc/svt/publisher:factory",
         "//score/time_daemon/src/ipc/svt/receiver:factory",
         "@googletest//:gtest",

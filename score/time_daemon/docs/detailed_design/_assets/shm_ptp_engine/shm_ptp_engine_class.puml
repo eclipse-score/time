@@ -27,7 +27,7 @@ package "score::td" {
     class "GPTPShmMachine" as real_machine #Wheat {
         type alias for PTPMachine<ShmPTPEngine>
         --
-        Constructed via CreateGPTPShmMachine()
+        Constructed via CreateGPTPShmMachine(GPTPShmMachineConfig)
     }
 }
 

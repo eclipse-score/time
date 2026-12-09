@@ -14,6 +14,9 @@
 #define SCORE_TIME_DAEMON_SRC_VERIFICATION_MACHINE_SVT_FACTORY_H
 
 #include "score/time_daemon/src/verification_machine/svt/svt_verification_machine.h"
+#include "score/time_daemon/src/verification_machine/svt/svt_verification_machine_config.h"
+
+#include <memory>
 
 namespace score::td
 {
@@ -23,9 +26,10 @@ namespace score::td
  *
  * Creates and configures a SvtVerificationMachine with all necessary validators.
  *
+ * @param config Name and validator parameters of the machine instance
  * @return A fully configured SvtVerificationMachine instance
  */
-std::shared_ptr<SvtVerificationMachine> CreateSvtVerificationMachine(const std::string& name);
+std::shared_ptr<SvtVerificationMachine> CreateSvtVerificationMachine(const SvtVerificationMachineConfig& config);
 
 }  // namespace score::td
 

@@ -46,8 +46,10 @@ Composing Timebase Handlers
 
 The standard way to implement a custom timebase handler is to derive from ``score::td::GenericTimebaseHandler<T>``.
 ``T`` is the message type exchanged by the handler's machines. Pass a handler name to the base constructor and
-override ``void CreateComponents() noexcept`` to create and connect the machines. The generic base manages the
-message broker, initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.
+override ``void CreateComponents(const ConfigProvider& config_provider) noexcept`` to create and connect the
+machines. ``TimeDaemon`` passes the same provider to each handler's ``Initialize(config_provider)``; use it to
+retrieve the configuration needed to construct the components. The generic base manages the message broker,
+initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.
 
 In ``CreateComponents()``, call ``Add()`` for each machine and pass its initialization timeout.
 Each timeout counts from the start of initialization. If a machine's ``Init()`` has not succeeded by then,
@@ -57,13 +59,16 @@ Proactive machines start in ``Add()`` order and stop in reverse order.
 Add machines that must run first before their data sources.
 Do not add or connect machines after ``Initialize()``.
 
-``ScoreVehicleTimebaseHandler`` is the reference implementation of this pattern. Its constructor names the handler,
-and ``CreateComponents()`` selects the machines, initialization timeouts, topics, and wiring for Vehicle Time.
+``ScoreVehicleTimebaseHandler`` is the reference implementation of this pattern. Its constructor names the handler.
+``CreateComponents()`` retrieves ``ScoreVehicleTimebaseConfig`` from the provider, then selects the machines, topics,
+and wiring for Vehicle Time and creates the machines with the configured names, timings, and initialization timeout.
 
 The handlers are composed at link time, not selected at runtime. ``TimeDaemon`` runs every handler returned by
 ``score::td::CreateTimebaseHandlers()``, which the linked factory defines. The default
-``//score/time_daemon:time_daemon`` program uses the S-CORE factory, which creates one ``ScoreVehicleTimebaseHandler``.
-To use custom handlers, link your own factory into a program using ``time_daemon_main``.
+``//score/time_daemon:time_daemon`` program uses the S-CORE factory, which creates one ``ScoreVehicleTimebaseHandler``
+with the S-CORE default configuration.
+To use custom handlers or other configuration values, link your own factory into a program using ``time_daemon_main``
+(see :ref:`time_daemon_configuration`).
 
 Handler-related code is grouped under ``score/time_daemon/src/application/timebase_handlers``:
 
@@ -79,12 +84,15 @@ Handler-related code is grouped under ``score/time_daemon/src/application/timeba
             vehicle_time/
                 score_vehicle_timebase_handler.h
                 score_vehicle_timebase_handler.cpp
+                score_vehicle_timebase_config.h
+                score_vehicle_timebase_config_provider.cpp
                 factory.h
                 factory.cpp
 
 The contracts and ``generic/`` implementation do not depend on S-CORE's selected handler composition.
 The ``score/`` subtree contains the supplied project-specific composition; its Vehicle Time handler selects the machines,
-timings, topics, and wiring. Other projects can provide their own compositions without changing the generic code.
+topics, and wiring, and ``score_vehicle_timebase_config_provider.cpp`` defines the S-CORE configuration provider.
+Other projects can provide their own compositions and configurations without changing the generic code.
 
 The public targets for application and custom handler integration are available under ``@score_time//score/time_daemon``:
 
@@ -101,6 +109,14 @@ Generic handler infrastructure:
 
 * ``timebase_handler_factory``: declaration of ``CreateTimebaseHandlers()``.
 * ``generic_timebase_handler``: standard implementation base, ``GenericTimebaseHandler<T>``.
+* ``config_value``: ``ConfigValue<T, Tag>``, ``MachineName``, and ``InitTimeout``, for custom configuration structs.
+
+Standard Vehicle Time timebase:
+
+* ``score_vehicle_timebase_handler``: ``CreateVehicleTimebase()`` and ``ScoreVehicleTimebaseConfig``, to configure the
+  standard Vehicle Time timebase in your own factory. It does not contain the S-CORE values.
+* ``score_vehicle_timebase_config``: ``kScoreVehicleTimebaseConfig``, the S-CORE values. Link it only to use
+  these values.
 
 Define ``CreateTimebaseHandlers()`` in one source file. Return the handlers in a
 ``std::vector<std::unique_ptr<TimebaseHandler>>``. Add them with ``push_back`` or ``emplace_back``.
@@ -153,9 +169,10 @@ With more than one directly linked or force-included factory, it reports multipl
 Handler Lifecycle
 =================
 
-``TimeDaemon`` owns the handlers. Call ``Initialize()`` once; it rejects empty lists and null handlers before
-initializing any handler. Otherwise, it performs setup in list order. For generic handlers, setup creates and
-connects machines but does not yet initialize or start them.
+``TimeDaemon`` owns the handlers. Call its ``Initialize(context)`` once; it rejects empty lists and null handlers
+before initializing any handler. Otherwise, it creates one ``ConfigProvider`` and calls each handler's
+``Initialize(config_provider)`` in list order. For generic handlers, setup creates and connects machines but does
+not yet initialize or start them.
 
 ``Run()`` calls ``RunOnce()`` on each handler in list order, waiting up to 100 ms between passes. Generic handlers
 initialize their machines asynchronously and start proactive machines only after all initialization succeeds.
@@ -177,18 +194,22 @@ Reusable Machine Building Blocks
 ================================
 
 These optional public targets under ``@score_time//score/time_daemon`` provide the reusable machine building
-blocks used by ``ScoreVehicleTimebaseHandler``. Depend on only the ones used by your custom handler:
+blocks used by ``ScoreVehicleTimebaseHandler``. Depend on only the ones used by your custom handler.
+Each machine factory accepts a configuration struct with the settings of that machine only
+(see :ref:`time_daemon_configuration`):
 
 * ``msg_broker``: ``Topic``, to connect machines.
 * ``ptp_time_info``: ``PtpTimeInfo``, the message type of ``ScoreVehicleTimebaseHandler``.
-* ``ptp_control_flow_divider``: ``CreatePtpControlFlowDivider()``.
+* ``ptp_control_flow_divider``: ``CreatePtpControlFlowDivider()`` with ``PtpControlFlowDividerConfig``.
 * ``ptp_machine``: ``PTPMachine<PTPEngine>``, the PTP machine for a custom engine.
-* ``gptp_shm_machine``: ``CreateGPTPShmMachine()``, the PTP machine that reads ``TimeSlave`` data.
+* ``gptp_shm_machine``: ``CreateGPTPShmMachine()`` with ``GPTPShmMachineConfig``, the PTP machine that reads
+  ``TimeSlave`` data.
 
 Vehicle Time building blocks (existing SVT API names):
 
-* ``svt_verification_machine``: ``CreateSvtVerificationMachine()``.
-* ``svt_publisher``: ``CreateSvtPublisher()``, which writes to ``/svt_shmem_path``.
+* ``svt_verification_machine``: ``CreateSvtVerificationMachine()`` with ``SvtVerificationMachineConfig``.
+* ``svt_publisher``: ``CreateSvtPublisher()`` with ``SvtPublisherConfig``, which writes to the configured shared
+  memory path. The Vehicle Time clients read ``/svt_shmem_path``.
 
 To read PTP data from another source, write an engine and create its ``PTPMachine`` directly.
 Pass the machine's name, update interval, and engine arguments to the constructor.

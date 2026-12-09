@@ -13,9 +13,8 @@
 #ifndef SCORE_TIME_DAEMON_SRC_APPLICATION_TIME_DAEMON_H
 #define SCORE_TIME_DAEMON_SRC_APPLICATION_TIME_DAEMON_H
 
-#include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
-
 #include "score/mw/lifecycle/application.h"
+#include "score/time_daemon/src/application/timebase_handlers/timebase_handler.h"
 
 #include <cstdint>
 #include <memory>
@@ -64,7 +63,7 @@ class TimeDaemon final : public score::mw::lifecycle::Application
     std::int32_t Run(const score::cpp::stop_token& token) override;
 
   private:
-    void InitializeAllTimebases();
+    void InitializeAllTimebases(const ConfigProvider& config_provider);
     void StartAllTimebases(const score::cpp::stop_token& token);
     void IterateAllTimebases();
     [[nodiscard]] bool AnyTimebaseFailed() const;

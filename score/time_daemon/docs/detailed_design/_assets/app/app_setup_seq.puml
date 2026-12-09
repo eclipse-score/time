@@ -28,16 +28,19 @@ endlegend
 
 participant "LifecycleManager" as lcm #LightGreen
 participant "TimeDaemon" as vtd_app #LightCyan
+participant "ConfigProvider\n(linked specializations)" as config_provider #LightCyan
 participant "TimebaseHandler" as tb_handler #LightCyan
 participant "Machines" as machines #Wheat
 
 lcm -> vtd_app : Initialize(context)
 activate vtd_app
+vtd_app -> config_provider : construct ConfigProvider{}
 loop handlers in list order
-    vtd_app -> tb_handler : Initialize()
+    vtd_app -> tb_handler : Initialize(config_provider)
     activate tb_handler
-    tb_handler -> tb_handler : CreateComponents()
-    activate tb_handler
+    tb_handler -> tb_handler : CreateComponents(config_provider)
+    tb_handler -> config_provider : Get<TimebaseConfig>()
+    config_provider --> tb_handler : linked configuration
     tb_handler -> machines ** : create producers / consumers
     machines --> tb_handler : machine
     tb_handler -> tb_handler : Add(machine, init_timeout)
