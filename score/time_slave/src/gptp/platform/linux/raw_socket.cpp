@@ -13,6 +13,7 @@
 #include "score/time_slave/src/gptp/details/raw_socket_impl.h"
 
 #include <arpa/inet.h>
+#include <linux/ethtool.h>
 #include <linux/if_ether.h>
 #include <linux/net_tstamp.h>
 #include <linux/sockios.h>
@@ -23,9 +24,11 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #include <cerrno>
+#include <cstdint>
 #include <cstring>
 #include <ctime>
 #include <mutex>
+#include <string>
 
 namespace score
 {
@@ -51,6 +54,26 @@ void DrainErrQueue(int fd, OsSyscalls& sys) noexcept
     while (sys.recvmsg_call(fd, &msg, MSG_ERRQUEUE) > 0)
     {
     }
+}
+
+constexpr std::int64_t kNsPerSecond = 1'000'000'000LL;
+
+constexpr int kPhcSamples = 3;
+
+/// Upper bound for the age of a frame at the PHC read. The receive-to-handler delay is far below it; a larger age
+/// means the timestamp does not match the PHC time base (e.g. the PHC was stepped), and converting it would shift
+/// local_time by that error.
+constexpr std::int64_t kMaxFrameAgeNs = kNsPerSecond;
+
+std::int64_t ToNs(const ::timespec& ts) noexcept
+{
+    return (static_cast<std::int64_t>(ts.tv_sec) * kNsPerSecond) + ts.tv_nsec;
+}
+
+/// Kernel convention to address a PHC through its file descriptor (see phc_adjuster.cpp).
+::clockid_t PhcFdToClockId(int fd) noexcept
+{
+    return static_cast<::clockid_t>((~static_cast<unsigned int>(fd) << 3U) | 3U);
 }
 
 }  // namespace
@@ -125,16 +148,81 @@ bool RawSocketImpl::EnableHwTimestamping()
     {
         return false;
     }
+
+    // Best effort: without the PHC, HwTimestampToMonoNs() reports failure.
+    ::ethtool_ts_info info{};
+    info.cmd = ETHTOOL_GET_TS_INFO;
+    ifr.ifr_data = reinterpret_cast<char*>(&info);
+    if (sys_->ioctl_call(fd, SIOCETHTOOL, &ifr) == 0 && info.phc_index >= 0)
+    {
+        const std::string phc_path = "/dev/ptp" + std::to_string(info.phc_index);
+        const int phc_fd = sys_->open_call(phc_path.c_str(), O_RDONLY);
+        if (phc_fd >= 0)
+        {
+            const int old_fd = phc_fd_.exchange(phc_fd, std::memory_order_acq_rel);
+            if (old_fd >= 0)
+                sys_->close_call(old_fd);
+        }
+    }
     return true;
 }
 
 // req-Id: comp_req__time_slave__shutdown
 void RawSocketImpl::Close()
 {
+    const int phc_fd = phc_fd_.exchange(-1, std::memory_order_acq_rel);
+    if (phc_fd >= 0)
+        sys_->close_call(phc_fd);
     const int fd = fd_.exchange(-1, std::memory_order_acq_rel);
     if (fd >= 0)
         sys_->close_call(fd);
     iface_.clear();
+}
+
+// req-Id: comp_req__time_slave__sync_reception
+bool RawSocketImpl::HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept
+{
+    const int phc_fd = phc_fd_.load(std::memory_order_acquire);
+    if (phc_fd < 0 || (hwts.tv_sec == 0 && hwts.tv_nsec == 0))
+        return false;
+
+    // The narrowest CLOCK_MONOTONIC bracket around the PHC read bounds the correlation error.
+    const ::clockid_t phc_clock = PhcFdToClockId(phc_fd);
+    bool have_sample = false;
+    std::int64_t best_width_ns = 0;
+    std::int64_t best_mono_ns = 0;
+    std::int64_t best_phc_ns = 0;
+    for (int i = 0; i < kPhcSamples; ++i)
+    {
+        ::timespec before{};
+        ::timespec phc{};
+        ::timespec after{};
+        if (sys_->clock_gettime_call(CLOCK_MONOTONIC, &before) != 0 || sys_->clock_gettime_call(phc_clock, &phc) != 0 ||
+            sys_->clock_gettime_call(CLOCK_MONOTONIC, &after) != 0)
+        {
+            continue;
+        }
+        const std::int64_t before_ns = ToNs(before);
+        const std::int64_t width_ns = ToNs(after) - before_ns;
+        if (width_ns < 0)
+            continue;
+        if (!have_sample || width_ns < best_width_ns)
+        {
+            have_sample = true;
+            best_width_ns = width_ns;
+            best_mono_ns = before_ns + (width_ns / 2);
+            best_phc_ns = ToNs(phc);
+        }
+    }
+    if (!have_sample)
+        return false;
+
+    const std::int64_t age_ns = best_phc_ns - ToNs(hwts);
+    if (age_ns < 0 || age_ns > kMaxFrameAgeNs)
+        return false;
+
+    mono_ns = best_mono_ns - age_ns;
+    return true;
 }
 
 // req-Id: comp_req__time_slave__sync_reception, comp_req__time_slave__platform_support

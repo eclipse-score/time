@@ -11,12 +11,14 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_slave/src/gptp/gptp_engine.h"
+#include "score/time_slave/src/gptp/details/clock_util.h"
 #include "score/time_slave/src/gptp/details/network_identity.h"
 #include "score/time_slave/src/gptp/details/raw_socket.h"
 
 #include <gtest/gtest.h>
 
 #include <arpa/inet.h>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
@@ -126,6 +128,27 @@ class FakeSocket final : public RawSocket
         return -1;
     }
 
+    bool HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept override
+    {
+        last_converted_hwts_ns_ = (static_cast<std::int64_t>(hwts.tv_sec) * 1'000'000'000LL) + hwts.tv_nsec;
+        if (!mono_conversion_ok_)
+            return false;
+        mono_ns = kConvertedMonoNs;
+        return true;
+    }
+
+    void SetMonoConversionOk(bool v)
+    {
+        mono_conversion_ok_ = v;
+    }
+
+    std::int64_t LastConvertedHwtsNs() const
+    {
+        return last_converted_hwts_ns_;
+    }
+
+    static constexpr std::int64_t kConvertedMonoNs = 123'456'789'000LL;
+
     void SetHwTsOk(bool v)
     {
         hw_ts_ok_ = v;
@@ -137,6 +160,8 @@ class FakeSocket final : public RawSocket
     std::condition_variable cv_;
     bool closed_{false};
     bool hw_ts_ok_{true};
+    bool mono_conversion_ok_{false};
+    std::atomic<std::int64_t> last_converted_hwts_ns_{0};
     bool open_ok_{true};
     std::mutex sent_mtx_;
     std::vector<Frame> sent_;
@@ -461,6 +486,43 @@ TEST_F(GptpEngineFakeTest, HandlePacket_SyncFollowUp_SnapshotBecomesSync)
     ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
     EXPECT_TRUE(data.status.is_synchronized);
     EXPECT_FALSE(data.status.is_timeout);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_Sync_LocalTimeIsDerivedFromNicTimestamp)
+{
+    socket_raw_->SetMonoConversionOk(true);
+    ASSERT_TRUE(engine_->Initialize());
+
+    ::timespec hwts{};
+    hwts.tv_sec = 1;
+    hwts.tv_nsec = 500'000'000L;
+    socket_raw_->Push(MakeSyncFrame(1U), hwts);
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    ASSERT_TRUE(WaitForSync(*engine_));
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_EQ(socket_raw_->LastConvertedHwtsNs(), 1'500'000'000LL);
+    EXPECT_EQ(data.local_time.count(), FakeSocket::kConvertedMonoNs);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_Sync_ConversionUnavailable_FallsBackToMonotonicClock)
+{
+    socket_raw_->SetMonoConversionOk(false);
+    ASSERT_TRUE(engine_->Initialize());
+
+    const std::int64_t before_ns = MonoNs();
+    socket_raw_->Push(MakeSyncFrame(1U));
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    ASSERT_TRUE(WaitForSync(*engine_));
+    const std::int64_t after_ns = MonoNs();
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_GE(data.local_time.count(), before_ns);
+    EXPECT_LE(data.local_time.count(), after_ns);
 }
 
 TEST_F(GptpEngineFakeTest, HandlePacket_MultipleSyncFup_SnapshotUpdated)

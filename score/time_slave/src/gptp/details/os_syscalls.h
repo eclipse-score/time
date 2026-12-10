@@ -13,10 +13,12 @@
 #ifndef SCORE_TIME_SLAVE_SRC_GPTP_DETAILS_OS_SYSCALLS_H
 #define SCORE_TIME_SLAVE_SRC_GPTP_DETAILS_OS_SYSCALLS_H
 
+#include <fcntl.h>
 #include <poll.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <time.h>
 #include <cstddef>
 
 namespace score
@@ -42,6 +44,8 @@ class OsSyscalls
     virtual int poll_call(::pollfd* fds, ::nfds_t nfds, int timeout) noexcept = 0;
     virtual ::ssize_t recvmsg_call(int fd, ::msghdr* msg, int flags) noexcept = 0;
     virtual ::ssize_t send_call(int fd, const void* buf, ::size_t len, int flags) noexcept = 0;
+    virtual int open_call(const char* path, int flags) noexcept = 0;
+    virtual int clock_gettime_call(::clockid_t clock_id, ::timespec* ts) noexcept = 0;
 };
 
 /// Real production implementation — delegates directly to the OS.
@@ -90,6 +94,14 @@ class RealOsSyscalls final : public OsSyscalls
     ::ssize_t send_call(int fd, const void* b, ::size_t l, int f) noexcept override
     {
         return ::send(fd, b, l, f);
+    }
+    int open_call(const char* path, int flags) noexcept override
+    {
+        return ::open(path, flags);
+    }
+    int clock_gettime_call(::clockid_t clock_id, ::timespec* ts) noexcept override
+    {
+        return ::clock_gettime(clock_id, ts);
     }
 
   private:
