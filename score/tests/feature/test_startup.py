@@ -52,7 +52,7 @@ from known_issues import (
 )
 def test_status_after_start_indicates_nothing(target, platform, gptp_iface):
     """Right after the start the status is neither synchronized, nor timeout, nor a time leap."""
-    with running_time_stack(target, platform, gptp_iface):
+    with running_time_stack(target, platform, gptp_iface, wait_until_ready=False):
         started = time.monotonic()
         with probing(target) as stream:
             wait_for(

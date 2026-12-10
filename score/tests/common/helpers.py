@@ -176,11 +176,18 @@ def write_json_file(target, path, content):
 
 @contextmanager
 def running_time_stack(
-    target, platform, gptp_iface, config="/opt/etc/time_slave_config.json", slave_env=""
+    target,
+    platform,
+    gptp_iface,
+    config="/opt/etc/time_slave_config.json",
+    slave_env="",
+    wait_until_ready=True,
 ):
     """Time slave and time daemon running on the target, in this start-up order.
 
     `config` is passed as --config, unless it is None. `slave_env` holds additional VAR=value settings.
+    Returns once the time daemon is connected to the time slave, unless `wait_until_ready` is false: a test of the
+    first moments after the start of the daemon (its start-up timeout runs from then on) must not lose them waiting.
     """
     remove_shm_files(target, platform)
     slave = start_time_slave(target, gptp_iface, config, slave_env)
@@ -193,6 +200,13 @@ def running_time_stack(
         )
         daemon = start_time_daemon(target)
         try:
+            if wait_until_ready:
+                wait_for(
+                    lambda: "PTP stack initialized successfully" in log_of(daemon),
+                    20,
+                    "time_daemon to connect to the time slave",
+                    lambda: output_of(daemon),
+                )
             yield slave, daemon
         finally:
             daemon.stop()
@@ -284,6 +298,13 @@ class ProbeStream:
 def probing(target, events=False, interval_ms=20):
     stream = ProbeStream(target, interval_ms=interval_ms, events=events)
     try:
+        # The probe takes a while to start (and to subscribe to the notifications): only a sample proves it is running.
+        wait_for(
+            lambda: stream.latest() is not None,
+            20,
+            "the vehicle time probe to start",
+            lambda: output_of(stream._process),
+        )
         yield stream
     finally:
         stream.stop()
