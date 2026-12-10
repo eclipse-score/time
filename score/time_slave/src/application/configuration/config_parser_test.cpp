@@ -184,7 +184,7 @@ TEST(ConfigParserTest, FullExampleConfigRoundTrip)
     EXPECT_TRUE(cfg.qnx.see_sent);
 }
 
-// ---- Schema validation (issue #314) ----------------------------------------
+// ---- Schema validation -----------------------------------------------------
 
 /// Every key of the schema set to a non-default value, so a property the parser forgets to
 /// read is caught by AllPropertiesAreApplied.
