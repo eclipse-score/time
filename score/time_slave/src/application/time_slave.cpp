@@ -29,14 +29,6 @@ namespace score
 namespace ts
 {
 
-namespace
-{
-
-constexpr std::int32_t kInitSuccess = 0;
-constexpr std::int32_t kInitFailure = -1;
-
-}  // namespace
-
 TimeSlave::TimeSlave() = default;
 
 // req-Id: comp_req__time_slave__startup, comp_req__time_slave__configuration, comp_req__time_slave__error_reporting

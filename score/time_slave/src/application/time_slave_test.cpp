@@ -27,8 +27,6 @@ namespace ts
 namespace
 {
 
-constexpr std::int32_t kInitFailure = -1;
-
 /// Write @p content to a temp file and return its path.
 std::string WriteTempFile(const std::string& name, const std::string& content)
 {
