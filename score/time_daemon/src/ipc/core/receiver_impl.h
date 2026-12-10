@@ -17,9 +17,7 @@
 
 #include "score/time_daemon/src/ipc/core/shared_memory_handler.h"
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
 /// @brief IPC Machine receiver component for reading verified time data from
@@ -81,13 +79,13 @@ bool ReceiverImpl<IpcDataType>::Init() noexcept
     return shm_handler_.Init();
 }
 
+// req-Id: comp_req__time_daemon__client_read_access
 template <typename IpcDataType>
 std::optional<IpcDataType> ReceiverImpl<IpcDataType>::Receive() noexcept
 {
     return shm_handler_.Receive();
 }
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
 
 #endif  // #ifndef SCORE_TIME_DAEMON_SRC_IPC_CORE_RECEIVER_IMPL_H

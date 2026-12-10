@@ -20,9 +20,7 @@
 #include "score/time_daemon/src/ipc/core/shared_memory_handler.h"
 #include "score/time_daemon/src/ipc/data_converter.h"
 
-namespace score
-{
-namespace td
+namespace score::td
 {
 
 /// @brief IPC Machine publisher component that distributes verified time data
@@ -90,6 +88,7 @@ bool PublisherImpl<DataType, IpcDataType>::Init()
     return shm_handler_.Init();
 }
 
+// req-Id: comp_req__time_daemon__time_data_publishing
 template <typename DataType, typename IpcDataType>
 void PublisherImpl<DataType, IpcDataType>::OnMessage(DataType data)
 {
@@ -97,7 +96,6 @@ void PublisherImpl<DataType, IpcDataType>::OnMessage(DataType data)
     shm_handler_.Send(ipc_data);
 }
 
-}  // namespace td
-}  // namespace score
+}  // namespace score::td
 
 #endif  // #ifndef SCORE_TIME_DAEMON_SRC_IPC_CORE_PUBLISHER_IMPL_H

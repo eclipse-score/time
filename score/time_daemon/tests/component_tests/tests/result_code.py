@@ -10,15 +10,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
-filegroup(
-    name = "codeql",
-    srcs = glob(["**"]),
-    visibility = ["//visibility:public"],
-)
 
-sh_binary(
-    name = "codeql_cli",
-    srcs = ["codeql/codeql"],
-    data = glob(["codeql/**"]),
-    visibility = ["//visibility:public"],
-)
+
+class ResultCode:
+    SUCCESS = 0
+    PANIC = 101
+    SIGKILL = -9
+    SIGABRT = -6
