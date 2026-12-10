@@ -11,6 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
+load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and_qnx")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
 # The TimeSlave application class, separate from main() so that unit tests can link it.
@@ -56,4 +57,11 @@ cc_test(
         "@score_baselibs//score/mw/log:console_only_backend",
         "@score_lifecycle//score/launch_manager:lifecycle_cc",
     ],
+)
+
+cc_unit_test_suites_for_host_and_qnx(
+    name = "unit_test_suite",
+    cc_unit_tests = [":time_slave_test"],
+    test_suites_from_sub_packages = ["//score/time_slave/src/application/configuration:unit_test_suite"],
+    visibility = ["//score:__subpackages__"],
 )

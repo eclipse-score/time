@@ -11,6 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
+load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and_qnx")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 load("//tools/lint:json_schema_validator.bzl", "validate_json_schema_test")
 
@@ -103,4 +104,13 @@ validate_json_schema_test(
     schema = ":time_slave_config_schema",
     tags = ["lint"],
     target_compatible_with = ["@platforms//os:linux"],
+)
+
+cc_unit_test_suites_for_host_and_qnx(
+    name = "unit_test_suite",
+    cc_unit_tests = [
+        ":config_parser_test",
+        ":config_schema_consistency_test",
+    ],
+    visibility = ["//score:__subpackages__"],
 )
