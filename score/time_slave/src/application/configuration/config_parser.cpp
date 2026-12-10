@@ -41,20 +41,24 @@ using JsonObject = score::json::Object;
 namespace cs = config_schema;
 
 /// True if every value in the schema range of @p prop fits into the C++ field type @p T.
-/// The schema table cannot name the C++ types, so these checks sit next to the reads that use them.
+/// The schema table cannot name the C++ types, so these checks name the fields via decltype.
 template <typename T>
 constexpr bool FitsIn(const cs::IntProperty& prop)
 {
     return prop.min >= std::numeric_limits<T>::min() && prop.max <= std::numeric_limits<T>::max();
 }
 
-static_assert(FitsIn<std::uint8_t>(cs::kDomainNumber), "schema range of domain_number does not fit its field");
-static_assert(FitsIn<int>(cs::kPdelayReqIntervalMs), "schema range of pdelay_req_interval_ms does not fit its field");
-static_assert(FitsIn<int>(cs::kPdelayWarmupMs), "schema range of pdelay_warmup_ms does not fit its field");
-static_assert(FitsIn<int>(cs::kSyncTimeoutMs), "schema range of sync_timeout_ms does not fit its field");
-static_assert(FitsIn<std::int64_t>(cs::kJumpFutureThresholdNs),
+static_assert(FitsIn<decltype(details::GptpEngineOptions::domain_number)>(cs::kDomainNumber),
+              "schema range of domain_number does not fit its field");
+static_assert(FitsIn<decltype(details::GptpEngineOptions::pdelay_req_interval_ms)>(cs::kPdelayReqIntervalMs),
+              "schema range of pdelay_req_interval_ms does not fit its field");
+static_assert(FitsIn<decltype(details::GptpEngineOptions::pdelay_warmup_ms)>(cs::kPdelayWarmupMs),
+              "schema range of pdelay_warmup_ms does not fit its field");
+static_assert(FitsIn<decltype(details::GptpEngineOptions::sync_timeout_ms)>(cs::kSyncTimeoutMs),
+              "schema range of sync_timeout_ms does not fit its field");
+static_assert(FitsIn<decltype(details::GptpEngineOptions::jump_future_threshold_ns)>(cs::kJumpFutureThresholdNs),
               "schema range of jump_future_threshold_ns does not fit its field");
-static_assert(FitsIn<std::int64_t>(cs::kPhcStepThresholdNs),
+static_assert(FitsIn<decltype(details::PhcConfig::step_threshold_ns)>(cs::kPhcStepThresholdNs),
               "schema range of step_threshold_ns does not fit its field");
 
 /// True if @p value is a JSON boolean. score::json::Any::As<bool>() also converts JSON numbers,
