@@ -128,7 +128,7 @@
   {
     "name": "JobRunnerTest__JobSucceedsImmediately",
     "file": "score/time_daemon/src/application/job_runner/job_runner_test.cpp",
-    "line": "54",
+    "line": "52",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -142,7 +142,7 @@
   {
     "name": "JobRunnerTest__JobTimesOut",
     "file": "score/time_daemon/src/application/job_runner/job_runner_test.cpp",
-    "line": "72",
+    "line": "70",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -156,7 +156,7 @@
   {
     "name": "JobRunnerTest__ResultWhileRunning",
     "file": "score/time_daemon/src/application/job_runner/job_runner_test.cpp",
-    "line": "90",
+    "line": "88",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -170,7 +170,7 @@
   {
     "name": "JobRunnerTest__StopJobRunnerEarly",
     "file": "score/time_daemon/src/application/job_runner/job_runner_test.cpp",
-    "line": "116",
+    "line": "114",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -184,7 +184,7 @@
   {
     "name": "JobRunnerTest__StopMultipleJobsEarly",
     "file": "score/time_daemon/src/application/job_runner/job_runner_test.cpp",
-    "line": "147",
+    "line": "145",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -408,7 +408,7 @@
   {
     "name": "PtpControlFlowDividerFactoryTest__CreateInstance",
     "file": "score/time_daemon/src/control_flow_divider/ptp/factory_test.cpp",
-    "line": "36",
+    "line": "29",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -422,7 +422,7 @@
   {
     "name": "PtpControlFlowDividerFactoryTest__CreateMultipleInstances",
     "file": "score/time_daemon/src/control_flow_divider/ptp/factory_test.cpp",
-    "line": "44",
+    "line": "37",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -436,7 +436,7 @@
   {
     "name": "PtpControlFlowDividerFactoryTest__InitializeCreatedInstance",
     "file": "score/time_daemon/src/control_flow_divider/ptp/factory_test.cpp",
-    "line": "55",
+    "line": "48",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -506,7 +506,7 @@
   {
     "name": "ControlFlowDividerTest__TestInitialization",
     "file": "score/time_daemon/src/control_flow_divider/core/control_flow_divider_test.cpp",
-    "line": "101",
+    "line": "98",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -520,7 +520,7 @@
   {
     "name": "ControlFlowDividerTest__TestPublishValidData",
     "file": "score/time_daemon/src/control_flow_divider/core/control_flow_divider_test.cpp",
-    "line": "107",
+    "line": "104",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -534,7 +534,7 @@
   {
     "name": "ControlFlowDividerTest__TestPublishEmptyDataOnTimeout",
     "file": "score/time_daemon/src/control_flow_divider/core/control_flow_divider_test.cpp",
-    "line": "131",
+    "line": "128",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -548,7 +548,7 @@
   {
     "name": "ControlFlowDividerTest__TestPublicationNotificationIsOneShot",
     "file": "score/time_daemon/src/control_flow_divider/core/control_flow_divider_test.cpp",
-    "line": "157",
+    "line": "154",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -562,7 +562,7 @@
   {
     "name": "ControlFlowDividerTest__TestMultipleDataPublish",
     "file": "score/time_daemon/src/control_flow_divider/core/control_flow_divider_test.cpp",
-    "line": "185",
+    "line": "182",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -576,7 +576,21 @@
   {
     "name": "ControlFlowDividerTest__TestNormalQueueBehavior",
     "file": "score/time_daemon/src/control_flow_divider/core/control_flow_divider_test.cpp",
-    "line": "212",
+    "line": "209",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "VerificationPipelineIntegrationTest__DataFlowsThroughPipeline",
+    "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_pipeline_integration_test.cpp",
+    "line": "66",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -590,7 +604,7 @@
   {
     "name": "SvtVerificationMachineTest__ProcessesValidTimeInfo",
     "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_test.cpp",
-    "line": "32",
+    "line": "33",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -604,7 +618,7 @@
   {
     "name": "SvtVerificationMachineTest__HandlesPipelineValidation",
     "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_test.cpp",
-    "line": "43",
+    "line": "44",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -618,7 +632,7 @@
   {
     "name": "TestIfSynchronizedFlagIsNotCleared/SynchronizationValidatorParamTest__ValidationTest/0",
     "file": "score/time_daemon/src/verification_machine/svt/validators/synchronization_validator_test.cpp",
-    "line": "47",
+    "line": "45",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -632,7 +646,7 @@
   {
     "name": "TimeoutValidatorTest__LogsErrorWhenClockAppearsToGoBackward",
     "file": "score/time_daemon/src/verification_machine/svt/validators/timeout_validator_test.cpp",
-    "line": "117",
+    "line": "118",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -646,7 +660,7 @@
   {
     "name": "TestIfTimeoutIsSetWhenThereIsNoNewFrame/TimeoutValidatorParamTest__ValidationTest/0",
     "file": "score/time_daemon/src/verification_machine/svt/validators/timeout_validator_test.cpp",
-    "line": "91",
+    "line": "92",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -660,7 +674,7 @@
   {
     "name": "TestTimeoutWhenNoFramesAtAll/TimeoutValidatorParamTest__ValidationTest/0",
     "file": "score/time_daemon/src/verification_machine/svt/validators/timeout_validator_test.cpp",
-    "line": "91",
+    "line": "92",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -674,7 +688,7 @@
   {
     "name": "TestIfTimeoutIsSetWithRepeatedFrames/TimeoutValidatorParamTest__ValidationTest/0",
     "file": "score/time_daemon/src/verification_machine/svt/validators/timeout_validator_test.cpp",
-    "line": "91",
+    "line": "92",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -688,7 +702,7 @@
   {
     "name": "TimeJumpsValidatorTest__RepeatedDeliveryOfSameFrameDoesNotClearTimeJump",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "103",
+    "line": "104",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -702,7 +716,7 @@
   {
     "name": "TimeJumpsValidatorTest__JumpToPastWithinThresholdIsNotFlagged",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "149",
+    "line": "150",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -716,7 +730,7 @@
   {
     "name": "TimeJumpsValidatorTest__JumpToFutureWithinThresholdIsNotFlagged",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "195",
+    "line": "196",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -730,7 +744,7 @@
   {
     "name": "TimeJumpsValidatorTest__StaysInInitialSyncDebouncingWhenThresholdNotElapsed",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "241",
+    "line": "242",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -744,7 +758,7 @@
   {
     "name": "TimeJumpsValidatorTest__UpstreamTimeJumpFlagsAreClearedInIdleState",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "281",
+    "line": "282",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -758,7 +772,35 @@
   {
     "name": "TimeJumpsValidatorTest__UpstreamTimeJumpFlagsAreClearedDuringInitialSyncDebouncing",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "302",
+    "line": "303",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "TimeJumpsValidatorTest__EmptySnapshotDropsReferenceAndRestartsDebouncing",
+    "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
+    "line": "336",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "TimeJumpsValidatorTest__JumpAfterRestartIsStillDetectedOnceDebouncingCompleted",
+    "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
+    "line": "399",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -772,7 +814,7 @@
   {
     "name": "TestIfSynchronizedFlagIsNotCleared/TimeJumpsValidatorParamTest__ValidationTest/0",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "62",
+    "line": "63",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -786,7 +828,7 @@
   {
     "name": "VerificationMachineDeathTest__ConstructionWithNoFactoriesAborts",
     "file": "score/time_daemon/src/verification_machine/core/verification_machine_test.cpp",
-    "line": "136",
+    "line": "134",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -800,7 +842,7 @@
   {
     "name": "VerificationMachineDeathTest__FactoryReturningNullptrAborts",
     "file": "score/time_daemon/src/verification_machine/core/verification_machine_test.cpp",
-    "line": "141",
+    "line": "139",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -814,7 +856,7 @@
   {
     "name": "VerificationMachineTest__ControlFlowVerification",
     "file": "score/time_daemon/src/verification_machine/core/verification_machine_test.cpp",
-    "line": "31",
+    "line": "29",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -828,7 +870,7 @@
   {
     "name": "VerificationMachineTest__DataFlowVerification",
     "file": "score/time_daemon/src/verification_machine/core/verification_machine_test.cpp",
-    "line": "64",
+    "line": "62",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -842,7 +884,7 @@
   {
     "name": "VerificationMachineTest__InitReturnsTrue",
     "file": "score/time_daemon/src/verification_machine/core/verification_machine_test.cpp",
-    "line": "121",
+    "line": "119",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -856,7 +898,7 @@
   {
     "name": "ProducerConsumerTest__TestProducerConsumerNotification",
     "file": "score/time_daemon/src/common/data_flow/producer_consumer_test.cpp",
-    "line": "160",
+    "line": "159",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -870,7 +912,7 @@
   {
     "name": "ProducerConsumerTest__TestProducerConsumerNoNotification",
     "file": "score/time_daemon/src/common/data_flow/producer_consumer_test.cpp",
-    "line": "180",
+    "line": "179",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -884,7 +926,7 @@
   {
     "name": "ProducerConsumerTest__TestProducerConsumerNotificationChain",
     "file": "score/time_daemon/src/common/data_flow/producer_consumer_test.cpp",
-    "line": "200",
+    "line": "199",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -898,7 +940,7 @@
   {
     "name": "PtpStatusTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "64",
+    "line": "61",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -912,7 +954,7 @@
   {
     "name": "PtpStatusTest__NotEqualsWhenAnyFieldDiffers",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "72",
+    "line": "69",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -926,7 +968,7 @@
   {
     "name": "SyncFupDataTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "120",
+    "line": "117",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -940,7 +982,7 @@
   {
     "name": "SyncFupDataTest__NotEqualsOperatorReturnsTrueWhenDifferent",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "128",
+    "line": "125",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -954,7 +996,7 @@
   {
     "name": "PDelayDataTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "190",
+    "line": "187",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -968,7 +1010,7 @@
   {
     "name": "PDelayDataTest__NotEqualsOperatorReturnsTrueWhenDifferent",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "198",
+    "line": "195",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -982,7 +1024,7 @@
   {
     "name": "PtpTimeInfoTest__EqualsUsesToleranceForRateDeviation",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "273",
+    "line": "270",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -996,7 +1038,7 @@
   {
     "name": "PtpTimeInfoTest__NotEqualsWhenRateDeviationOutsideTolerance",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "281",
+    "line": "278",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1010,7 +1052,7 @@
   {
     "name": "PtpTimeInfoTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "289",
+    "line": "286",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1024,7 +1066,7 @@
   {
     "name": "PtpTimeInfoTest__NotEqualsWhenStatusDiffers",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "297",
+    "line": "294",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1038,7 +1080,7 @@
   {
     "name": "AllFields/PtpStatusMutationTest__ChangingFieldBreaksEquality/is_synchronized",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "84",
+    "line": "81",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1052,7 +1094,7 @@
   {
     "name": "AllFields/PtpStatusMutationTest__ChangingFieldBreaksEquality/is_timeout",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "84",
+    "line": "81",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1066,7 +1108,7 @@
   {
     "name": "AllFields/PtpStatusMutationTest__ChangingFieldBreaksEquality/is_time_jump_future",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "84",
+    "line": "81",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1080,7 +1122,7 @@
   {
     "name": "AllFields/PtpStatusMutationTest__ChangingFieldBreaksEquality/is_time_jump_past",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "84",
+    "line": "81",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1094,7 +1136,7 @@
   {
     "name": "AllFields/PtpStatusMutationTest__ChangingFieldBreaksEquality/is_correct",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "84",
+    "line": "81",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1108,7 +1150,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/precise_origin_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1122,7 +1164,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/reference_global_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1136,7 +1178,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/reference_local_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1150,7 +1192,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/sync_ingress_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1164,7 +1206,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/correction_field",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1178,7 +1220,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/sequence_id",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1192,7 +1234,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/pdelay",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1206,7 +1248,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/port_number",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1220,7 +1262,7 @@
   {
     "name": "AllFields/SyncFupDataMutationTest__ChangingFieldBreaksEquality/clock_identity",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "140",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1234,7 +1276,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/request_origin_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1248,7 +1290,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/request_receipt_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1262,7 +1304,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/response_origin_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1276,7 +1318,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/response_receipt_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1290,7 +1332,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/reference_global_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1304,7 +1346,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/reference_local_timestamp",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1318,7 +1360,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/sequence_id",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1332,7 +1374,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/pdelay",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1346,7 +1388,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/req_port_number",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1360,7 +1402,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/req_clock_identity",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1374,7 +1416,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/resp_port_number",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1388,7 +1430,7 @@
   {
     "name": "AllFields/PDelayDataMutationTest__ChangingFieldBreaksEquality/resp_clock_identity",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "210",
+    "line": "207",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1402,7 +1444,7 @@
   {
     "name": "AllTopLevelFields/PtpTimeInfoMutationTest__ChangingFieldBreaksEquality/local_time",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "310",
+    "line": "307",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1416,7 +1458,7 @@
   {
     "name": "AllTopLevelFields/PtpTimeInfoMutationTest__ChangingFieldBreaksEquality/ptp_assumed_time",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "310",
+    "line": "307",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1430,7 +1472,7 @@
   {
     "name": "AllTopLevelFields/PtpTimeInfoMutationTest__ChangingFieldBreaksEquality/rate_deviation",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "310",
+    "line": "307",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1444,7 +1486,7 @@
   {
     "name": "AllTopLevelFields/PtpTimeInfoMutationTest__ChangingFieldBreaksEquality/status",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "310",
+    "line": "307",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1458,7 +1500,7 @@
   {
     "name": "AllTopLevelFields/PtpTimeInfoMutationTest__ChangingFieldBreaksEquality/sync_fup_data",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "310",
+    "line": "307",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1472,7 +1514,7 @@
   {
     "name": "AllTopLevelFields/PtpTimeInfoMutationTest__ChangingFieldBreaksEquality/pdelay_data",
     "file": "score/time_daemon/src/common/data_types/ptp_time_info_test.cpp",
-    "line": "310",
+    "line": "307",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1486,7 +1528,7 @@
   {
     "name": "BaseMachineTest__Construction",
     "file": "score/time_daemon/src/common/machines/base_machine_test.cpp",
-    "line": "33",
+    "line": "32",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1626,7 +1668,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__GetName_ReturnsConstructionName",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "87",
+    "line": "88",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1640,7 +1682,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Init_WhenShmExists_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "92",
+    "line": "93",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1654,7 +1696,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Init_WhenShmMissing_ReturnsFalse",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "97",
+    "line": "98",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1668,7 +1710,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Start_DeliversPublishedData_ViaCallback",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "103",
+    "line": "104",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1682,7 +1724,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Init_CalledTwice_SecondCallReturnsSameResult",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "120",
+    "line": "121",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1696,7 +1738,7 @@
   {
     "name": "ShmPTPEngineTest__Initialize_WhenShmNotExist_ReturnsFalse",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "99",
+    "line": "180",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1710,7 +1752,7 @@
   {
     "name": "ShmPTPEngineTest__Initialize_WhenShmExists_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "104",
+    "line": "185",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1724,7 +1766,7 @@
   {
     "name": "ShmPTPEngineTest__Initialize_CalledTwiceWhenInitialized_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "110",
+    "line": "191",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1738,7 +1780,7 @@
   {
     "name": "ShmPTPEngineTest__Deinitialize_WhenNotInitialized_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "117",
+    "line": "198",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1752,7 +1794,7 @@
   {
     "name": "ShmPTPEngineTest__Deinitialize_AfterInitialize_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "122",
+    "line": "203",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1766,7 +1808,7 @@
   {
     "name": "ShmPTPEngineTest__Deinitialize_CalledTwice_BothReturnTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "129",
+    "line": "210",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1780,7 +1822,7 @@
   {
     "name": "ShmPTPEngineTest__ReInitialize_AfterDeinitialize_Succeeds",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "137",
+    "line": "218",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1794,7 +1836,7 @@
   {
     "name": "ShmPTPEngineTest__ReadPTPSnapshot_WhenNotInitialized_ReturnsFalse",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "147",
+    "line": "228",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1808,7 +1850,49 @@
   {
     "name": "ShmPTPEngineTest__ReadPTPSnapshot_WithPublishedData_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "153",
+    "line": "234",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ShmPTPEngineTest__ReadPTPSnapshot_AfterPublisherRestart_FollowsNewSegment",
+    "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
+    "line": "244",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ShmPTPEngineTest__ReadPTPSnapshot_PublisherGoneThenReturns_Recovers",
+    "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
+    "line": "265",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ShmPTPEngineTest__ReadPTPSnapshot_NotInitializedThenPublisherAppears_Connects",
+    "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
+    "line": "285",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1822,7 +1906,21 @@
   {
     "name": "ShmPTPEngineTest__ReadPTPSnapshot_CopiesTimeAndStatusCorrectly",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "163",
+    "line": "294",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ShmPTPEngineTest__ReadPTPSnapshot_MapsLocalTimeToReferenceClockTimePoint",
+    "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
+    "line": "311",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1836,7 +1934,7 @@
   {
     "name": "ShmPTPEngineTest__ReadPTPSnapshot_CopiesSyncFupDataCorrectly",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "180",
+    "line": "324",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1850,7 +1948,7 @@
   {
     "name": "ShmPTPEngineTest__ReadPTPSnapshot_CopiesPDelayDataCorrectly",
     "file": "score/time_daemon/src/ptp_machine/shm/details/shm_ptp_engine_test.cpp",
-    "line": "197",
+    "line": "341",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1864,7 +1962,7 @@
   {
     "name": "PTPMachineTest__Initialization",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "68",
+    "line": "67",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1878,7 +1976,7 @@
   {
     "name": "PTPMachineTest__StartMachineTest",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "78",
+    "line": "77",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1892,7 +1990,7 @@
   {
     "name": "PTPMachineTest__DataFlowTest",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "94",
+    "line": "93",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1906,7 +2004,7 @@
   {
     "name": "PTPMachineTest__PeriodicTaskSkipsSnapshotReadWhenNotInitialized",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "126",
+    "line": "125",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1920,7 +2018,7 @@
   {
     "name": "PTPMachineTest__PeriodicTaskDoesNotPublishWhenSnapshotReadFails",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "137",
+    "line": "136",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1934,7 +2032,7 @@
   {
     "name": "PTPMachineStandaloneTest__PublishWithoutCallbackDoesNotCrash",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "154",
+    "line": "153",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1948,7 +2046,7 @@
   {
     "name": "PTPMachineStandaloneTest__StopWaitsForReadInProgressBeforeDeinitialize",
     "file": "score/time_daemon/src/ptp_machine/core/ptp_machine_test.cpp",
-    "line": "174",
+    "line": "173",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1962,7 +2060,7 @@
   {
     "name": "GPTPStubMachineIntegrationTest__ConstructionTest",
     "file": "score/time_daemon/src/ptp_machine/stub/gptp_stub_machine_integration_test.cpp",
-    "line": "57",
+    "line": "55",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1976,7 +2074,7 @@
   {
     "name": "GPTPStubMachineIntegrationTest__InitializationTest",
     "file": "score/time_daemon/src/ptp_machine/stub/gptp_stub_machine_integration_test.cpp",
-    "line": "62",
+    "line": "60",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1990,7 +2088,7 @@
   {
     "name": "GPTPStubMachineIntegrationTest__GetSynchronizedDataTest",
     "file": "score/time_daemon/src/ptp_machine/stub/gptp_stub_machine_integration_test.cpp",
-    "line": "67",
+    "line": "65",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2018,7 +2116,7 @@
   {
     "name": "TimeBaseStatusTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "56",
+    "line": "52",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2032,7 +2130,7 @@
   {
     "name": "TimeBaseStatusTest__NotEqualsWhenAnyFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "64",
+    "line": "60",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2046,7 +2144,7 @@
   {
     "name": "TimeBaseStatusTest__NotEqualsWhenEachFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "72",
+    "line": "68",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2060,7 +2158,7 @@
   {
     "name": "SyncFupSnapshotTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "102",
+    "line": "98",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2074,7 +2172,7 @@
   {
     "name": "SyncFupSnapshotTest__NotEqualsOperatorReturnsTrueWhenDifferent",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "110",
+    "line": "106",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2088,7 +2186,7 @@
   {
     "name": "SyncFupSnapshotTest__NotEqualsWhenEachFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "118",
+    "line": "114",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2102,7 +2200,7 @@
   {
     "name": "PDelayDataSnapshotTest__EqualsWhenAllFieldsMatch",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "160",
+    "line": "156",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2116,7 +2214,7 @@
   {
     "name": "PDelayDataSnapshotTest__NotEqualsOperatorReturnsTrueWhenDifferent",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "168",
+    "line": "164",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2130,7 +2228,7 @@
   {
     "name": "PDelayDataSnapshotTest__NotEqualsWhenEachFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "176",
+    "line": "172",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2144,7 +2242,7 @@
   {
     "name": "TimeBaseSnapshotTest__CreateFromCopiesAndConvertsFields",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "227",
+    "line": "223",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2158,7 +2256,7 @@
   {
     "name": "TimeBaseSnapshotTest__EqualsUsesToleranceForRateDeviation",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "243",
+    "line": "239",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2172,7 +2270,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsWhenRateDeviationOutsideTolerance",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "259",
+    "line": "255",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2186,7 +2284,7 @@
   {
     "name": "TimeBaseSnapshotTest__EqualsPtpTimeInfoWhenAllFieldsMatch",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "275",
+    "line": "271",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2200,7 +2298,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsPtpTimeInfoWhenRateDeviationOutsideTolerance",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "283",
+    "line": "279",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2214,7 +2312,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsPtpTimeInfoWhenEachTopLevelFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "292",
+    "line": "288",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2228,7 +2326,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsPtpTimeInfoWhenAnyStatusFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "326",
+    "line": "322",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2242,7 +2340,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsPtpTimeInfoWhenAnySyncFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "357",
+    "line": "353",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2256,7 +2354,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsPtpTimeInfoWhenAnyPdelayFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "400",
+    "line": "396",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2270,7 +2368,7 @@
   {
     "name": "TimeBaseSnapshotTest__NotEqualsWhenEachTopLevelFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
-    "line": "452",
+    "line": "448",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2382,7 +2480,7 @@
   {
     "name": "MessageBrokerTest__SingleSubscriberReceivesData",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "77",
+    "line": "79",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2396,7 +2494,7 @@
   {
     "name": "MessageBrokerTest__MultipleSubscribersReceiveData",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "91",
+    "line": "93",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2410,7 +2508,7 @@
   {
     "name": "MessageBrokerTest__NoSubscriberForOtherTopic",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "110",
+    "line": "112",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2424,7 +2522,7 @@
   {
     "name": "MessageBrokerTest__MultipleDataProduction",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "123",
+    "line": "125",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2438,7 +2536,7 @@
   {
     "name": "MessageBrokerTest__ExpiredSubscriberDoesNotReceiveData",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "139",
+    "line": "145",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2452,7 +2550,7 @@
   {
     "name": "MessageBrokerTest__ExpiredProducerNeverRegistersPublishCallback",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "156",
+    "line": "162",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2466,7 +2564,7 @@
   {
     "name": "MessageBrokerTest__ExpiredBrokerDoesNotProcessCallback",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "167",
+    "line": "173",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2480,7 +2578,7 @@
   {
     "name": "MessageBrokerTest__DestroyedBrokerDisconnectsAllSurvivingProducers",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "186",
+    "line": "192",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2494,7 +2592,7 @@
   {
     "name": "MessageBrokerTopicTest__LongNameIsTrimmedToMaximumLength",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "207",
+    "line": "213",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2508,7 +2606,7 @@
   {
     "name": "MessageBrokerTopicTest__TopicComparisonOperators",
     "file": "score/time_daemon/src/msg_broker/msg_broker_test.cpp",
-    "line": "216",
+    "line": "222",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5278,63 +5376,49 @@
     "FullyVerifies": null
   },
   {
+    "name": "GptpEngineIpcPipelineTest__SyncFollowUp_IsPublishedToReceiver",
+    "file": "score/time_slave/src/gptp/gptp_engine_ipc_pipeline_integration_test.cpp",
+    "line": "227",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineIpcPipelineTest__TimeJump_IsPublishedToReceiver",
+    "file": "score/time_slave/src/gptp/gptp_engine_ipc_pipeline_integration_test.cpp",
+    "line": "255",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineIpcPipelineTest__NoSync_PublishesNotSynchronized",
+    "file": "score/time_slave/src/gptp/gptp_engine_ipc_pipeline_integration_test.cpp",
+    "line": "282",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
     "name": "GptpEngineTest__Deinitialize_WhenNotInitialized_ReturnsTrue",
-    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "338",
-    "result": "passed",
-    "repo_name": "score_time",
-    "hash": "",
-    "url": "",
-    "TestType": null,
-    "DerivationTechnique": null,
-    "result_text": "",
-    "PartiallyVerifies": null,
-    "FullyVerifies": null
-  },
-  {
-    "name": "GptpEngineTest__Deinitialize_CalledTwice_BothReturnTrue",
-    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "343",
-    "result": "passed",
-    "repo_name": "score_time",
-    "hash": "",
-    "url": "",
-    "TestType": null,
-    "DerivationTechnique": null,
-    "result_text": "",
-    "PartiallyVerifies": null,
-    "FullyVerifies": null
-  },
-  {
-    "name": "GptpEngineTest__ReadPTPSnapshot_WhenNotInitialized_ReturnsFalse",
-    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "349",
-    "result": "passed",
-    "repo_name": "score_time",
-    "hash": "",
-    "url": "",
-    "TestType": null,
-    "DerivationTechnique": null,
-    "result_text": "",
-    "PartiallyVerifies": null,
-    "FullyVerifies": null
-  },
-  {
-    "name": "GptpEngineTest__ReadPTPSnapshot_InfoUnchanged_WhenNotInitialized",
-    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "355",
-    "result": "passed",
-    "repo_name": "score_time",
-    "hash": "",
-    "url": "",
-    "TestType": null,
-    "DerivationTechnique": null,
-    "result_text": "",
-    "PartiallyVerifies": null,
-    "FullyVerifies": null
-  },
-  {
-    "name": "GptpEngineFakeTest__Initialize_WithFakeSocket_ReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
     "line": "365",
     "result": "passed",
@@ -5348,7 +5432,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "GptpEngineFakeTest__Initialize_CalledTwice_ReturnsTrueOnSecondCall",
+    "name": "GptpEngineTest__Deinitialize_CalledTwice_BothReturnTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
     "line": "370",
     "result": "passed",
@@ -5362,7 +5446,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "GptpEngineFakeTest__Deinitialize_AfterInitialize_ReturnsTrue",
+    "name": "GptpEngineTest__ReadPTPSnapshot_WhenNotInitialized_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
     "line": "376",
     "result": "passed",
@@ -5376,7 +5460,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "GptpEngineFakeTest__ReadPTPSnapshot_AfterInitialize_ReturnsTrue",
+    "name": "GptpEngineTest__ReadPTPSnapshot_InfoUnchanged_WhenNotInitialized",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
     "line": "382",
     "result": "passed",
@@ -5390,9 +5474,65 @@
     "FullyVerifies": null
   },
   {
+    "name": "GptpEngineFakeTest__Initialize_WithFakeSocket_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "392",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__Initialize_CalledTwice_ReturnsTrueOnSecondCall",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "397",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__Deinitialize_AfterInitialize_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "403",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__ReadPTPSnapshot_AfterInitialize_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "409",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
     "name": "GptpEngineFakeTest__ReadPTPSnapshot_NotSynchronized_BeforeAnySync",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "390",
+    "line": "417",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5406,7 +5546,7 @@
   {
     "name": "GptpEngineFakeTest__Initialize_HwTsUnavailable_StillReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "412",
+    "line": "439",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5420,7 +5560,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_SyncFollowUp_SnapshotBecomesSync",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "420",
+    "line": "447",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5434,7 +5574,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_MultipleSyncFup_SnapshotUpdated",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "439",
+    "line": "466",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5448,7 +5588,35 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_PdelayRespSequence_DoesNotCrash",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "454",
+    "line": "481",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__HandlePacket_PdelayReqWithAnyDomain_RespondsWithDomainZero",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "492",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__PdelayReqSent_WithConfiguredDomain_HasDomainZero",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "519",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5462,7 +5630,7 @@
   {
     "name": "GptpEngineFakeTest__PdelayReq_Response_TimestampsInNetworkByteOrder",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "501",
+    "line": "574",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5476,7 +5644,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_UnknownMsgtype_DefaultBranchNocrash",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "525",
+    "line": "598",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5490,7 +5658,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TooShortFrame_EarlyReturn",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "534",
+    "line": "607",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5504,7 +5672,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TwoSyncFup_TimeJumpFuture_Detected",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "634",
+    "line": "707",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5518,7 +5686,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TwoSyncFup_TimeJumpPast_Detected",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "660",
+    "line": "733",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5532,7 +5700,7 @@
   {
     "name": "GptpEngineIdentityFailTest__Initialize_IdentityResolveFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "401",
+    "line": "428",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5546,7 +5714,7 @@
   {
     "name": "GptpEngineTimeoutTest__ReadPTPSnapshot_TimeoutPath_IsTimeoutSet",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "543",
+    "line": "616",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5560,7 +5728,7 @@
   {
     "name": "GptpEngineTimeoutTest__ReadPTPSnapshot_TimeoutBeforeFirstSync_FlagIsReported",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "686",
+    "line": "759",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5574,7 +5742,7 @@
   {
     "name": "GptpEngineRealSocketTest__Initialize_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "591",
+    "line": "664",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5588,7 +5756,7 @@
   {
     "name": "GptpEngineSocketFailTest__Initialize_SocketOpenFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "603",
+    "line": "676",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6414,7 +6582,7 @@
   {
     "name": "MessageParserTest__NullPayload_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "101",
+    "line": "107",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6428,7 +6596,7 @@
   {
     "name": "MessageParserTest__TooShortPayload_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "107",
+    "line": "113",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6442,7 +6610,7 @@
   {
     "name": "MessageParserTest__SyncMessage_ReturnsTrue_MsgtypeIsSync",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "116",
+    "line": "122",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6456,7 +6624,7 @@
   {
     "name": "MessageParserTest__Header_SequenceId_DecodedCorrectly",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "124",
+    "line": "130",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6470,7 +6638,7 @@
   {
     "name": "MessageParserTest__Header_CorrectionField_DecodedCorrectly",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "133",
+    "line": "139",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6484,7 +6652,7 @@
   {
     "name": "MessageParserTest__Header_SourcePortIdentity_DecodedCorrectly",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "143",
+    "line": "149",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6498,7 +6666,7 @@
   {
     "name": "MessageParserTest__FollowUp_Body_TimestampDecodedCorrectly",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "156",
+    "line": "162",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6512,7 +6680,7 @@
   {
     "name": "MessageParserTest__PdelayResp_Body_TimestampDecodedCorrectly",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "171",
+    "line": "177",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6526,7 +6694,217 @@
   {
     "name": "MessageParserTest__PdelayRespFollowUp_Body_TimestampDecodedCorrectly",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "185",
+    "line": "191",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__Sync_HeaderOnly_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "205",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__Sync_BodyOneByteShort_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "212",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__FollowUp_HeaderOnly_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "219",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__FollowUp_BodyOneByteShort_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "226",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__FollowUp_ExactMinimumLength_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "233",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__FollowUp_DeclaredLengthShorterThanBody_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "240",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayResp_HeaderOnly_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "249",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayResp_TimestampOnly_TruncatedPortIdentity_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "256",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayResp_ExactMinimumLength_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "263",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayRespFollowUp_HeaderOnly_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "270",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayRespFollowUp_TimestampOnly_TruncatedPortIdentity_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "277",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayRespFollowUp_ExactMinimumLength_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "284",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayReq_HeaderOnly_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "291",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayReq_TruncatedBody_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "298",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "MessageParserTest__PdelayReq_FullBody_ReturnsTrue",
+    "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
+    "line": "305",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6540,7 +6918,7 @@
   {
     "name": "MessageParserTest__UnknownMsgtype_ReturnsTrue_HeaderParsed",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "199",
+    "line": "314",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6554,7 +6932,7 @@
   {
     "name": "MessageParserTest__TimestampToTmv_SecExceedsMax_ReturnsZero",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "210",
+    "line": "324",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6568,7 +6946,7 @@
   {
     "name": "MessageParserTest__TimestampToTmv_TotalNsExceedsMax_ReturnsZero",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "221",
+    "line": "335",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6582,7 +6960,7 @@
   {
     "name": "MessageParserTest__TmvToTimestamp_NegativeNs_ReturnsZeroTimestamp",
     "file": "score/time_slave/src/gptp/details/message_parser_test.cpp",
-    "line": "233",
+    "line": "347",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -7184,7 +7562,7 @@
   {
     "name": "GptpIpcReceiverTest__Open_ShmNotExist_ReturnsFalse",
     "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
-    "line": "41",
+    "line": "121",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -7198,7 +7576,7 @@
   {
     "name": "GptpIpcReceiverTest__Close_WithoutInit_DoesNotCrash",
     "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
-    "line": "46",
+    "line": "126",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -7212,7 +7590,7 @@
   {
     "name": "GptpIpcReceiverTest__Close_CalledTwice_DoesNotCrash",
     "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
-    "line": "51",
+    "line": "131",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -7226,7 +7604,7 @@
   {
     "name": "GptpIpcReceiverTest__Receive_WithoutInit_ReturnsNullopt",
     "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
-    "line": "57",
+    "line": "137",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -7240,7 +7618,7 @@
   {
     "name": "GptpIpcReceiverTest__Open_CalledTwice_ReturnsTrueOnSecondCall",
     "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
-    "line": "62",
+    "line": "142",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -7254,7 +7632,91 @@
   {
     "name": "GptpIpcReceiverTest__Open_TooSmallShm_ReturnsFalse",
     "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
-    "line": "73",
+    "line": "153",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpIpcReceiverTest__LastReceiveStale_TracksPublisherProgress",
+    "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
+    "line": "167",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpIpcReceiverTest__LastReceiveStale_FailedReceive_ReportsStale",
+    "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
+    "line": "190",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpIpcReceiverTest__IsReplaced_NotOpened_ReturnsFalse",
+    "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
+    "line": "208",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpIpcReceiverTest__IsReplaced_SegmentUnchanged_ReturnsFalse",
+    "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
+    "line": "213",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpIpcReceiverTest__IsReplaced_PublisherClosed_ReturnsFalse",
+    "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
+    "line": "222",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpIpcReceiverTest__IsReplaced_PublisherRestarted_ReturnsTrue",
+    "file": "score/ts_client/src/gptp_ipc_receiver_test.cpp",
+    "line": "232",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
