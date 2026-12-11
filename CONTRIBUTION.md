@@ -48,3 +48,5 @@ Please note, that all Git commit messages must adhere the rules described in the
 Please find process descriptions here: [process description](https://eclipse-score.github.io/score/process_description/).
 
 Changes to the public C++ API are checked by the API surface gate in CI. If you change the API on purpose, update and commit the lock files as described in [tools/api_surface/README.md](tools/api_surface/README.md).
+
+Local git hooks (pre-commit, gitlint) are described, including how to skip them, in [tools/pre_commit/README.md](tools/pre_commit/README.md).
