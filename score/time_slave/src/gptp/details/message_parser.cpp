@@ -69,6 +69,12 @@ Timestamp LoadTimestamp(const std::uint8_t* p) noexcept
     return ts;
 }
 
+// Vehicle time has 32-bit seconds, so the upper 16 bits of the 48-bit wire seconds must be zero.
+bool IsTimestampInVehicleRange(const Timestamp& ts) noexcept
+{
+    return ts.seconds_msb == 0U && ts.nanoseconds < static_cast<std::uint32_t>(kNsPerSec);
+}
+
 PortIdentity LoadPortIdentity(const std::uint8_t* p) noexcept
 {
     PortIdentity pid{};
@@ -132,6 +138,8 @@ bool GptpMessageParser::Parse(const std::uint8_t* payload, std::size_t payload_l
             if (declared < kBodyOffset + sizeof(Timestamp))
                 return false;
             msg.follow_up.preciseOriginTimestamp = LoadTimestamp(payload + kBodyOffset);
+            if (!IsTimestampInVehicleRange(msg.follow_up.preciseOriginTimestamp))
+                return false;
             break;
 
         case kPtpMsgtypePdelayReq:
@@ -143,6 +151,8 @@ bool GptpMessageParser::Parse(const std::uint8_t* payload, std::size_t payload_l
             if (declared < kBodyOffset + kTimestampPlusPidSize)
                 return false;
             msg.pdelay_resp.requestReceiptTimestamp = LoadTimestamp(payload + kBodyOffset);
+            if (!IsTimestampInVehicleRange(msg.pdelay_resp.requestReceiptTimestamp))
+                return false;
             // requestingPortIdentity lets ComputeAndStoreUnlocked() verify the response is addressed to us.
             msg.pdelay_resp.requestingPortIdentity = LoadPortIdentity(payload + kBodyOffset + sizeof(Timestamp));
             break;
@@ -151,6 +161,8 @@ bool GptpMessageParser::Parse(const std::uint8_t* payload, std::size_t payload_l
             if (declared < kBodyOffset + kTimestampPlusPidSize)
                 return false;
             msg.pdelay_resp_fup.responseOriginReceiptTimestamp = LoadTimestamp(payload + kBodyOffset);
+            if (!IsTimestampInVehicleRange(msg.pdelay_resp_fup.responseOriginReceiptTimestamp))
+                return false;
             msg.pdelay_resp_fup.requestingPortIdentity = LoadPortIdentity(payload + kBodyOffset + sizeof(Timestamp));
             break;
 
