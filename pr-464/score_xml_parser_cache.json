@@ -62,7 +62,7 @@
   {
     "name": "TimeJumpsValidatorTest__RepeatedDeliveryOfSameFrameDoesNotClearTimeJump",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": 110,
+    "line": 111,
     "need": "comp_req__time_daemon__time_jump_recovery",
     "verify_type": "partially",
     "result": "passed",
@@ -74,7 +74,7 @@
   {
     "name": "TimeJumpsValidatorTest__JumpToPastWithinThresholdIsNotFlagged",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": 163,
+    "line": 164,
     "need": "comp_req__time_daemon__time_jump_detection",
     "verify_type": "partially",
     "result": "passed",
@@ -86,7 +86,7 @@
   {
     "name": "TimeJumpsValidatorTest__JumpToFutureWithinThresholdIsNotFlagged",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": 214,
+    "line": 215,
     "need": "comp_req__time_daemon__time_jump_detection",
     "verify_type": "partially",
     "result": "passed",
@@ -98,7 +98,7 @@
   {
     "name": "TimeJumpsValidatorTest__StaysInInitialSyncDebouncingWhenThresholdNotElapsed",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": 265,
+    "line": 266,
     "need": "comp_req__time_daemon__sync_debounce",
     "verify_type": "partially",
     "result": "passed",
@@ -110,7 +110,7 @@
   {
     "name": "TimeJumpsValidatorTest__UpstreamTimeJumpFlagsAreClearedDuringInitialSyncDebouncing",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": 332,
+    "line": 333,
     "need": "comp_req__time_daemon__sync_debounce",
     "verify_type": "partially",
     "result": "passed",

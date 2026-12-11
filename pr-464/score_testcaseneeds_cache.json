@@ -702,7 +702,7 @@
   {
     "name": "TimeJumpsValidatorTest__RepeatedDeliveryOfSameFrameDoesNotClearTimeJump",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "110",
+    "line": "111",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -716,7 +716,7 @@
   {
     "name": "TimeJumpsValidatorTest__JumpToPastWithinThresholdIsNotFlagged",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "163",
+    "line": "164",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -730,7 +730,7 @@
   {
     "name": "TimeJumpsValidatorTest__JumpToFutureWithinThresholdIsNotFlagged",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "214",
+    "line": "215",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -744,7 +744,7 @@
   {
     "name": "TimeJumpsValidatorTest__StaysInInitialSyncDebouncingWhenThresholdNotElapsed",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "265",
+    "line": "266",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -758,7 +758,7 @@
   {
     "name": "TimeJumpsValidatorTest__UpstreamTimeJumpFlagsAreClearedInIdleState",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "311",
+    "line": "312",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -772,7 +772,7 @@
   {
     "name": "TimeJumpsValidatorTest__UpstreamTimeJumpFlagsAreClearedDuringInitialSyncDebouncing",
     "file": "score/time_daemon/src/verification_machine/svt/validators/time_jumps_validator_test.cpp",
-    "line": "332",
+    "line": "333",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
