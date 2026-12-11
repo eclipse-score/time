@@ -10,7 +10,9 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
+#include "score/memory/shared/shared_memory_factory.h"
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler.h"
+#include "score/time_daemon/src/ipc/svt/config.h"
 #include "score/time_daemon/src/ipc/svt/receiver/factory.h"
 #include "score/ts_client/src/gptp_ipc_publisher.h"
 
@@ -31,6 +33,9 @@ class VehicleTimeHandlerTest : public ::testing::Test
   protected:
     void SetUp() override
     {
+        // A stale segment lets the read-only receiver open it first in this process; the publisher would
+        // then get that read-only mapping from the shared memory factory cache and fail to write.
+        score::memory::shared::SharedMemoryFactory::RemoveStaleArtefacts(kSvtShmemPath);
         ASSERT_TRUE(publisher_.Open());
         publisher_.Publish(score::ts::GptpIpcData{});
         handler_.Initialize();

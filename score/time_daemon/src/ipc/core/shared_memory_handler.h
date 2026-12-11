@@ -34,10 +34,18 @@
 namespace score::td
 {
 
+/// \brief Access of a SharedMemoryHandler to its segment.
+enum class SharedMemoryAccess : std::uint8_t
+{
+    kReadWrite,  ///< Creates the segment, or opens it if it exists, and writes to it.
+    kReadOnly,   ///< Opens an existing segment read-only and never writes to it.
+};
+
 ///
 /// \brief The class implements shared memory handling
 ///
 /// \details Only one thread at a time, across all processes, may call Send().
+///          A read-only handler never creates the segment and never writes to it; only the writer creates it.
 ///
 ///          A single seqlock guards the payload. A reader may copy the payload while the writer is rewriting it.
 ///          The reader then detects the overlap by re-checking seq_ and discards the copy. So the overlapping
@@ -55,8 +63,10 @@ template <typename DataType>
 class SharedMemoryHandler
 {
   public:
-    explicit SharedMemoryHandler(const std::string& shared_memory_path)
+    explicit SharedMemoryHandler(const std::string& shared_memory_path,
+                                 const SharedMemoryAccess access = SharedMemoryAccess::kReadWrite)
         : shared_memory_path_{shared_memory_path},
+          access_{access},
           shared_memory_resource_{},
           shared_memory_data_{nullptr},
           max_number_of_read_retries_{10U}
@@ -65,6 +75,8 @@ class SharedMemoryHandler
 
     ///
     /// \brief Initialize shared memory
+    /// \details Read-write: creates the segment, or opens it if it exists. Read-only: opens an existing segment
+    ///          read-only and fails if it does not exist yet, so the caller may retry.
     /// \return true -> init succeeded
     ///
     bool Init();
@@ -143,6 +155,7 @@ class SharedMemoryHandler
     static constexpr std::size_t kSharedMemorySize{sizeof(SharedData) + alignof(SharedData)};
 
     const std::string shared_memory_path_;
+    const SharedMemoryAccess access_;
     std::shared_ptr<score::memory::shared::ManagedMemoryResource> shared_memory_resource_;
     SharedMemoryHandler::SharedData* shared_memory_data_;
     const std::size_t max_number_of_read_retries_;
@@ -154,19 +167,34 @@ bool SharedMemoryHandler<DataType>::Init()
 {
     if (shared_memory_resource_ == nullptr)
     {
-        score::memory::shared::SharedMemoryFactory::WorldWritable permissions{};
-        shared_memory_resource_ = score::memory::shared::SharedMemoryFactory::CreateOrOpen(
-            shared_memory_path_,
-            [this](std::shared_ptr<score::memory::shared::ISharedMemoryResource> memory_resource) {
-                shared_memory_data_ = memory_resource->construct<SharedData>();
-            },
-            kSharedMemorySize,
-            {{permissions}, {}});
-
-        if (shared_memory_resource_ == nullptr)
+        if (access_ == SharedMemoryAccess::kReadOnly)
         {
-            score::mw::log::LogFatal(kIpcHandlerContext)
-                << "shared memory segment could not be created for path " << shared_memory_path_;
+            // A reader must not create the segment; only the writer creates it.
+            shared_memory_resource_ = score::memory::shared::SharedMemoryFactory::Open(shared_memory_path_, false);
+            if (shared_memory_resource_ == nullptr)
+            {
+                score::mw::log::LogError(kIpcHandlerContext)
+                    << "shared memory segment " << shared_memory_path_
+                    << " could not be opened read-only (writer not started yet?)";
+                return false;
+            }
+        }
+        else
+        {
+            score::memory::shared::SharedMemoryFactory::WorldWritable permissions{};
+            shared_memory_resource_ = score::memory::shared::SharedMemoryFactory::CreateOrOpen(
+                shared_memory_path_,
+                [this](std::shared_ptr<score::memory::shared::ISharedMemoryResource> memory_resource) {
+                    shared_memory_data_ = memory_resource->construct<SharedData>();
+                },
+                kSharedMemorySize,
+                {{permissions}, {}});
+
+            if (shared_memory_resource_ == nullptr)
+            {
+                score::mw::log::LogFatal(kIpcHandlerContext)
+                    << "shared memory segment could not be created for path " << shared_memory_path_;
+            }
         }
     }
 
@@ -252,7 +280,8 @@ std::optional<DataType> SharedMemoryHandler<DataType>::Receive() const
 template <typename DataType>
 void SharedMemoryHandler<DataType>::Send(const DataType& data)
 {
-    if (shared_memory_data_ != nullptr)
+    // A read-only mapping cannot be written
+    if ((shared_memory_data_ != nullptr) && (access_ == SharedMemoryAccess::kReadWrite))
     {
         const auto bytes = score::cpp::bit_cast<Bytes>(data);
 
