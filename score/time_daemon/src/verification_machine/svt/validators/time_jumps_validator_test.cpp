@@ -62,8 +62,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_P(TimeJumpsValidatorParamTest, ValidationTest)
 {
-    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_detection");
-    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_recovery");
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_jump_detection, comp_req__time_daemon__time_jump_recovery");
     ::testing::Test::RecordProperty("TestType", "requirements-based");
     ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
     ::testing::Test::RecordProperty(
@@ -332,6 +331,12 @@ TEST(TimeJumpsValidatorTest, UpstreamTimeJumpFlagsAreClearedInIdleState)
 
 TEST(TimeJumpsValidatorTest, UpstreamTimeJumpFlagsAreClearedDuringInitialSyncDebouncing)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__sync_debounce");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "TimeJumpsValidator does not report time jumps during initial synchronization debouncing.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeJumpsValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
