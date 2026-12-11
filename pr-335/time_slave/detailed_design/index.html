@@ -490,7 +490,7 @@
                   
   <section id="time-slave-detailed-design">
 <span id="time-slave-detailed-design-index"></span><h1>Time Slave Detailed Design<a class="headerlink" href="#time-slave-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-68b8f83f">
+<div class="need_container docutils container" id="SNCB-3b505b3b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_slave_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -550,7 +550,7 @@
 </ol>
 <p>The raw architectural diagram is represented below.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-d6262bccf14e872569aef4674cea5459b3a3a4bc.svg" type="image/svg+xml" style="width:938px;height:867px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-d6262bccf14e872569aef4674cea5459b3a3a4bc.svg" type="image/svg+xml" style="width:938px;height:868px;background:#FFFFFF;"></object></p>
 </div></section>
 </section>
 <section id="rationale-behind-decomposition-into-units">
@@ -579,7 +579,7 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <p>Main classes and unit relationships are presented on this diagram:</p>
 <div style="overflow-x: auto; max-width: 100%;"><figure class="align-center">
 <p class="plantuml">
-<object data="../../_images/plantuml-d32da584fc9f6c863cc84e403d83d4ed217ad332.svg" type="image/svg+xml" style="width:2071px;height:1138px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-b7b3f64070dda00d0fef085c679f62fa0453eba0.svg" type="image/svg+xml" style="width:2073px;height:1138px;background:#FFFFFF;"></object></p>
 </figure>
 </div></section>
 </section>
@@ -650,13 +650,13 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <h4>Class View<a class="headerlink" href="#id1" title="Link to this heading">#</a></h4>
 <p>The Class Diagram is presented below:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-a40d5cb723e12a55bf75a2bfdb9e4951209a328f.svg" type="image/svg+xml" style="width:2586px;height:922px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-a40d5cb723e12a55bf75a2bfdb9e4951209a328f.svg" type="image/svg+xml" style="width:2589px;height:922px;background:#FFFFFF;"></object></p>
 </div></section>
 <section id="threading-model">
 <h4>Threading Model<a class="headerlink" href="#threading-model" title="Link to this heading">#</a></h4>
 <p>The GptpEngine operates with two background threads. The threading model is represented below:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-eaa551bbdeba64c7bcbe2528b53161ac3d4459c7.svg" type="image/svg+xml" style="width:833px;height:1056px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-f262352f1ed89052067d57660d828427dafcf7dd.svg" type="image/svg+xml" style="width:859px;height:1056px;background:#FFFFFF;"></object></p>
 </div></section>
 <section id="concurrency-aspects">
 <h4>Concurrency Aspects<a class="headerlink" href="#concurrency-aspects" title="Link to this heading">#</a></h4>
@@ -846,7 +846,7 @@ See <code class="docutils literal notranslate"><span class="pre">recorder.h</spa
 <td><p>string</p></td>
 <td><p>Network interface for gPTP frames (e.g., <code class="docutils literal notranslate"><span class="pre">emac0</span></code>); default: <code class="docutils literal notranslate"><span class="pre">&quot;emac0&quot;</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pdelay_interval_ms</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pdelay_req_interval_ms</span></code></p></td>
 <td><p>int</p></td>
 <td><p>Interval between PDelayReq transmissions (ms); default: <code class="docutils literal notranslate"><span class="pre">1000</span></code></p></td>
 </tr>
