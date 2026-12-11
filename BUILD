@@ -12,6 +12,7 @@
 # *******************************************************************************
 
 load("@score_docs_as_code//:docs.bzl", "docs")
+load("@score_tooling//:defs.bzl", "dash_license_checker")
 
 docs(
     bundles = [
@@ -76,4 +77,12 @@ alias(
     name = "api_surface_update",
     actual = "//tools/api_surface:update",
     tags = ["manual"],
+)
+
+# bazel run --lockfile_mode=error //:license-check -- -project automotive.score -repo <url>
+# Rust third-party crates used by the examples.
+dash_license_checker(
+    src = "//examples:cargo_lock",
+    file_type = "cargo",
+    visibility = ["//visibility:public"],
 )
