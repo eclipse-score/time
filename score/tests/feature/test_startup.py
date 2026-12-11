@@ -37,10 +37,7 @@ from helpers import (
     wait_for_stream,
     wait_for_stream_in_sync,
 )
-from known_issues import (
-    XFAIL_257_NO_SOFTWARE_TIMESTAMPS,
-    XFAIL_267_NO_STARTUP_TIMEOUT,
-)
+from known_issues import XFAIL_257_NO_SOFTWARE_TIMESTAMPS
 
 
 @add_test_properties(
@@ -76,7 +73,6 @@ def test_status_after_start_indicates_nothing(target, platform, gptp_iface):
     test_type="requirements-based",
     derivation_technique="requirements-analysis",
 )
-@XFAIL_267_NO_STARTUP_TIMEOUT
 def test_timeout_is_indicated_when_no_sync_arrives_after_start(
     time_stack, probe_stream
 ):

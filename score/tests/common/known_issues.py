@@ -77,16 +77,6 @@ XFAIL_264_267_JUMP_LIMIT_BELOW_CLOCK_NOISE = _xfail(
 )
 
 
-# --- #267: timeouts and parameters of the time daemon -----------------------------------------------------------------
-
-XFAIL_267_NO_STARTUP_TIMEOUT = _xfail(
-    "no timeout is indicated in the 15 s after the start of the feature when no Sync ever arrives, although the "
-    f"default timeout is 3.3 s ({_issue(267)})",
-    strict=False,
-    raises=TimeoutError,
-)
-
-
 # --- #310: vehicle time is offset by the epoch of the local clock (fix: PR #329) --------------------------------------
 
 XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS = _xfail(
