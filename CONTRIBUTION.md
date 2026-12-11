@@ -1,3 +1,16 @@
+<!-- ----------------------------------------------------------------------------
+  Copyright (c) 2026 Contributors to the Eclipse Foundation
+
+  See the NOTICE file(s) distributed with this work for additional
+  information regarding copyright ownership.
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0
+
+  SPDX-License-Identifier: Apache-2.0
+----------------------------------------------------------------------------- -->
+
 # Eclipse Safe Open Vehicle Core (SCORE)
 The [Eclipse Safe Open Vehicle Core](https://projects.eclipse.org/projects/automotive.score) project aims to develop an open-source core stack for Software Defined Vehicles (SDVs), specifically targeting embedded high-performance Electronic Control Units (ECUs).
 Please check the [documentation](https://eclipse-score.github.io) for more information.
@@ -35,3 +48,5 @@ Please note, that all Git commit messages must adhere the rules described in the
 Please find process descriptions here: [process description](https://eclipse-score.github.io/score/process_description/).
 
 Changes to the public C++ API are checked by the API surface gate in CI. If you change the API on purpose, update and commit the lock files as described in [tools/api_surface/README.md](tools/api_surface/README.md).
+
+Local git hooks (pre-commit, gitlint) are described, including how to skip them, in [tools/pre_commit/README.md](tools/pre_commit/README.md).
