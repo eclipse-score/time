@@ -37,7 +37,7 @@ def _pull_request(number):
     return f"{_REPOSITORY}/pull/{number}"
 
 
-def _xfail(reason, *, strict, raises=None):
+def _xfail(reason, *, strict, raises):
     return pytest.mark.xfail(reason=reason, strict=strict, raises=raises)
 
 
@@ -50,6 +50,7 @@ XFAIL_257_NO_SOFTWARE_TIMESTAMPS = _xfail(
     "is 0, so neither the sync ingress time (needed for the time jump detection) nor the rate deviation are usable "
     f"({_issue(257)}, fix: {_pull_request(285)})",
     strict=False,
+    raises=AssertionError,
 )
 
 
@@ -74,6 +75,8 @@ XFAIL_264_267_JUMP_LIMIT_BELOW_CLOCK_NOISE = _xfail(
     "the jump detection does not work without ingress timestamps (#257), and the fixed 500 us jump limit of the "
     f"time daemon may be below the jitter of software timestamps ({_issue(264)}, {_issue(267)})",
     strict=False,
+    # AssertionError: a jump is reported. TimeoutError: the time never becomes reliable (flagged Syncs) in the fixture.
+    raises=(AssertionError, TimeoutError),
 )
 
 
@@ -84,4 +87,5 @@ XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS = _xfail(
     "and on ClockCycles() (about 0.4 s ahead of CLOCK_MONOTONIC) on QNX, so VehicleClock::Now() is off by that "
     f"difference ({_issue(310)}, fix: {_pull_request(329)})",
     strict=True,
+    raises=AssertionError,
 )
