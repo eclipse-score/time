@@ -54,6 +54,11 @@ TimeSlaveConfig ParseOk(const std::string& path)
 
 TEST(ConfigParserTest, EmptyObjectReturnsDefaults)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__configuration");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ParseConfig returns documented default values when configuration input is empty.");
     const auto path = WriteTempFile("empty_config.json", "{}");
     const auto cfg = ParseOk(path);
 
@@ -76,6 +81,11 @@ TEST(ConfigParserTest, EmptyObjectReturnsDefaults)
 
 TEST(ConfigParserTest, ParseAllTopLevelFields)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__configuration");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ParseConfig reads all top-level configuration items from the file.");
     const std::string json = R"({
         "iface_name": "eth1",
         "domain_number": 5,
@@ -99,6 +109,10 @@ TEST(ConfigParserTest, ParseAllTopLevelFields)
 
 TEST(ConfigParserTest, ParsePhcConfig)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__configuration");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "ParseConfig reads the PHC configuration items from the file.");
     const std::string json = R"({
         "phc": {
             "enabled": true,
@@ -116,6 +130,10 @@ TEST(ConfigParserTest, ParsePhcConfig)
 
 TEST(ConfigParserTest, ParseQnxConfig)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__configuration");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "ParseConfig reads the QNX configuration items from the file.");
     const std::string json = R"({
         "qnx": {
             "bpf_device_path": "/dev/bpf_test",
@@ -131,6 +149,11 @@ TEST(ConfigParserTest, ParseQnxConfig)
 
 TEST(ConfigParserTest, ParsePartialFields)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__configuration");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ParseConfig uses default values for configuration items missing in the file.");
     const std::string json = R"({
         "iface_name": "eth2"
     })";
@@ -148,6 +171,11 @@ TEST(ConfigParserTest, ParsePartialFields)
 
 TEST(ConfigParserTest, FullExampleConfigRoundTrip)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__configuration");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ParseConfig parses the example configuration file without altering its values.");
     const auto path = WriteTempFile("example.json",
                                     "{\n"
                                     "    \"iface_name\": \"emac0\",\n"

@@ -37,6 +37,10 @@ class ReceiverTest : public ::testing::Test
 
 TEST_F(ReceiverTest, TestReadAndWrite)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__client_read_access");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "ReceiverImpl returns data written to the shared-memory channel.");
     // Initialize ipc handler to set some data
     auto handler = SharedMemoryHandler<test::FakeTimeInfoIpc>(shared_memory_path_);
     EXPECT_TRUE(handler.Init());
@@ -57,6 +61,10 @@ TEST_F(ReceiverTest, TestReadAndWrite)
 
 TEST_F(ReceiverTest, TestReadWithoutInit)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__client_read_access");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "error-guessing");
+    ::testing::Test::RecordProperty("Description", "ReceiverImpl provides no data before it is initialized.");
     // For given shared memory path create receiver
     auto receiver = ReceiverImpl<test::FakeTimeInfoIpc>(shared_memory_path_);
 

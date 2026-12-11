@@ -113,6 +113,11 @@ class ProbeManagerWithRecorderTest : public ::testing::Test
 
 TEST_F(ProbeManagerWithRecorderTest, Trace_WritesToRecorder)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__diagnostics");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "ProbeManager writes a recorded diagnostics trace entry when recording is enabled.");
     ProbeData d{};
     d.ts_mono_ns = 3'000'000LL;
     d.value_ns = 42LL;

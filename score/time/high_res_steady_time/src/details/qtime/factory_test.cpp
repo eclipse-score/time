@@ -30,8 +30,9 @@ TEST(HighResSteadyQClockFactoryTest, CreateBackendReturnsNonNull)
 {
     RecordProperty("Description",
                    "Verifies that detail::CreateBackend<HighResSteadyTime>() returns a valid shared_ptr.");
-    RecordProperty("Verifies", "score::time::detail::CreateBackend<HighResSteadyTime>()");
-    RecordProperty("TestType", "Interface test");
+    RecordProperty("PartiallyVerifies", "comp_req__time__supported_platforms");
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     RecordProperty("ASIL", "QM");
 
     auto backend = detail::CreateBackend<HighResSteadyTime>();
@@ -42,8 +43,10 @@ TEST(HighResSteadyQClockFactoryTest, CreateBackendReturnsHighResSteadyQClock)
 {
     RecordProperty("Description",
                    "Verifies that detail::CreateBackend<HighResSteadyTime>() returns an HighResSteadyQClock instance.");
-    RecordProperty("ASIL", "QM");
     RecordProperty("PartiallyVerifies", "comp_req__time__supported_platforms");
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
+    RecordProperty("ASIL", "QM");
 
     auto backend = detail::CreateBackend<HighResSteadyTime>();
     ASSERT_NE(backend, nullptr);

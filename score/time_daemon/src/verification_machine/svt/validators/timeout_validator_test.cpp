@@ -91,6 +91,11 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_P(TimeoutValidatorParamTest, ValidationTest)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__timeout_detection");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description", "TimeoutValidator sets timeout status based on frame-sequence progression and elapsed time.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeoutValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),
@@ -115,8 +120,13 @@ TEST_P(TimeoutValidatorParamTest, ValidationTest)
     }
 }
 
-TEST(TimeoutValidatorTest, LogsErrorWhenClockAppearsToGoBackward)
+TEST(TimeoutValidatorTest, ReportsNoTimeoutWhenClockAppearsToGoBackward)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__timeout_detection");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "error-guessing");
+    ::testing::Test::RecordProperty("Description",
+                                    "TimeoutValidator reports no timeout when the clock appears to go backward.");
     auto mock = std::make_shared<score::time::HighResSteadyClockBackendMock>();
 
     TimeoutValidator validator(score::time::test_utils::ClockTestFactory<score::time::HighResSteadyTime>::Make(mock),

@@ -161,6 +161,11 @@ TEST_F(MessageParserTest, Header_SourcePortIdentity_DecodedCorrectly)
 
 TEST_F(MessageParserTest, FollowUp_Body_TimestampDecodedCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__followup_processing");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpMessageParser decodes FollowUp precise-origin timestamp fields.");
     // precise_origin = 2 seconds + 500_000_000 ns
     const std::uint32_t kSecLsb = 2U;
     const std::uint32_t kNs = 500'000'000U;
@@ -176,6 +181,11 @@ TEST_F(MessageParserTest, FollowUp_Body_TimestampDecodedCorrectly)
 
 TEST_F(MessageParserTest, PdelayResp_Body_TimestampDecodedCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpMessageParser decodes PdelayResp request-receipt timestamp fields.");
     const std::uint32_t kSecLsb = 3U;
     const std::uint32_t kNs = 123'456'789U;
     auto buf = BuildPayload(kPtpMsgtypePdelayResp, 5U, 0, 0, 0, kSecLsb, kNs, kPdelayBodySize);
@@ -190,6 +200,11 @@ TEST_F(MessageParserTest, PdelayResp_Body_TimestampDecodedCorrectly)
 
 TEST_F(MessageParserTest, PdelayRespFollowUp_Body_TimestampDecodedCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_fu_rx");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpMessageParser decodes PdelayRespFollowUp response-origin timestamp fields.");
     const std::uint32_t kSecLsb = 7U;
     const std::uint32_t kNs = 999'000'000U;
     auto buf = BuildPayload(kPtpMsgtypePdelayRespFollowUp, 11U, 0, 0, 0, kSecLsb, kNs, kPdelayBodySize);
