@@ -57,7 +57,12 @@ jobs:
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          # If the changed files cannot be listed, run the tests: a skipped job counts as passing.
+          if ! files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename'); then
+            echo "::warning::Could not list the changed files, running the end-to-end tests."
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "Changed files:"; echo "$files"
           if echo "$files" | grep -qE '^(score/|third_party/|tools/qemu/|MODULE\.bazel|\.bazelrc$|REPO\.bazel$|project_config\.bzl$|\.github/workflows/e2e-tests\.yml$)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
