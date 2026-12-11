@@ -43,12 +43,27 @@ cc_library(
     features = COMPILER_WARNING_FEATURES,
     visibility = ["//score/time/vehicle_time:__subpackages__"],
     deps = [
+        "//score/time/high_res_steady_time",
         "//score/time/high_res_steady_time/src:high_res_steady_clock",
         "//score/time/vehicle_time/src:vehicle_clock",
         "//score/time_daemon/src/ipc:svt_receiver",
         "@score_baselibs//score/concurrency:condition_variable",
         "@score_baselibs//score/language/futurecpp",
         "@score_baselibs//score/mw/log:frontend",
+    ],
+)
+
+cc_test(
+    name = "vehicle_clock_backend_link_test",
+    srcs = ["vehicle_clock_backend_link_test.cpp"],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["unit"],
+    deps = [
+        # Do not add the high-res backend here: the public vehicle_time target must provide it.
+        "//score/time/vehicle_time",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@score_baselibs//score/mw/log:console_only_backend",
     ],
 )
 
@@ -134,6 +149,7 @@ cc_unit_test_suites_for_host_and_qnx(
         ":svt_callback_dispatcher_test",
         ":svt_callback_wrapper_test",
         ":vehicle_clock_backend_impl_test",
+        ":vehicle_clock_backend_link_test",
     ],
     visibility = ["//score/time/vehicle_time:__subpackages__"],
 )
