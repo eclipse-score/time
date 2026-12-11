@@ -18,12 +18,17 @@
 
 #include "score/mw/lifecycle/application.h"
 
+#include <cstdint>
 #include <memory>
 
 namespace score
 {
 namespace ts
 {
+
+/// Return values of TimeSlave::Initialize().
+constexpr std::int32_t kInitSuccess = 0;
+constexpr std::int32_t kInitFailure = -1;
 
 /**
  * @brief Standalone TimeSlave process that runs the gPTP engine
@@ -45,7 +50,7 @@ class TimeSlave final : public score::mw::lifecycle::Application
     TimeSlave& operator=(const TimeSlave&) & = delete;
 
     /// @brief Initializes the gPTP engine and shared memory publisher.
-    /// @return 0 on success, non-zero on failure.
+    /// @return kInitSuccess on success, kInitFailure on failure.
     std::int32_t Initialize(const score::mw::lifecycle::ApplicationContext& context) override;
 
     /// @brief Runs the main loop: finalizes gPTP snapshots and publishes to shared memory.
