@@ -202,6 +202,7 @@ bool operator!=(const TimeBaseSnapshot& ipcdata, const PtpTimeInfo& data) noexce
     return !(ipcdata == data);
 }
 
+// COV_JUSTIFIED_START svt-time-info-print-stream-unused
 /// \brief  gtest compatibility:
 void PrintTo(const TimeBaseStatus& status, std::ostream* out_stream)
 {
@@ -222,5 +223,6 @@ void PrintTo(const TimeBaseSnapshot& info, std::ostream* out_stream)
 {
     std::ignore = PrintTo(info, *out_stream);
 }
+// COV_JUSTIFIED_STOP
 
 }  // namespace score::td::svt
