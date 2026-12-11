@@ -14,6 +14,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
+#include <limits>
 #include <sstream>
 
 namespace score
@@ -213,6 +215,53 @@ TEST_F(TestVehicleTimeStatus, NotEqualsWhenOnlyRateDeviationDiffers)
     second.flags.AddFlag(Flag::kSynchronized);
     second.rate_deviation = 2.0e-9;
 
+    EXPECT_FALSE(first == second);
+    EXPECT_TRUE(first != second);
+}
+
+TEST_F(TestVehicleTimeStatus, EqualsForOppositeSignedZeros)
+{
+    const VehicleTimeStatus first{{Flag::kSynchronized}, 0.0};
+    const VehicleTimeStatus second{{Flag::kSynchronized}, -0.0};
+
+    EXPECT_TRUE(first == second);
+    EXPECT_FALSE(first != second);
+}
+
+TEST_F(TestVehicleTimeStatus, NotEqualsForAdjacentRateDeviations)
+{
+    const VehicleTimeStatus first{{Flag::kSynchronized}, 1.0e-9};
+    const VehicleTimeStatus second{{Flag::kSynchronized},
+                                   std::nextafter(first.rate_deviation, std::numeric_limits<double>::infinity())};
+
+    EXPECT_FALSE(first == second);
+    EXPECT_TRUE(first != second);
+}
+
+TEST_F(TestVehicleTimeStatus, ComparesInfiniteRateDeviationsExactly)
+{
+    const VehicleTimeStatus first{{Flag::kSynchronized}, std::numeric_limits<double>::infinity()};
+    VehicleTimeStatus second{{Flag::kSynchronized}, std::numeric_limits<double>::infinity()};
+
+    EXPECT_TRUE(first == second);
+    EXPECT_FALSE(first != second);
+
+    second.rate_deviation = -std::numeric_limits<double>::infinity();
+    EXPECT_FALSE(first == second);
+    EXPECT_TRUE(first != second);
+}
+
+TEST_F(TestVehicleTimeStatus, NotEqualsForNaNRateDeviations)
+{
+    VehicleTimeStatus first{{Flag::kSynchronized}, 1.0e-9};
+    const VehicleTimeStatus second{{Flag::kSynchronized}, std::numeric_limits<double>::quiet_NaN()};
+
+    EXPECT_FALSE(first == second);
+    EXPECT_FALSE(second == first);
+    EXPECT_TRUE(first != second);
+    EXPECT_TRUE(second != first);
+
+    first.rate_deviation = std::numeric_limits<double>::quiet_NaN();
     EXPECT_FALSE(first == second);
     EXPECT_TRUE(first != second);
 }
