@@ -5490,7 +5490,7 @@
   {
     "name": "GptpEngineTest__Deinitialize_WhenNotInitialized_ReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "365",
+    "line": "390",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5504,7 +5504,7 @@
   {
     "name": "GptpEngineTest__Deinitialize_CalledTwice_BothReturnTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "370",
+    "line": "395",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5518,7 +5518,7 @@
   {
     "name": "GptpEngineTest__ReadPTPSnapshot_WhenNotInitialized_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "376",
+    "line": "401",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5532,7 +5532,7 @@
   {
     "name": "GptpEngineTest__ReadPTPSnapshot_InfoUnchanged_WhenNotInitialized",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "382",
+    "line": "407",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5546,7 +5546,7 @@
   {
     "name": "GptpEngineFakeTest__Initialize_WithFakeSocket_ReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "392",
+    "line": "417",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5560,7 +5560,7 @@
   {
     "name": "GptpEngineFakeTest__Initialize_CalledTwice_ReturnsTrueOnSecondCall",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "397",
+    "line": "422",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5574,7 +5574,7 @@
   {
     "name": "GptpEngineFakeTest__Deinitialize_AfterInitialize_ReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "403",
+    "line": "428",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5588,7 +5588,7 @@
   {
     "name": "GptpEngineFakeTest__ReadPTPSnapshot_AfterInitialize_ReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "409",
+    "line": "434",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5602,7 +5602,7 @@
   {
     "name": "GptpEngineFakeTest__ReadPTPSnapshot_NotSynchronized_BeforeAnySync",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "417",
+    "line": "442",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5616,7 +5616,7 @@
   {
     "name": "GptpEngineFakeTest__Initialize_HwTsUnavailable_StillReturnsTrue",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "439",
+    "line": "464",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5630,7 +5630,35 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_SyncFollowUp_SnapshotBecomesSync",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "447",
+    "line": "472",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__HandlePacket_Sync_LocalTimeIsDerivedFromNicTimestamp",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "491",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__HandlePacket_Sync_ConversionUnavailable_FallsBackToMonotonicClock",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "510",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5644,7 +5672,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_MultipleSyncFup_SnapshotUpdated",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "466",
+    "line": "528",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5658,7 +5686,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_PdelayRespSequence_DoesNotCrash",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "481",
+    "line": "543",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5672,7 +5700,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_PdelayReqWithAnyDomain_RespondsWithDomainZero",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "492",
+    "line": "554",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5686,7 +5714,7 @@
   {
     "name": "GptpEngineFakeTest__PdelayReqSent_WithConfiguredDomain_HasDomainZero",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "519",
+    "line": "581",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5700,7 +5728,7 @@
   {
     "name": "GptpEngineFakeTest__PdelayReq_Response_TimestampsInNetworkByteOrder",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "574",
+    "line": "636",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5714,7 +5742,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_UnknownMsgtype_DefaultBranchNocrash",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "598",
+    "line": "660",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5728,7 +5756,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TooShortFrame_EarlyReturn",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "607",
+    "line": "669",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5742,7 +5770,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TwoSyncFup_TimeJumpFuture_Detected",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "707",
+    "line": "769",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5756,7 +5784,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TwoSyncFup_TimeJumpPast_Detected",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "733",
+    "line": "795",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5770,7 +5798,7 @@
   {
     "name": "GptpEngineIdentityFailTest__Initialize_IdentityResolveFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "428",
+    "line": "453",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5784,7 +5812,7 @@
   {
     "name": "GptpEngineTimeoutTest__ReadPTPSnapshot_TimeoutPath_IsTimeoutSet",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "616",
+    "line": "678",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5798,7 +5826,7 @@
   {
     "name": "GptpEngineTimeoutTest__ReadPTPSnapshot_TimeoutBeforeFirstSync_FlagIsReported",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "759",
+    "line": "821",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5812,7 +5840,7 @@
   {
     "name": "GptpEngineRealSocketTest__Initialize_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "664",
+    "line": "726",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5826,7 +5854,7 @@
   {
     "name": "GptpEngineSocketFailTest__Initialize_SocketOpenFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "676",
+    "line": "738",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6134,7 +6162,7 @@
   {
     "name": "RawSocketTest__DefaultConstruct_GetFd_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "217",
+    "line": "271",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6148,7 +6176,7 @@
   {
     "name": "RawSocketTest__Close_WhenNotOpen_IsNoOp",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "225",
+    "line": "279",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6162,7 +6190,7 @@
   {
     "name": "RawSocketTest__EnableHwTimestamping_WhenNotOpen_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "234",
+    "line": "288",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6176,7 +6204,7 @@
   {
     "name": "RawSocketTest__Recv_WhenNotOpen_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "241",
+    "line": "295",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6190,7 +6218,7 @@
   {
     "name": "RawSocketTest__Recv_NullBuf_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "250",
+    "line": "304",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6204,7 +6232,7 @@
   {
     "name": "RawSocketTest__Recv_ZeroBufLen_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "259",
+    "line": "313",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6218,7 +6246,7 @@
   {
     "name": "RawSocketTest__Send_WhenNotOpen_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "269",
+    "line": "323",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6232,7 +6260,7 @@
   {
     "name": "RawSocketTest__Send_NullBuf_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "278",
+    "line": "332",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6246,7 +6274,7 @@
   {
     "name": "RawSocketTest__Send_ZeroLen_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "287",
+    "line": "341",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6260,7 +6288,7 @@
   {
     "name": "RawSocketTest__Send_NegativeLen_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "297",
+    "line": "351",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6274,7 +6302,7 @@
   {
     "name": "RawSocketTest__Open_SocketCallFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "309",
+    "line": "363",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6288,7 +6316,7 @@
   {
     "name": "RawSocketTest__Open_IoctlSiocgifindexFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "318",
+    "line": "372",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6302,7 +6330,7 @@
   {
     "name": "RawSocketTest__Open_BindFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "330",
+    "line": "384",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6316,7 +6344,7 @@
   {
     "name": "RawSocketTest__Open_Success_ReturnsTrueAndStoresFd",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "340",
+    "line": "394",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6330,7 +6358,7 @@
   {
     "name": "RawSocketTest__Open_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "348",
+    "line": "402",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6344,7 +6372,7 @@
   {
     "name": "RawSocketTest__Open_NonExistentInterface_GetFdRemainsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "355",
+    "line": "409",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6358,7 +6386,7 @@
   {
     "name": "RawSocketTest__Close_AfterOpen_CallsCloseOnFd",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "364",
+    "line": "418",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6372,7 +6400,7 @@
   {
     "name": "RawSocketTest__Close_CalledTwiceAfterOpen_IsIdempotent",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "376",
+    "line": "430",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6386,7 +6414,7 @@
   {
     "name": "RawSocketTest__Destructor_AfterOpen_ClosesSocket",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "387",
+    "line": "441",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6400,7 +6428,7 @@
   {
     "name": "RawSocketTest__EnableHwTimestamping_Success_ReturnsTrue",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "400",
+    "line": "454",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6414,7 +6442,7 @@
   {
     "name": "RawSocketTest__EnableHwTimestamping_SiocshwtstampFallback_StillReturnsTrue",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "408",
+    "line": "462",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6428,7 +6456,161 @@
   {
     "name": "RawSocketTest__EnableHwTimestamping_SetsockoptFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "418",
+    "line": "472",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__EnableHwTimestamping_OpensPhcOfTheNic",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "491",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__EnableHwTimestamping_NoPhc_StillReturnsTrueAndDoesNotOpen",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "502",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__EnableHwTimestamping_PhcOpenFails_StillReturnsTrue",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "512",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__EnableHwTimestamping_EthtoolFails_StillReturnsTrue",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "525",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__Close_AfterPhcOpened_ClosesPhcFd",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "536",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__HwTimestampToMonoNs_NoPhc_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "547",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__HwTimestampToMonoNs_SubtractsFrameAgeFromMonotonicSample",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "559",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__HwTimestampToMonoNs_FrameNewerThanPhc_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "576",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__HwTimestampToMonoNs_FrameOlderThanLimit_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "588",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__HwTimestampToMonoNs_ZeroTimestamp_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "600",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "RawSocketTest__HwTimestampToMonoNs_ClockReadFails_ReturnsFalse",
+    "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
+    "line": "612",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6442,7 +6624,7 @@
   {
     "name": "RawSocketTest__Recv_PollTimeout_ReturnsZero",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "429",
+    "line": "627",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6456,7 +6638,7 @@
   {
     "name": "RawSocketTest__Recv_PollError_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "440",
+    "line": "638",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6470,7 +6652,7 @@
   {
     "name": "RawSocketTest__Recv_RecvmsgFails_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "451",
+    "line": "649",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6484,7 +6666,7 @@
   {
     "name": "RawSocketTest__Recv_Success_NoTimestamp_ReturnsLen",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "463",
+    "line": "661",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6498,7 +6680,7 @@
   {
     "name": "RawSocketTest__Recv_WithSoTimestampingCmsg_ExtractsHwts",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "477",
+    "line": "675",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6512,7 +6694,7 @@
   {
     "name": "RawSocketTest__Send_SendFails_ReturnsNegativeOne",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "494",
+    "line": "692",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6526,7 +6708,7 @@
   {
     "name": "RawSocketTest__Send_Success_PollNoTxTs_ReturnsSentBytes",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "505",
+    "line": "703",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6540,7 +6722,7 @@
   {
     "name": "RawSocketTest__Send_Success_TxTimestampCmsg_ExtractsHwts",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "519",
+    "line": "717",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6554,7 +6736,7 @@
   {
     "name": "RawSocketTest__Send_DrainErrQueue_WhileBodyExecuted",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "537",
+    "line": "735",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6568,7 +6750,7 @@
   {
     "name": "NetworkIdentityTest__GetClockIdentity_BeforeResolve_ReturnsZeroIdentity",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "556",
+    "line": "754",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6582,7 +6764,7 @@
   {
     "name": "NetworkIdentityTest__Resolve_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "566",
+    "line": "764",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6596,7 +6778,7 @@
   {
     "name": "NetworkIdentityTest__Resolve_NonExistentInterface_GetClockIdentityRemainsZero",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "572",
+    "line": "770",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6610,7 +6792,7 @@
   {
     "name": "NetworkIdentityTest__Resolve_LoInterface_ReturnsTrue",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "583",
+    "line": "781",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6624,7 +6806,7 @@
   {
     "name": "NetworkIdentityTest__GetClockIdentity_AfterResolveOnLo_HasFfFeBytes",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "591",
+    "line": "789",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -6638,7 +6820,7 @@
   {
     "name": "NetworkIdentityTest__Resolve_CalledTwice_SecondCallSucceeds",
     "file": "score/time_slave/src/gptp/details/raw_socket_test.cpp",
-    "line": "601",
+    "line": "799",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
