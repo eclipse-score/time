@@ -51,8 +51,10 @@ void TimeJumpsValidator::DoValidation(PtpTimeInfo& data)
         case ProcessingStates::kTimeJumpHandling:
             SyncFramesHandler(data);
             break;
+        // COV_JUSTIFIED_START time-jumps-validator-processing-state-default
         default:
             break;
+            // COV_JUSTIFIED_STOP
     }
 }
 
@@ -211,8 +213,10 @@ void TimeJumpsValidator::UpdateStatus(PtpTimeInfo& data)
             data.status.is_time_jump_future = false;
             data.status.is_time_jump_past = false;
             break;
+        // COV_JUSTIFIED_START time-jumps-validator-time-jump-state-default
         default:
             break;
+            // COV_JUSTIFIED_STOP
     }
 }
 
