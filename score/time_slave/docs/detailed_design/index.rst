@@ -233,13 +233,44 @@ The engine continues to run normally. The difference between the two modes:
      - Derived from NIC hardware timestamp
      - Derived from software timestamp
    * - ``GptpIpcData.local_time``
-     - Always ``CLOCK_MONOTONIC`` (unaffected)
-     - Always ``CLOCK_MONOTONIC`` (unaffected)
+     - ``CLOCK_MONOTONIC`` at the instant of reception, derived from the NIC timestamp (see below)
+     - ``CLOCK_MONOTONIC`` read when the packet is handled
    * - Clock offset accuracy
      - High (sub-microsecond typical)
      - Reduced (jitter depends on OS scheduling latency)
 
 The fallback does not affect protocol correctness -- Sync/FollowUp correlation and peer delay measurement continue to work -- but the computed clock offset will be less accurate due to higher receive timestamp jitter.
+
+Local Time Anchor
+^^^^^^^^^^^^^^^^^
+
+``GptpIpcData.local_time`` is the ``CLOCK_MONOTONIC`` counterpart of ``ptp_assumed_time``. Consumers
+(``VehicleClockBackendImpl::Now()``) compute ``ptp_assumed_time + (now_local - local_time)``, so both
+values must describe the same instant: the reception of the Sync frame at the NIC. Reading
+``CLOCK_MONOTONIC`` after ``Recv()`` returns would add the receive-to-handler latency (about 100 microseconds
+measured on target hardware) to every published vehicle time.
+
+Therefore ``GptpEngine::HandlePacket()`` calls ``RawSocket::HwTimestampToMonoNs()`` with the receive
+timestamp of the Sync frame. On Linux, ``EnableHwTimestamping()`` opens the PHC of the interface
+(``ETHTOOL_GET_TS_INFO``, ``/dev/ptpN``); on QNX the PHC is read with ``PTP_GET_TIME`` on the interface.
+For each Sync, the PHC is read between two ``CLOCK_MONOTONIC`` reads (three attempts, narrowest bracket wins).
+The age of the frame is the PHC reading minus the receive timestamp, and ``local_time`` is the midpoint of the
+bracket minus that age. The remaining error is bounded by half the bracket width.
+
+If the conversion is not possible, ``local_time`` falls back to reading ``CLOCK_MONOTONIC`` when the
+frame is handled, which carries the receive-to-handler latency described above:
+
+- the interface has no PHC, or the PHC cannot be read (software timestamps, virtual NICs),
+- the frame is newer than the PHC reading, or older than one second at the PHC reading,
+- a clock read fails.
+
+The one-second limit protects ``local_time`` from a wrong correction. The age of a frame is the PHC reading minus its
+receive timestamp, which is only meaningful if both come from the same PHC time base. If the PHC was stepped
+(``PhcAdjuster``) between the reception and the conversion, or the timestamp is from another clock, the age is off by
+an arbitrary amount and ``local_time`` would be shifted by it. Falling back to the ``CLOCK_MONOTONIC`` read in
+``HandlePacket()`` has a bounded error (the receive-to-handler latency), so it is preferred over applying an
+implausible age. The limit is a plausibility bound chosen well above any expected receive-to-handler delay; it is not
+derived from a requirement.
 
 PeerDelayMeasurer
 ~~~~~~~~~~~~~~~~~
