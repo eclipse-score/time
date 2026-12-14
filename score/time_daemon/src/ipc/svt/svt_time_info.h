@@ -111,6 +111,7 @@ bool operator!=(const TimeBaseSnapshot& first, const TimeBaseSnapshot& second) n
 
 /// \brief PrintTo and stream operators:
 
+// COV_JUSTIFIED_START svt-time-info-print-stream-unused
 template <typename OutputStream>
 inline auto& PrintTo(const TimeBaseStatus& status, OutputStream& out_stream)
 {
@@ -169,6 +170,7 @@ inline auto& operator<<(OutputStream& out_stream, const TimeBaseSnapshot& info)
 {
     return PrintTo(info, out_stream);
 }
+// COV_JUSTIFIED_STOP
 
 /// \brief  gtest compatibility:
 void PrintTo(const TimeBaseStatus& status, std::ostream* out_stream);
