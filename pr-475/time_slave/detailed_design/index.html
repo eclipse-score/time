@@ -36,13 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=f381fa98" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -58,8 +57,6 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
     <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'time_slave/detailed_design/index';</script>
     <script>
@@ -490,7 +487,7 @@
                   
   <section id="time-slave-detailed-design">
 <span id="time-slave-detailed-design-index"></span><h1>Time Slave Detailed Design<a class="headerlink" href="#time-slave-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-55afbdfc">
+<div class="need_container docutils container" id="SNCB-4014a058">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_slave_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -579,7 +576,7 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <p>Main classes and unit relationships are presented on this diagram:</p>
 <div style="overflow-x: auto; max-width: 100%;"><figure class="align-center">
 <p class="plantuml">
-<object data="../../_images/plantuml-d32da584fc9f6c863cc84e403d83d4ed217ad332.svg" type="image/svg+xml" style="width:2073px;height:1138px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-b7b3f64070dda00d0fef085c679f62fa0453eba0.svg" type="image/svg+xml" style="width:2073px;height:1138px;background:#FFFFFF;"></object></p>
 </figure>
 </div></section>
 </section>
@@ -656,7 +653,7 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <h4>Threading Model<a class="headerlink" href="#threading-model" title="Link to this heading">#</a></h4>
 <p>The GptpEngine operates with two background threads. The threading model is represented below:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-eaa551bbdeba64c7bcbe2528b53161ac3d4459c7.svg" type="image/svg+xml" style="width:833px;height:1056px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-f262352f1ed89052067d57660d828427dafcf7dd.svg" type="image/svg+xml" style="width:859px;height:1056px;background:#FFFFFF;"></object></p>
 </div></section>
 <section id="concurrency-aspects">
 <h4>Concurrency Aspects<a class="headerlink" href="#concurrency-aspects" title="Link to this heading">#</a></h4>
@@ -846,7 +843,7 @@ See <code class="docutils literal notranslate"><span class="pre">recorder.h</spa
 <td><p>string</p></td>
 <td><p>Network interface for gPTP frames (e.g., <code class="docutils literal notranslate"><span class="pre">emac0</span></code>); default: <code class="docutils literal notranslate"><span class="pre">&quot;emac0&quot;</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pdelay_interval_ms</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pdelay_req_interval_ms</span></code></p></td>
 <td><p>int</p></td>
 <td><p>Interval between PDelayReq transmissions (ms); default: <code class="docutils literal notranslate"><span class="pre">1000</span></code></p></td>
 </tr>
