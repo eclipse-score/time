@@ -28,9 +28,9 @@ namespace test
 TEST(TickProviderTest, GetClockCyclesPerSecReturnsPositiveValue)
 {
     RecordProperty("Description", "Verifies that GetClockCyclesPerSec() returns a positive value on QNX.");
-    RecordProperty("Verifies", "score::time::high_res_steady_time::qtime::GetClockCyclesPerSec()");
-    RecordProperty("TestType", "Interface test");
-    RecordProperty("DerivationTechnique", "Error guessing based on knowledge or experience");
+    RecordProperty("PartiallyVerifies", "comp_req__high_res_steady_time__snapshot");
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     RecordProperty("ASIL", "QM");
 
     EXPECT_GT(GetClockCyclesPerSec(), 0U);

@@ -106,6 +106,10 @@ TEST_F(RecorderFileTest, IsEnabled_ReturnsTrue)
 
 TEST_F(RecorderFileTest, NewFile_ContainsCsvHeader)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__diagnostics");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "Recorder writes a CSV header to a newly created diagnostics file.");
     {
         auto r = MakeRecorder();
     }  // destructor closes file
@@ -118,19 +122,30 @@ TEST_F(RecorderFileTest, NewFile_ContainsCsvHeader)
 
 TEST_F(RecorderFileTest, Record_WritesOneDataLine)
 {
-    auto r = MakeRecorder();
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__diagnostics");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "Recorder writes one CSV data line per recorded diagnostics event.");
+    {
+        auto r = MakeRecorder();
 
-    RecordEntry e{};
-    e.mono_ns = 123456789LL;
-    e.event = RecordEvent::kSyncReceived;
-    e.offset_ns = -500LL;
-    e.pdelay_ns = 1000LL;
-    e.seq_id = 42U;
-    e.status_flags = 0x03U;
-    r.Record(e);
+        RecordEntry e{};
+        e.mono_ns = 123456789LL;
+        e.event = RecordEvent::kSyncReceived;
+        e.offset_ns = -500LL;
+        e.pdelay_ns = 1000LL;
+        e.seq_id = 42U;
+        e.status_flags = 0x03U;
+        r.Record(e);
+    }  // destructor closes file
 
-    // Flush by destroying the recorder before reading back
-    r.Record(RecordEntry{});  // second line
+    // Header + exactly one data line
+    std::ifstream f(path_);
+    int lines = 0;
+    std::string line;
+    while (std::getline(f, line))
+        ++lines;
+    EXPECT_EQ(lines, 2);
 }
 
 TEST_F(RecorderFileTest, Record_MultipleEntries_AllFlushedToFile)
@@ -158,6 +173,10 @@ TEST_F(RecorderFileTest, Record_MultipleEntries_AllFlushedToFile)
 
 TEST_F(RecorderFileTest, Record_FieldsWrittenCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__diagnostics");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description", "Recorder writes all event fields to the CSV diagnostics file.");
     {
         auto r = MakeRecorder();
         RecordEntry e{};

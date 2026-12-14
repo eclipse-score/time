@@ -44,6 +44,11 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_P(SynchronizationValidatorParamTest, ValidationTest)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__sync_validation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "SynchronizationValidator derives synchronized status from input status transitions.");
     SynchronizationValidator validator;
 
     for (const auto& parameter : GetParam())

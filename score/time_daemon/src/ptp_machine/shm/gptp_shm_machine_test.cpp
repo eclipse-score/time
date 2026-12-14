@@ -103,6 +103,11 @@ TEST_F(GPTPShmMachineIntegrationTest, Init_WhenShmMissing_ReturnsFalse)
 
 TEST_F(GPTPShmMachineIntegrationTest, Start_DeliversPublishedData_ViaCallback)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_sync_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GPTPShmMachine reads shared-memory sync data and delivers it through the publish callback.");
     ASSERT_TRUE(machine_->Init());
     machine_->Start();
 

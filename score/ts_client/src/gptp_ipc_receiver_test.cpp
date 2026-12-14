@@ -120,6 +120,11 @@ class GptpIpcReceiverTest : public ::testing::Test
 
 TEST_F(GptpIpcReceiverTest, Open_ShmNotExist_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shared_memory_mgmt");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpIpcReceiver fails to open a shared-memory channel that does not exist.");
     EXPECT_FALSE(rx_.Open("/gptp_nonexistent_" + std::to_string(::getpid())));
 }
 
@@ -130,8 +135,19 @@ TEST_F(GptpIpcReceiverTest, Close_WithoutInit_DoesNotCrash)
 
 TEST_F(GptpIpcReceiverTest, Close_CalledTwice_DoesNotCrash)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shared_memory_mgmt");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "design-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpIpcReceiver close operation is idempotent for shared-memory channel management.");
+    GptpIpcPublisher pub;
+    const std::string name = UniqueShmName();
+    ASSERT_TRUE(pub.Open(name));
+    ASSERT_TRUE(rx_.Open(name));
     EXPECT_NO_THROW(rx_.Close());
     EXPECT_NO_THROW(rx_.Close());
+    EXPECT_FALSE(rx_.Receive().has_value());
+    pub.Close();
 }
 
 TEST_F(GptpIpcReceiverTest, Receive_WithoutInit_ReturnsNullopt)
@@ -152,6 +168,12 @@ TEST_F(GptpIpcReceiverTest, Open_CalledTwice_ReturnsTrueOnSecondCall)
 
 TEST_F(GptpIpcReceiverTest, Open_TooSmallShm_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies",
+                                    "comp_req__ts_client__shm_validation, comp_req__ts_client__data_validity");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpIpcReceiver rejects an undersized shared-memory region as invalid data.");
     // Create a shm segment smaller than GptpIpcRegion so the fstat size check fails.
     const std::string name = UniqueShmName();
     const int fd = ::shm_open(name.c_str(), O_CREAT | O_RDWR, 0600);

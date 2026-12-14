@@ -35,9 +35,9 @@ TEST_F(HighResSteadyClockBackendImplTest, TimePointIsNotNegative)
     RecordProperty("Description",
                    "Verifies that HighResSteadyClockBackendImpl::Now() returns a non-negative time point "
                    "and that the clock is strictly monotonically increasing.");
-    RecordProperty("Verifies", "score::time::high_res_steady_time::sys_time::HighResSteadyClockBackendImpl::Now()");
-    RecordProperty("TestType", "Interface test");
-    RecordProperty("DerivationTechnique", "Error guessing based on knowledge or experience");
+    RecordProperty("PartiallyVerifies", "comp_req__high_res_steady_time__snapshot");
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "error-guessing");
     RecordProperty("ASIL", "QM");
 
     HighResSteadyClockBackendImpl clock;
