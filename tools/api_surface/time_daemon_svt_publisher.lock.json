@@ -6,7 +6,7 @@
       "name": "CreateSvtPublisher",
       "qualified_name": "score::td::CreateSvtPublisher",
       "kind": "function",
-      "signature": "CreateSvtPublisher : std::shared_ptr<SvtPublisher> (const std::string &)"
+      "signature": "CreateSvtPublisher : std::shared_ptr<SvtPublisher> (const SvtPublisherConfig &)"
     },
     {
       "name": "SvtPublisher",
@@ -73,6 +73,48 @@
       "qualified_name": "score::td::SvtPublisher::~PublisherImpl<DataType, IpcDataType>",
       "kind": "destructor",
       "signature": "~PublisherImpl<DataType, IpcDataType> : void ()"
+    },
+    {
+      "name": "SvtShmName",
+      "qualified_name": "score::td::SvtShmName",
+      "kind": "type_alias",
+      "signature": "using SvtShmName = ConfigValue<std::string_view, struct SvtShmNameTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::SvtShmName::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::SvtShmName::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "SvtShmNameTag",
+      "qualified_name": "score::td::SvtShmNameTag",
+      "kind": "forward_class",
+      "signature": "struct SvtShmNameTag"
+    },
+    {
+      "name": "SvtPublisherConfig",
+      "qualified_name": "score::td::SvtPublisherConfig",
+      "kind": "struct",
+      "signature": "struct SvtPublisherConfig"
+    },
+    {
+      "name": "name",
+      "qualified_name": "score::td::SvtPublisherConfig::name",
+      "kind": "field",
+      "signature": "name"
+    },
+    {
+      "name": "shm_name",
+      "qualified_name": "score::td::SvtPublisherConfig::shm_name",
+      "kind": "field",
+      "signature": "shm_name"
     }
   ],
   "version": "1"

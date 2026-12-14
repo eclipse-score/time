@@ -14,10 +14,9 @@
 #define SCORE_TIME_DAEMON_SRC_PTP_MACHINE_SHM_FACTORY_H
 
 #include "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine.h"
-#include "score/ts_client/src/gptp_ipc_channel.h"
+#include "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_config.h"
 
 #include <memory>
-#include <string>
 
 namespace score::td
 {
@@ -27,14 +26,12 @@ namespace score::td
  *
  * Creates a GPTPShmMachine backed by the shared-memory gPTP engine.
  * The engine reads PtpTimeInfo snapshots published by TimeSlave via
- * the IPC channel named @p ipc_name.
+ * the IPC channel named @c config.ipc_name every @c config.poll_period.
  *
- * @param name      Logical name for the machine instance.
- * @param ipc_name  IPC channel name (default: kGptpIpcName).
- * @return          A fully configured GPTPShmMachine instance.
+ * @param config  Name, poll period and IPC channel name of the machine instance.
+ * @return        A fully configured GPTPShmMachine instance.
  */
-std::shared_ptr<GPTPShmMachine> CreateGPTPShmMachine(const std::string& name,
-                                                     const std::string& ipc_name = score::ts::details::kGptpIpcName);
+std::shared_ptr<GPTPShmMachine> CreateGPTPShmMachine(const GPTPShmMachineConfig& config);
 
 }  // namespace score::td
 

@@ -6,7 +6,7 @@
       "name": "CreateGPTPShmMachine",
       "qualified_name": "score::td::CreateGPTPShmMachine",
       "kind": "function",
-      "signature": "CreateGPTPShmMachine : std::shared_ptr<GPTPShmMachine> (const std::string &, const std::string &)"
+      "signature": "CreateGPTPShmMachine : std::shared_ptr<GPTPShmMachine> (const GPTPShmMachineConfig &)"
     },
     {
       "name": "GPTPShmMachine",
@@ -109,6 +109,78 @@
       "qualified_name": "score::td::GPTPShmMachine::~Producer<T>",
       "kind": "destructor",
       "signature": "~Producer<T> : void ()"
+    },
+    {
+      "name": "GptpIpcName",
+      "qualified_name": "score::td::GptpIpcName",
+      "kind": "type_alias",
+      "signature": "using GptpIpcName = ConfigValue<std::string_view, struct GptpIpcNameTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::GptpIpcName::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::GptpIpcName::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "PollPeriod",
+      "qualified_name": "score::td::PollPeriod",
+      "kind": "type_alias",
+      "signature": "using PollPeriod = ConfigValue<std::chrono::milliseconds, struct PollPeriodTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::PollPeriod::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::PollPeriod::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "PollPeriodTag",
+      "qualified_name": "score::td::PollPeriodTag",
+      "kind": "forward_class",
+      "signature": "struct PollPeriodTag"
+    },
+    {
+      "name": "GptpIpcNameTag",
+      "qualified_name": "score::td::GptpIpcNameTag",
+      "kind": "forward_class",
+      "signature": "struct GptpIpcNameTag"
+    },
+    {
+      "name": "GPTPShmMachineConfig",
+      "qualified_name": "score::td::GPTPShmMachineConfig",
+      "kind": "struct",
+      "signature": "struct GPTPShmMachineConfig"
+    },
+    {
+      "name": "name",
+      "qualified_name": "score::td::GPTPShmMachineConfig::name",
+      "kind": "field",
+      "signature": "name"
+    },
+    {
+      "name": "poll_period",
+      "qualified_name": "score::td::GPTPShmMachineConfig::poll_period",
+      "kind": "field",
+      "signature": "poll_period"
+    },
+    {
+      "name": "ipc_name",
+      "qualified_name": "score::td::GPTPShmMachineConfig::ipc_name",
+      "kind": "field",
+      "signature": "ipc_name"
     }
   ],
   "version": "1"

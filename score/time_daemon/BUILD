@@ -24,6 +24,12 @@ docs_bundle(
     visibility = ["//visibility:public"],
 )
 
+cc_library(
+    name = "config_provider",
+    hdrs = ["src/config_provider.h"],
+    visibility = ["//score/time_daemon:__subpackages__"],
+)
+
 cc_unit_test_suites_for_host_and_qnx(
     name = "unit_test_suite",
     test_suites_from_sub_packages = [
@@ -67,6 +73,25 @@ alias(
 alias(
     name = "generic_timebase_handler",
     actual = "//score/time_daemon/src/application/timebase_handlers/generic:generic_timebase_handler",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "config_value",
+    actual = "//score/time_daemon/src/common/config:config_value",
+    visibility = ["//visibility:public"],
+)
+
+# Standard S-CORE Vehicle Time timebase
+alias(
+    name = "score_vehicle_timebase_handler",
+    actual = "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_handler",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "score_vehicle_timebase_config",
+    actual = "//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_config",
     visibility = ["//visibility:public"],
 )
 

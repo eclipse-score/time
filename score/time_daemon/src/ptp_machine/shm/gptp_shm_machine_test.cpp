@@ -60,7 +60,8 @@ class GPTPShmMachineIntegrationTest : public ::testing::Test
         ASSERT_TRUE(pub_.Open(name_));
         pub_.Publish(MakePublishedInfo());
 
-        machine_ = CreateGPTPShmMachine("ShmPTPMachine", name_);
+        machine_ = CreateGPTPShmMachine(GPTPShmMachineConfig{
+            MachineName{"ShmPTPMachine"}, PollPeriod{std::chrono::milliseconds{50}}, GptpIpcName{name_}});
         machine_->SetPublishCallback([this](const PtpTimeInfo& data) {
             {
                 std::lock_guard<std::mutex> lk(mu_);
@@ -97,7 +98,8 @@ TEST_F(GPTPShmMachineIntegrationTest, Init_WhenShmExists_ReturnsTrue)
 
 TEST_F(GPTPShmMachineIntegrationTest, Init_WhenShmMissing_ReturnsFalse)
 {
-    auto m = CreateGPTPShmMachine("NoShm", "/gptp_nosuchshm_xyz");
+    auto m = CreateGPTPShmMachine(GPTPShmMachineConfig{
+        MachineName{"NoShm"}, PollPeriod{std::chrono::milliseconds{50}}, GptpIpcName{"/gptp_nosuchshm_xyz"}});
     EXPECT_FALSE(m->Init());
 }
 

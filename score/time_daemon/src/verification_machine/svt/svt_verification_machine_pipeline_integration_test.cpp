@@ -33,7 +33,13 @@ class VerificationPipelineIntegrationTest : public ::testing::Test
     void SetUp() override
     {
         ptp_machine_ = CreateGPTPStubMachine("verif_pipeline_ptp");
-        verifier_ = CreateSvtVerificationMachine("verif_pipeline");
+        verifier_ = CreateSvtVerificationMachine(SvtVerificationMachineConfig{
+            MachineName{"verif_pipeline"},
+            ReceptionTimeout{std::chrono::milliseconds{3300}},
+            MaxTimeJumpAllowed{std::chrono::microseconds{500}},
+            SyncDebounceThreshold{std::chrono::seconds{5}},
+            ValidFramesThreshold{2U},
+        });
 
         // Wire PTP machine output into the verification pipeline.
         ptp_machine_->SetPublishCallback([this](const PtpTimeInfo& data) {

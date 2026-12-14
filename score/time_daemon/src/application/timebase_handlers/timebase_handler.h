@@ -13,6 +13,8 @@
 #ifndef SCORE_TIME_DAEMON_SRC_APPLICATION_TIMEBASE_HANDLERS_TIMEBASE_HANDLER_H
 #define SCORE_TIME_DAEMON_SRC_APPLICATION_TIMEBASE_HANDLERS_TIMEBASE_HANDLER_H
 
+#include "score/time_daemon/src/config_provider.h"
+
 #include <score/stop_token.hpp>
 #include <cstdint>
 #include <future>
@@ -59,7 +61,7 @@ class TimebaseHandler
     ///
     /// This function prepares the handler for operation. Must be called before
     /// RunOnce(). No exception should be thrown.
-    virtual void Initialize() noexcept = 0;
+    virtual void Initialize(const ConfigProvider& config_provider) noexcept = 0;
 
     /// \brief Start the timebase handler
     ///

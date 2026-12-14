@@ -6,7 +6,7 @@
       "name": "CreateSvtVerificationMachine",
       "qualified_name": "score::td::CreateSvtVerificationMachine",
       "kind": "function",
-      "signature": "CreateSvtVerificationMachine : std::shared_ptr<SvtVerificationMachine> (const std::string &)"
+      "signature": "CreateSvtVerificationMachine : std::shared_ptr<SvtVerificationMachine> (const SvtVerificationMachineConfig &)"
     },
     {
       "name": "SvtVerificationMachine",
@@ -91,6 +91,138 @@
       "qualified_name": "score::td::SvtVerificationMachine::~VerificationMachine<DataType>",
       "kind": "destructor",
       "signature": "~VerificationMachine<DataType> : void ()"
+    },
+    {
+      "name": "MaxTimeJumpAllowed",
+      "qualified_name": "score::td::MaxTimeJumpAllowed",
+      "kind": "type_alias",
+      "signature": "using MaxTimeJumpAllowed = ConfigValue<std::chrono::nanoseconds, struct MaxTimeJumpAllowedTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::MaxTimeJumpAllowed::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::MaxTimeJumpAllowed::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "ReceptionTimeout",
+      "qualified_name": "score::td::ReceptionTimeout",
+      "kind": "type_alias",
+      "signature": "using ReceptionTimeout = ConfigValue<std::chrono::nanoseconds, struct ReceptionTimeoutTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::ReceptionTimeout::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::ReceptionTimeout::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "SyncDebounceThreshold",
+      "qualified_name": "score::td::SyncDebounceThreshold",
+      "kind": "type_alias",
+      "signature": "using SyncDebounceThreshold = ConfigValue<std::chrono::nanoseconds, struct SyncDebounceThresholdTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::SyncDebounceThreshold::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::SyncDebounceThreshold::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "ValidFramesThreshold",
+      "qualified_name": "score::td::ValidFramesThreshold",
+      "kind": "type_alias",
+      "signature": "using ValidFramesThreshold = ConfigValue<std::uint8_t, struct ValidFramesThresholdTag>"
+    },
+    {
+      "name": "ConfigValue<T, Tag>",
+      "qualified_name": "score::td::ValidFramesThreshold::ConfigValue<T, Tag>",
+      "kind": "constructor",
+      "signature": "constexpr ConfigValue<T, Tag> : void (const T) noexcept"
+    },
+    {
+      "name": "Get",
+      "qualified_name": "score::td::ValidFramesThreshold::Get",
+      "kind": "method",
+      "signature": "constexpr Get : T () const noexcept"
+    },
+    {
+      "name": "ReceptionTimeoutTag",
+      "qualified_name": "score::td::ReceptionTimeoutTag",
+      "kind": "forward_class",
+      "signature": "struct ReceptionTimeoutTag"
+    },
+    {
+      "name": "MaxTimeJumpAllowedTag",
+      "qualified_name": "score::td::MaxTimeJumpAllowedTag",
+      "kind": "forward_class",
+      "signature": "struct MaxTimeJumpAllowedTag"
+    },
+    {
+      "name": "SyncDebounceThresholdTag",
+      "qualified_name": "score::td::SyncDebounceThresholdTag",
+      "kind": "forward_class",
+      "signature": "struct SyncDebounceThresholdTag"
+    },
+    {
+      "name": "ValidFramesThresholdTag",
+      "qualified_name": "score::td::ValidFramesThresholdTag",
+      "kind": "forward_class",
+      "signature": "struct ValidFramesThresholdTag"
+    },
+    {
+      "name": "SvtVerificationMachineConfig",
+      "qualified_name": "score::td::SvtVerificationMachineConfig",
+      "kind": "struct",
+      "signature": "struct SvtVerificationMachineConfig"
+    },
+    {
+      "name": "name",
+      "qualified_name": "score::td::SvtVerificationMachineConfig::name",
+      "kind": "field",
+      "signature": "name"
+    },
+    {
+      "name": "reception_timeout",
+      "qualified_name": "score::td::SvtVerificationMachineConfig::reception_timeout",
+      "kind": "field",
+      "signature": "reception_timeout"
+    },
+    {
+      "name": "max_time_jump_allowed",
+      "qualified_name": "score::td::SvtVerificationMachineConfig::max_time_jump_allowed",
+      "kind": "field",
+      "signature": "max_time_jump_allowed"
+    },
+    {
+      "name": "sync_debounce_threshold",
+      "qualified_name": "score::td::SvtVerificationMachineConfig::sync_debounce_threshold",
+      "kind": "field",
+      "signature": "sync_debounce_threshold"
+    },
+    {
+      "name": "valid_frames_threshold",
+      "qualified_name": "score::td::SvtVerificationMachineConfig::valid_frames_threshold",
+      "kind": "field",
+      "signature": "valid_frames_threshold"
     },
     {
       "name": "SynchronizationValidator",
