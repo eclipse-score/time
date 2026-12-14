@@ -529,7 +529,7 @@ for the full resolution order.</p>
 </section>
 <section id="default-configuration-gptpengineoptions">
 <h2>Default Configuration (<cite>GptpEngineOptions</cite>)<a class="headerlink" href="#default-configuration-gptpengineoptions" title="Link to this heading">#</a></h2>
-<p>The following table lists all available options and their default values as defined in the source code. Currently, only <code class="docutils literal notranslate"><span class="pre">iface_name</span></code> can be changed without recompiling the application.</p>
+<p>The following table lists the gPTP engine options and their default values as defined in the source code. Each option can be overridden in the JSON configuration file without recompiling the application; the schema defines the allowed values (see <a class="reference internal" href="#validation">Validation</a>). <code class="docutils literal notranslate"><span class="pre">phc_config</span></code> is set through the <code class="docutils literal notranslate"><span class="pre">&quot;phc&quot;</span></code> object (see <a class="reference internal" href="#phc-configuration">PHC configuration</a>).</p>
 <div class="pst-scrollable-table-container"><table class="table" id="id1">
 <caption><span class="caption-number">Table 3 </span><span class="caption-text">GptpEngineOptions Default Values</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
 <colgroup>
@@ -548,7 +548,7 @@ for the full resolution order.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;emac0&quot;</span></code></p></td>
 <td><p>The network interface to use for gPTP traffic.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pdelay_interval_ms</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pdelay_req_interval_ms</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1000</span></code></p></td>
 <td><p>The interval in milliseconds for sending Peer-Delay measurement requests.</p></td>
 </tr>
@@ -575,6 +575,25 @@ for the full resolution order.</p>
 </tbody>
 </table>
 </div>
+</section>
+<section id="validation">
+<h2>Validation<a class="headerlink" href="#validation" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">time_slave_config_schema.json</span></code> defines the type and range (<code class="docutils literal notranslate"><span class="pre">minimum</span></code> /
+<code class="docutils literal notranslate"><span class="pre">maximum</span></code>) of every option. The TimeSlave enforces these constraints when it
+loads the file. If any value has the wrong type (including a JSON boolean where
+an integer is expected), lies outside its allowed range, or if the file contains
+a key the schema does not define (matching <code class="docutils literal notranslate"><span class="pre">&quot;additionalProperties&quot;:</span> <span class="pre">false</span></code>,
+for example a misspelled option name), the TimeSlave logs one error naming each
+offending field and <strong>refuses to start</strong> (initialization fails). The same
+happens if the file cannot be read or parsed. Values are never silently
+clamped or applied, so a typo such as <code class="docutils literal notranslate"><span class="pre">&quot;domain_number&quot;:</span> <span class="pre">128</span></code> is reported at
+startup instead of causing every Sync message to be ignored.</p>
+<p>The parser enforces the keys, types and ranges listed in
+<code class="docutils literal notranslate"><span class="pre">config_schema_table.h</span></code>; defaults come from the C++ config structs. A unit
+test (<code class="docutils literal notranslate"><span class="pre">config_schema_consistency_test</span></code>) compares both with
+<code class="docutils literal notranslate"><span class="pre">time_slave_config_schema.json</span></code> in both directions and fails if the schema
+uses a constraint the parser does not implement, so they cannot drift apart
+unnoticed.</p>
 </section>
 <section id="phc-configuration">
 <h2>PHC configuration<a class="headerlink" href="#phc-configuration" title="Link to this heading">#</a></h2>
@@ -701,6 +720,7 @@ measurement. Defaults to <code class="docutils literal notranslate"><span class=
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration-file-location">Configuration file location</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#command-line-arguments">Command-Line Arguments</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#default-configuration-gptpengineoptions">Default Configuration (<cite>GptpEngineOptions</cite>)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation">Validation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phc-configuration">PHC configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#qnx-specific-fields">QNX-specific fields</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-invocation">Example Invocation</a></li>
