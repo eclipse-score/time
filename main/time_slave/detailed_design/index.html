@@ -487,7 +487,7 @@
                   
   <section id="time-slave-detailed-design">
 <span id="time-slave-detailed-design-index"></span><h1>Time Slave Detailed Design<a class="headerlink" href="#time-slave-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-936e257a">
+<div class="need_container docutils container" id="SNCB-21f71b2d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_slave_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -692,8 +692,8 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <td><p>Derived from software timestamp</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GptpIpcData.local_time</span></code></p></td>
-<td><p>Always <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> (unaffected)</p></td>
-<td><p>Always <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> (unaffected)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> at the instant of reception, derived from the NIC timestamp (see below)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> read when the packet is handled</p></td>
 </tr>
 <tr class="row-odd"><td><p>Clock offset accuracy</p></td>
 <td><p>High (sub-microsecond typical)</p></td>
@@ -703,6 +703,34 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 </table>
 </div>
 <p>The fallback does not affect protocol correctness – Sync/FollowUp correlation and peer delay measurement continue to work – but the computed clock offset will be less accurate due to higher receive timestamp jitter.</p>
+</section>
+<section id="local-time-anchor">
+<h4>Local Time Anchor<a class="headerlink" href="#local-time-anchor" title="Link to this heading">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">GptpIpcData.local_time</span></code> is the <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> counterpart of <code class="docutils literal notranslate"><span class="pre">ptp_assumed_time</span></code>. Consumers
+(<code class="docutils literal notranslate"><span class="pre">VehicleClockBackendImpl::Now()</span></code>) compute <code class="docutils literal notranslate"><span class="pre">ptp_assumed_time</span> <span class="pre">+</span> <span class="pre">(now_local</span> <span class="pre">-</span> <span class="pre">local_time)</span></code>, so both
+values must describe the same instant: the reception of the Sync frame at the NIC. Reading
+<code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> after <code class="docutils literal notranslate"><span class="pre">Recv()</span></code> returns would add the receive-to-handler latency (about 100 microseconds
+measured on target hardware) to every published vehicle time.</p>
+<p>Therefore <code class="docutils literal notranslate"><span class="pre">GptpEngine::HandlePacket()</span></code> calls <code class="docutils literal notranslate"><span class="pre">RawSocket::HwTimestampToMonoNs()</span></code> with the receive
+timestamp of the Sync frame. On Linux, <code class="docutils literal notranslate"><span class="pre">EnableHwTimestamping()</span></code> opens the PHC of the interface
+(<code class="docutils literal notranslate"><span class="pre">ETHTOOL_GET_TS_INFO</span></code>, <code class="docutils literal notranslate"><span class="pre">/dev/ptpN</span></code>); on QNX the PHC is read with <code class="docutils literal notranslate"><span class="pre">PTP_GET_TIME</span></code> on the interface.
+For each Sync, the PHC is read between two <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> reads (three attempts, narrowest bracket wins).
+The age of the frame is the PHC reading minus the receive timestamp, and <code class="docutils literal notranslate"><span class="pre">local_time</span></code> is the midpoint of the
+bracket minus that age. The remaining error is bounded by half the bracket width.</p>
+<p>If the conversion is not possible, <code class="docutils literal notranslate"><span class="pre">local_time</span></code> falls back to reading <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> when the
+frame is handled, which carries the receive-to-handler latency described above:</p>
+<ul class="simple">
+<li><p>the interface has no PHC, or the PHC cannot be read (software timestamps, virtual NICs),</p></li>
+<li><p>the frame is newer than the PHC reading, or older than one second at the PHC reading,</p></li>
+<li><p>a clock read fails.</p></li>
+</ul>
+<p>The one-second limit protects <code class="docutils literal notranslate"><span class="pre">local_time</span></code> from a wrong correction. The age of a frame is the PHC reading minus its
+receive timestamp, which is only meaningful if both come from the same PHC time base. If the PHC was stepped
+(<code class="docutils literal notranslate"><span class="pre">PhcAdjuster</span></code>) between the reception and the conversion, or the timestamp is from another clock, the age is off by
+an arbitrary amount and <code class="docutils literal notranslate"><span class="pre">local_time</span></code> would be shifted by it. Falling back to the <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> read in
+<code class="docutils literal notranslate"><span class="pre">HandlePacket()</span></code> has a bounded error (the receive-to-handler latency), so it is preferred over applying an
+implausible age. The limit is a plausibility bound chosen well above any expected receive-to-handler delay; it is not
+derived from a requirement.</p>
 </section>
 </section>
 <section id="peerdelaymeasurer">
@@ -1057,6 +1085,7 @@ consuming side, are documented in the <a class="reference internal" href="../../
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#threading-model">Threading Model</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#concurrency-aspects">Concurrency Aspects</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-timestamping-fallback">Hardware Timestamping Fallback</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#local-time-anchor">Local Time Anchor</a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#peerdelaymeasurer">PeerDelayMeasurer</a><ul class="nav section-nav flex-column">
