@@ -3402,7 +3402,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "SvtCallbackDispatcherTest__SyncDataCallbackReceivesConvertedFields",
+    "name": "SvtCallbackDispatcherTest__SyncDataCallbackIsNotInvokedBeforeTheFirstSync",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
     "line": "343",
     "result": "passed",
@@ -3416,9 +3416,65 @@
     "FullyVerifies": null
   },
   {
+    "name": "SvtCallbackDispatcherTest__SyncDataCallbackRegisteredAfterTheFirstSyncReceivesTheCurrentOne",
+    "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
+    "line": "366",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtCallbackDispatcherTest__EmptySnapshotAfterTheFirstSyncIsNotDeliveredAndTheNextSyncIs",
+    "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
+    "line": "382",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtCallbackDispatcherTest__SyncDataCallbackReceivesConvertedFields",
+    "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
+    "line": "406",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
     "name": "SvtCallbackDispatcherTest__PDelayCallbackFiresOnEachNewSnapshot",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "369",
+    "line": "432",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtCallbackDispatcherTest__PDelayCallbackIsNotInvokedBeforeTheFirstMeasurement",
+    "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
+    "line": "457",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -3432,7 +3488,7 @@
   {
     "name": "SvtCallbackDispatcherTest__PDelayCallbackReceivesConvertedFields",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "394",
+    "line": "480",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -3446,7 +3502,7 @@
   {
     "name": "SvtCallbackDispatcherTest__AllThreeCallbacksAreDeliveredFromTheSameSnapshot",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "423",
+    "line": "509",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -3460,7 +3516,7 @@
   {
     "name": "SvtCallbackDispatcherTest__ChangeInOneSnapshotPartFiresOnlyThatCallback",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "451",
+    "line": "537",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -3474,7 +3530,7 @@
   {
     "name": "SvtCallbackDispatcherTest__UnsetFromWithinCallbackDoesNotDeadlock",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "481",
+    "line": "567",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -3488,7 +3544,7 @@
   {
     "name": "SvtCallbackDispatcherTest__SubscribingToAnotherEventFromWithinCallbackDoesNotDeadlock",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "499",
+    "line": "585",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -3502,7 +3558,7 @@
   {
     "name": "SvtCallbackDispatcherTest__UnsetBlocksUntilInFlightCallbackReturns",
     "file": "score/time/vehicle_time/src/details/td_impl/svt_callback_dispatcher_test.cpp",
-    "line": "520",
+    "line": "606",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
