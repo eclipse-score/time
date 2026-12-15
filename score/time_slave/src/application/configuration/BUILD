@@ -47,8 +47,8 @@ cc_test(
     srcs = ["config_parser_test.cpp"],
     # The deployed configurations, which ParseConfig must accept (see DeployedConfigsAreAccepted).
     data = [
-        "//score/time_slave/config/qnx:time_slave_qnx_config.json",
         "//score/tests/common:config/time_slave_config.json",
+        "//score/time_slave/config/qnx:time_slave_qnx_config.json",
     ],
     env = {
         "TIME_SLAVE_QNX_CONFIG": "$(rootpath //score/time_slave/config/qnx:time_slave_qnx_config.json)",
