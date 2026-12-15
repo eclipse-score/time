@@ -43,6 +43,7 @@ cc_test(
     tags = ["unit"],
     deps = [
         ":gptp_engine",
+        "//score/time_slave/src/gptp/details:clock_util",
         "//score/time_slave/src/gptp/details:network_identity",
         "//score/time_slave/src/gptp/details:raw_socket",
         "@googletest//:gtest",

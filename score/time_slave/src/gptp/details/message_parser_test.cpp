@@ -161,6 +161,11 @@ TEST_F(MessageParserTest, Header_SourcePortIdentity_DecodedCorrectly)
 
 TEST_F(MessageParserTest, FollowUp_Body_TimestampDecodedCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__followup_processing");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpMessageParser decodes FollowUp precise-origin timestamp fields.");
     // precise_origin = 2 seconds + 500_000_000 ns
     const std::uint32_t kSecLsb = 2U;
     const std::uint32_t kNs = 500'000'000U;
@@ -176,6 +181,11 @@ TEST_F(MessageParserTest, FollowUp_Body_TimestampDecodedCorrectly)
 
 TEST_F(MessageParserTest, PdelayResp_Body_TimestampDecodedCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpMessageParser decodes PdelayResp request-receipt timestamp fields.");
     const std::uint32_t kSecLsb = 3U;
     const std::uint32_t kNs = 123'456'789U;
     auto buf = BuildPayload(kPtpMsgtypePdelayResp, 5U, 0, 0, 0, kSecLsb, kNs, kPdelayBodySize);
@@ -190,6 +200,11 @@ TEST_F(MessageParserTest, PdelayResp_Body_TimestampDecodedCorrectly)
 
 TEST_F(MessageParserTest, PdelayRespFollowUp_Body_TimestampDecodedCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_fu_rx");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpMessageParser decodes PdelayRespFollowUp response-origin timestamp fields.");
     const std::uint32_t kSecLsb = 7U;
     const std::uint32_t kNs = 999'000'000U;
     auto buf = BuildPayload(kPtpMsgtypePdelayRespFollowUp, 11U, 0, 0, 0, kSecLsb, kNs, kPdelayBodySize);
@@ -318,6 +333,71 @@ TEST_F(MessageParserTest, UnknownMsgtype_ReturnsTrue_HeaderParsed)
     ASSERT_TRUE(parser_.Parse(buf.data(), buf.size(), msg));
     EXPECT_EQ(msg.msgtype, kPtpMsgtypePdelayReq);
 }
+
+// ── Out-of-range timestamps (issue #344, feat_req__time__veh_drop_out_of_range) ──
+
+namespace
+{
+
+constexpr std::uint16_t kSecMsbMax = 0xFFFFU;
+constexpr std::uint32_t kSecLsbMax = 0xFFFFFFFFU;
+constexpr std::uint32_t kNsMaxValid = 999'999'999U;
+constexpr std::uint32_t kNsPerSecond = 1'000'000'000U;
+
+bool ParseWithTimestamp(const GptpMessageParser& parser,
+                        std::uint8_t msgtype,
+                        std::uint16_t sec_msb,
+                        std::uint32_t sec_lsb,
+                        std::uint32_t ns)
+{
+    const std::size_t body_size = (msgtype == kPtpMsgtypeFollowUp) ? kTsSize : kPdelayBodySize;
+    auto buf = BuildPayload(msgtype, 1U, 0, 0, 0, sec_lsb, ns, body_size);
+    PutU16Be(buf.data(), kHdrSize, sec_msb);
+    PTPMessage msg{};
+    return parser.Parse(buf.data(), buf.size(), msg);
+}
+
+}  // namespace
+
+class MessageParserTimestampRangeTest : public ::testing::TestWithParam<std::uint8_t>
+{
+  protected:
+    GptpMessageParser parser_;
+};
+
+TEST_P(MessageParserTimestampRangeTest, UpperLimit_Accepted)
+{
+    EXPECT_TRUE(ParseWithTimestamp(parser_, GetParam(), 0U, kSecLsbMax, kNsMaxValid));
+}
+
+TEST_P(MessageParserTimestampRangeTest, LowerLimit_Accepted)
+{
+    EXPECT_TRUE(ParseWithTimestamp(parser_, GetParam(), 0U, 0U, 0U));
+}
+
+TEST_P(MessageParserTimestampRangeTest, SecondsOneAboveLimit_Rejected)
+{
+    EXPECT_FALSE(ParseWithTimestamp(parser_, GetParam(), 1U, 0U, 0U));
+}
+
+TEST_P(MessageParserTimestampRangeTest, SecondsMaxOf48Bit_Rejected)
+{
+    EXPECT_FALSE(ParseWithTimestamp(parser_, GetParam(), kSecMsbMax, kSecLsbMax, 0U));
+}
+
+TEST_P(MessageParserTimestampRangeTest, NanosecondsOneAboveLimit_Rejected)
+{
+    EXPECT_FALSE(ParseWithTimestamp(parser_, GetParam(), 0U, 0U, kNsPerSecond));
+}
+
+TEST_P(MessageParserTimestampRangeTest, NanosecondsMaxOf32Bit_Rejected)
+{
+    EXPECT_FALSE(ParseWithTimestamp(parser_, GetParam(), 0U, 0U, 0xFFFFFFFFU));
+}
+
+INSTANTIATE_TEST_SUITE_P(TimestampBearingMessages,
+                         MessageParserTimestampRangeTest,
+                         ::testing::Values(kPtpMsgtypeFollowUp, kPtpMsgtypePdelayResp, kPtpMsgtypePdelayRespFollowUp));
 
 // ── TimestampToTmv / TmvToTimestamp overflow guards ───────────────────────────
 

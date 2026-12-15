@@ -11,12 +11,14 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_slave/src/gptp/gptp_engine.h"
+#include "score/time_slave/src/gptp/details/clock_util.h"
 #include "score/time_slave/src/gptp/details/network_identity.h"
 #include "score/time_slave/src/gptp/details/raw_socket.h"
 
 #include <gtest/gtest.h>
 
 #include <arpa/inet.h>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
@@ -126,6 +128,27 @@ class FakeSocket final : public RawSocket
         return -1;
     }
 
+    bool HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept override
+    {
+        last_converted_hwts_ns_ = (static_cast<std::int64_t>(hwts.tv_sec) * 1'000'000'000LL) + hwts.tv_nsec;
+        if (!mono_conversion_ok_)
+            return false;
+        mono_ns = kConvertedMonoNs;
+        return true;
+    }
+
+    void SetMonoConversionOk(bool v)
+    {
+        mono_conversion_ok_ = v;
+    }
+
+    std::int64_t LastConvertedHwtsNs() const
+    {
+        return last_converted_hwts_ns_;
+    }
+
+    static constexpr std::int64_t kConvertedMonoNs = 123'456'789'000LL;
+
     void SetHwTsOk(bool v)
     {
         hw_ts_ok_ = v;
@@ -137,6 +160,8 @@ class FakeSocket final : public RawSocket
     std::condition_variable cv_;
     bool closed_{false};
     bool hw_ts_ok_{true};
+    bool mono_conversion_ok_{false};
+    std::atomic<std::int64_t> last_converted_hwts_ns_{0};
     bool open_ok_{true};
     std::mutex sent_mtx_;
     std::vector<Frame> sent_;
@@ -391,6 +416,11 @@ TEST_F(GptpEngineTest, ReadPTPSnapshot_InfoUnchanged_WhenNotInitialized)
 
 TEST_F(GptpEngineFakeTest, Initialize_WithFakeSocket_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpEngine initializes successfully with a functional fake socket and identity provider.");
     EXPECT_TRUE(engine_->Initialize());
 }
 
@@ -402,6 +432,11 @@ TEST_F(GptpEngineFakeTest, Initialize_CalledTwice_ReturnsTrueOnSecondCall)
 
 TEST_F(GptpEngineFakeTest, Deinitialize_AfterInitialize_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__shutdown");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine::Deinitialize() succeeds after a successful Initialize().");
     ASSERT_TRUE(engine_->Initialize());
     EXPECT_TRUE(engine_->Deinitialize());
 }
@@ -427,6 +462,11 @@ TEST_F(GptpEngineFakeTest, ReadPTPSnapshot_NotSynchronized_BeforeAnySync)
 
 TEST(GptpEngineIdentityFailTest, Initialize_IdentityResolveFails_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine initialization fails when the local identity cannot be resolved.");
     auto sock = std::make_unique<FakeSocket>();
     auto identity = std::make_unique<FakeIdentity>(/*resolve_ok=*/false);
     GptpEngine eng{FastOptions(), std::move(sock), std::move(identity)};
@@ -438,6 +478,11 @@ TEST(GptpEngineIdentityFailTest, Initialize_IdentityResolveFails_ReturnsFalse)
 
 TEST_F(GptpEngineFakeTest, Initialize_HwTsUnavailable_StillReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine initialization succeeds when hardware timestamping cannot be enabled.");
     socket_raw_->SetHwTsOk(false);
     EXPECT_TRUE(engine_->Initialize());
 }
@@ -446,6 +491,11 @@ TEST_F(GptpEngineFakeTest, Initialize_HwTsUnavailable_StillReturnsTrue)
 
 TEST_F(GptpEngineFakeTest, HandlePacket_SyncFollowUp_SnapshotBecomesSync)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__sync_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpEngine processes Sync plus matching FollowUp and marks the snapshot synchronized.");
     ASSERT_TRUE(engine_->Initialize());
 
     // Send Sync then FollowUp with the same seqId.
@@ -461,6 +511,43 @@ TEST_F(GptpEngineFakeTest, HandlePacket_SyncFollowUp_SnapshotBecomesSync)
     ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
     EXPECT_TRUE(data.status.is_synchronized);
     EXPECT_FALSE(data.status.is_timeout);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_Sync_LocalTimeIsDerivedFromNicTimestamp)
+{
+    socket_raw_->SetMonoConversionOk(true);
+    ASSERT_TRUE(engine_->Initialize());
+
+    ::timespec hwts{};
+    hwts.tv_sec = 1;
+    hwts.tv_nsec = 500'000'000L;
+    socket_raw_->Push(MakeSyncFrame(1U), hwts);
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    ASSERT_TRUE(WaitForSync(*engine_));
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_EQ(socket_raw_->LastConvertedHwtsNs(), 1'500'000'000LL);
+    EXPECT_EQ(data.local_time.count(), FakeSocket::kConvertedMonoNs);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_Sync_ConversionUnavailable_FallsBackToMonotonicClock)
+{
+    socket_raw_->SetMonoConversionOk(false);
+    ASSERT_TRUE(engine_->Initialize());
+
+    const std::int64_t before_ns = MonoNs();
+    socket_raw_->Push(MakeSyncFrame(1U));
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    ASSERT_TRUE(WaitForSync(*engine_));
+    const std::int64_t after_ns = MonoNs();
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_GE(data.local_time.count(), before_ns);
+    EXPECT_LE(data.local_time.count(), after_ns);
 }
 
 TEST_F(GptpEngineFakeTest, HandlePacket_MultipleSyncFup_SnapshotUpdated)
@@ -573,6 +660,12 @@ constexpr long kNs = 987654321L;
 
 TEST_F(GptpEngineFakeTest, PdelayReq_Response_TimestampsInNetworkByteOrder)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_req_response");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "GptpEngine answers a received PDelayReq with PDelayResp and PDelayRespFollowUp carrying the timestamps.");
     ::timespec tx{};
     tx.tv_sec = static_cast<time_t>(kSec);
     tx.tv_nsec = kNs;
@@ -663,6 +756,11 @@ TEST(GptpEngineTimeoutTest, ReadPTPSnapshot_TimeoutPath_IsTimeoutSet)
 
 TEST(GptpEngineRealSocketTest, Initialize_NonExistentInterface_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpEngine initialization fails when the configured network interface does not exist.");
     GptpEngineOptions opts;
     opts.iface_name = "nonexistent_iface_xyz";
     opts.pdelay_warmup_ms = 0;
@@ -675,6 +773,11 @@ TEST(GptpEngineRealSocketTest, Initialize_NonExistentInterface_ReturnsFalse)
 
 TEST(GptpEngineSocketFailTest, Initialize_SocketOpenFails_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine initialization fails when the network socket cannot be opened.");
     auto sock = std::make_unique<FakeSocket>();
     auto identity = std::make_unique<FakeIdentity>();
     sock->SetOpenOk(false);

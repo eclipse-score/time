@@ -76,6 +76,11 @@ class SyncStateMachineTest : public ::testing::Test
 
 TEST_F(SyncStateMachineTest, SyncThenFollowUp_MatchingSeq_ReturnsSyncResult)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__offset_calculation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description", "SyncStateMachine computes master time and offset when Sync and FollowUp sequence IDs match.");
     ssm_.OnSync(MakeSync(1U, 1'000'000'000LL));
     auto result = ssm_.OnFollowUp(MakeFollowUp(1U, 900'000'000LL));
     ASSERT_TRUE(result.has_value());
@@ -105,12 +110,19 @@ TEST_F(SyncStateMachineTest, MultipleSyncs_ThenFollowUp_UsesLatestSync)
 
 TEST_F(SyncStateMachineTest, SeqIdMismatch_ReturnsNullopt_ThenMatchesOnNext)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__followup_processing");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "SyncStateMachine yields no result for a FollowUp whose sequence ID does not match the pending Sync, and "
+        "produces a result for the next matching Sync/FollowUp pair.");
     ssm_.OnSync(MakeSync(10U, 1'000'000'000LL));
     // FUP for a different seqId → no result; state becomes kHaveFup
     auto r1 = ssm_.OnFollowUp(MakeFollowUp(99U, 0LL));
     EXPECT_FALSE(r1.has_value());
 
-    // Now deliver a Sync that matches the buffered FUP
+    // A subsequent matching Sync/FollowUp pair produces a result
     ssm_.OnSync(MakeSync(99U, 2'000'000'000LL));
     auto r2 = ssm_.OnFollowUp(MakeFollowUp(99U, 1'900'000'000LL));
     ASSERT_TRUE(r2.has_value());
@@ -186,6 +198,11 @@ TEST_F(SyncStateMachineTest, NeighborRateRatio_Default_IsOne)
 
 TEST_F(SyncStateMachineTest, NeighborRateRatio_AfterTwoPairs_Computed)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__phc_frequency");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "SyncStateMachine computes the neighbor rate ratio from consecutive Sync/FollowUp pairs.");
     // Pair 1: slave_rx = 1000 ms, master_origin = 1000 ms
     DeliverPair(ssm_, 1U, 1'000'000'000LL, 1'000'000'000LL);
 

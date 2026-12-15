@@ -35,6 +35,11 @@ class GptpIpcPublisherTest : public ::testing::Test
 
 TEST_F(GptpIpcPublisherTest, Open_ValidName_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shared_memory_mgmt");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpIpcPublisher opens/creates the shared-memory channel successfully.");
     EXPECT_TRUE(pub_.Open(UniqueShmName()));
 }
 
@@ -46,6 +51,11 @@ TEST_F(GptpIpcPublisherTest, Publish_WithoutInit_DoesNotCrash)
 
 TEST_F(GptpIpcPublisherTest, Close_CalledTwice_DoesNotCrash)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shared_memory_mgmt");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "design-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpIpcPublisher close operation is idempotent for shared-memory channel management.");
     ASSERT_TRUE(pub_.Open(UniqueShmName()));
     pub_.Close();
     EXPECT_NO_THROW(pub_.Close());
@@ -53,6 +63,11 @@ TEST_F(GptpIpcPublisherTest, Close_CalledTwice_DoesNotCrash)
 
 TEST_F(GptpIpcPublisherTest, Close_WithoutOpen_DoesNotCrash)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__ts_client__shared_memory_mgmt");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "design-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpIpcPublisher close operation is safe on a channel that was never opened.");
     EXPECT_NO_THROW(pub_.Close());
 }
 
