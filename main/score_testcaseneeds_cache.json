@@ -5348,20 +5348,6 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/time_slave/src/application/configuration/validate_reference_integration_qnx_config_schema",
-    "file": null,
-    "line": null,
-    "result": "passed",
-    "repo_name": "score_time",
-    "hash": "",
-    "url": "",
-    "TestType": null,
-    "DerivationTechnique": null,
-    "result_text": "",
-    "PartiallyVerifies": null,
-    "FullyVerifies": null
-  },
-  {
     "name": "SchemaConsistencyTest__RootMatchesTable",
     "file": "score/time_slave/src/application/configuration/config_schema_consistency_test.cpp",
     "line": "206",
@@ -7913,6 +7899,20 @@
     "name": "SyncStateMachineTest__IsTimeout_ZeroTimeout_AlwaysReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
     "line": "240",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "score/tests/common/validate_time_slave_config_schema",
+    "file": null,
+    "line": null,
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
