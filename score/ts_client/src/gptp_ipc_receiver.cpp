@@ -15,6 +15,7 @@
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 #include <cstring>
@@ -93,15 +94,15 @@ bool GptpIpcReceiver::IsReplaced() const
         return false;
     }
 
-    const int fd = ::shm_open(ipc_name_.c_str(), O_RDONLY, static_cast<mode_t>(0));
-    if (fd < 0)
+    const int name_fd = ::shm_open(ipc_name_.c_str(), O_RDONLY, static_cast<mode_t>(0));
+    if (name_fd < 0)
     {
         return false;  // name absent: nothing newer to switch to
     }
 
     struct stat current{};
-    const bool have_current = (::fstat(fd, &current) == 0);
-    static_cast<void>(::close(fd));
+    const bool have_current = (::fstat(name_fd, &current) == 0);
+    static_cast<void>(::close(name_fd));
 
     return have_current && ((current.st_dev != mapped.st_dev) || (current.st_ino != mapped.st_ino));
 }
