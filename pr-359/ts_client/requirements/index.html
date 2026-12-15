@@ -36,13 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/css/score_design.css?v=f381fa98" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-needs/modern.css?v=c1bc121d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -58,8 +57,6 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
     <script src="../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
-    <script src="../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
     <script src="../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'ts_client/requirements/index';</script>
     <script>
@@ -487,9 +484,53 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="component-time-sync-client-requirements">
+  
+<style>
+.score-testcase-result {
+  font-weight: bold;
+}
+.score-testcase-result--passed {
+  color: #146c2e;
+}
+.score-testcase-result--failed {
+  color: #b42318;
+}
+.score-testcase-result--skipped {
+  color: #8a5300;
+}
+.score-testcase-result--disabled {
+  color: #5f6368;
+}
+html[data-theme="dark"] .score-testcase-result--passed {
+  color: #7ee787;
+}
+html[data-theme="dark"] .score-testcase-result--failed {
+  color: #ff7b72;
+}
+html[data-theme="dark"] .score-testcase-result--skipped {
+  color: #d29922;
+}
+html[data-theme="dark"] .score-testcase-result--disabled {
+  color: #c4cad2;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .score-testcase-result--passed {
+    color: #7ee787;
+  }
+  html:not([data-theme="light"]) .score-testcase-result--failed {
+    color: #ff7b72;
+  }
+  html:not([data-theme="light"]) .score-testcase-result--skipped {
+    color: #d29922;
+  }
+  html:not([data-theme="light"]) .score-testcase-result--disabled {
+    color: #c4cad2;
+  }
+}
+</style>
+<section id="component-time-sync-client-requirements">
 <h1>Component Time Sync Client Requirements<a class="headerlink" href="#component-time-sync-client-requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-476fe623">
+<div class="need_container docutils container" id="SNCB-c4766481">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_sync_client_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -539,7 +580,7 @@
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
 <section id="shared-memory-management">
 <h3>Shared Memory Management<a class="headerlink" href="#shared-memory-management" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-06618667">
+<div class="need_container docutils container" id="SNCB-6a26c034">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__shared_memory_mgmt">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -561,7 +602,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L28">score/ts_client/src/gptp_ipc_publisher.cpp:28</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L34">score/ts_client/src/gptp_ipc_publisher.cpp:34</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L78">score/ts_client/src/gptp_ipc_publisher.cpp:78</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L33">score/ts_client/src/gptp_ipc_receiver.cpp:33</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L39">score/ts_client/src/gptp_ipc_receiver.cpp:39</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L76">score/ts_client/src/gptp_ipc_receiver.cpp:76</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L82">score/ts_client/src/gptp_ipc_receiver.cpp:82</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L154">score/ts_client/src/gptp_ipc_receiver.cpp:154</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L28">score/ts_client/src/gptp_ipc_publisher.cpp:28</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L34">score/ts_client/src/gptp_ipc_publisher.cpp:34</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L78">score/ts_client/src/gptp_ipc_publisher.cpp:78</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L33">score/ts_client/src/gptp_ipc_receiver.cpp:33</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L39">score/ts_client/src/gptp_ipc_receiver.cpp:39</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L76">score/ts_client/src/gptp_ipc_receiver.cpp:76</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L82">score/ts_client/src/gptp_ipc_receiver.cpp:82</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L154">score/ts_client/src/gptp_ipc_receiver.cpp:154</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L46">GptpIpcRoundtripTest__ReceiverOpen_AfterPublisherOpen_ReturnsTrue<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver_test.cpp#L121">GptpIpcReceiverTest__Open_ShmNotExist_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver_test.cpp#L136">GptpIpcReceiverTest__Close_CalledTwice_DoesNotCrash<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher_test.cpp#L36">GptpIpcPublisherTest__Open_ValidName_ReturnsTrue<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher_test.cpp#L52">GptpIpcPublisherTest__Close_CalledTwice_DoesNotCrash<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher_test.cpp#L64">GptpIpcPublisherTest__Close_WithoutOpen_DoesNotCrash<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_ctrl_flow">feat_req__time__vehicle_time_ctrl_flow</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -587,7 +629,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-bb161b6b">
+<div class="need_container docutils container" id="SNCB-44566c5e">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__shm_validation">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -609,7 +651,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L39">score/ts_client/src/gptp_ipc_receiver.cpp:39</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_channel.h#L32">score/ts_client/src/gptp_ipc_channel.h:32</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L39">score/ts_client/src/gptp_ipc_receiver.cpp:39</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_channel.h#L32">score/ts_client/src/gptp_ipc_channel.h:32</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L207">GptpIpcRoundtripTest__ReceiverOpen_WrongMagic_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver_test.cpp#L169">GptpIpcReceiverTest__Open_TooSmallShm_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_acc_qual_api">feat_req__time__vehicle_time_acc_qual_api</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_time_pt_qual">feat_req__time__vehicle_time_time_pt_qual</a></span></span></div>
@@ -635,7 +678,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-8cebfaa2">
+<div class="need_container docutils container" id="SNCB-4e8e90fd">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__publisher_creates">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -657,7 +700,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L34">score/ts_client/src/gptp_ipc_publisher.cpp:34</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L34">score/ts_client/src/gptp_ipc_publisher.cpp:34</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L46">GptpIpcRoundtripTest__ReceiverOpen_AfterPublisherOpen_ReturnsTrue<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -683,7 +727,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-a7e8ec91">
+<div class="need_container docutils container" id="SNCB-5e20acf7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__receiver_multi_reader">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -705,7 +749,7 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L40">score/ts_client/src/gptp_ipc_receiver.cpp:40</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L40">score/ts_client/src/gptp_ipc_receiver.cpp:40</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_ctrl_flow">feat_req__time__vehicle_time_ctrl_flow</a></span></span></div>
@@ -731,7 +775,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-f65a2eeb">
+<div class="need_container docutils container" id="SNCB-ef1d738b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__data_validity">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -753,7 +797,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L66">score/ts_client/src/gptp_ipc_receiver.cpp:66</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L66">score/ts_client/src/gptp_ipc_receiver.cpp:66</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver_test.cpp#L169">GptpIpcReceiverTest__Open_TooSmallShm_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_acc_qual_api">feat_req__time__vehicle_time_acc_qual_api</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_time_pt_qual">feat_req__time__vehicle_time_time_pt_qual</a></span></span></div>
@@ -782,7 +827,7 @@
 </section>
 <section id="data-synchronization">
 <h3>Data Synchronization<a class="headerlink" href="#data-synchronization" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-928b1a8e">
+<div class="need_container docutils container" id="SNCB-3e8fdd35">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__seqlock_protocol">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -804,7 +849,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L57">score/ts_client/src/gptp_ipc_publisher.cpp:57</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L30">score/ts_client/src/gptp_ipc_receiver.cpp:30</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L109">score/ts_client/src/gptp_ipc_receiver.cpp:109</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_channel.h#L45">score/ts_client/src/gptp_ipc_channel.h:45</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L57">score/ts_client/src/gptp_ipc_publisher.cpp:57</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L30">score/ts_client/src/gptp_ipc_receiver.cpp:30</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L109">score/ts_client/src/gptp_ipc_receiver.cpp:109</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_channel.h#L45">score/ts_client/src/gptp_ipc_channel.h:45</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L57">GptpIpcRoundtripTest__ReceiverReceive_BeforeAnyPublish_ReturnsNullopt<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L224">GptpIpcRoundtripTest__Receive_PersistentOddSeq_ExhaustsRetriesAndReturnsNullopt<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L242">GptpIpcRoundtripTest__Receive_SeqConfirmMismatch_ExhaustsRetriesAndReturnsNullopt<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_ctrl_flow">feat_req__time__vehicle_time_ctrl_flow</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -833,7 +879,7 @@
 </section>
 <section id="data-exchange-interfaces">
 <h3>Data Exchange Interfaces<a class="headerlink" href="#data-exchange-interfaces" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-b996195e">
+<div class="need_container docutils container" id="SNCB-9f1ced65">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__sync_status_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -855,7 +901,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L57">score/ts_client/src/gptp_ipc_publisher.cpp:57</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L109">score/ts_client/src/gptp_ipc_receiver.cpp:109</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_data.h#L25">score/ts_client/src/gptp_ipc_data.h:25</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L57">score/ts_client/src/gptp_ipc_publisher.cpp:57</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L109">score/ts_client/src/gptp_ipc_receiver.cpp:109</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_data.h#L25">score/ts_client/src/gptp_ipc_data.h:25</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L100">GptpIpcRoundtripTest__PublishReceive_StatusFlags_RoundtripCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -881,7 +928,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-582dafce">
+<div class="need_container docutils container" id="SNCB-9dbba4a9">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__sync_fup_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -903,7 +950,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L58">score/ts_client/src/gptp_ipc_publisher.cpp:58</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L110">score/ts_client/src/gptp_ipc_receiver.cpp:110</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_data.h#L38">score/ts_client/src/gptp_ipc_data.h:38</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L58">score/ts_client/src/gptp_ipc_publisher.cpp:58</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L110">score/ts_client/src/gptp_ipc_receiver.cpp:110</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_data.h#L38">score/ts_client/src/gptp_ipc_data.h:38</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L126">GptpIpcRoundtripTest__PublishReceive_SyncFupData_RoundtripCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -929,7 +977,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-36b3e40e">
+<div class="need_container docutils container" id="SNCB-425c6311">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__pdelay_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -951,7 +999,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L58">score/ts_client/src/gptp_ipc_publisher.cpp:58</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L110">score/ts_client/src/gptp_ipc_receiver.cpp:110</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_data.h#L53">score/ts_client/src/gptp_ipc_data.h:53</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L58">score/ts_client/src/gptp_ipc_publisher.cpp:58</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L110">score/ts_client/src/gptp_ipc_receiver.cpp:110</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_data.h#L53">score/ts_client/src/gptp_ipc_data.h:53</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L158">GptpIpcRoundtripTest__PublishReceive_PDelayData_RoundtripCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -977,7 +1026,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-2b3bd391">
+<div class="need_container docutils container" id="SNCB-76a676a3">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__time_correlation_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -999,7 +1048,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L59">score/ts_client/src/gptp_ipc_publisher.cpp:59</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L111">score/ts_client/src/gptp_ipc_receiver.cpp:111</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_data.h#L74">score/ts_client/src/gptp_ipc_data.h:74</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L59">score/ts_client/src/gptp_ipc_publisher.cpp:59</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L111">score/ts_client/src/gptp_ipc_receiver.cpp:111</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_data.h#L74">score/ts_client/src/gptp_ipc_data.h:74</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_roundtrip_test.cpp#L71">GptpIpcRoundtripTest__PublishReceive_BasicFields_RoundtripCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1028,7 +1078,7 @@
 </section>
 <section id="platform-abstraction">
 <h3>Platform Abstraction<a class="headerlink" href="#platform-abstraction" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-f295b7eb">
+<div class="need_container docutils container" id="SNCB-6f0984f2">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__platform_support">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1050,7 +1100,7 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_publisher.cpp#L35">score/ts_client/src/gptp_ipc_publisher.cpp:35</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_receiver.cpp#L40">score/ts_client/src/gptp_ipc_receiver.cpp:40</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_publisher.cpp#L35">score/ts_client/src/gptp_ipc_publisher.cpp:35</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_receiver.cpp#L40">score/ts_client/src/gptp_ipc_receiver.cpp:40</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1080,7 +1130,7 @@
 </section>
 <section id="non-functional-requirements">
 <h2>Non-Functional Requirements<a class="headerlink" href="#non-functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-cd81423f">
+<div class="need_container docutils container" id="SNCB-b470e42f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__ts_client__cache_optimization">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1102,7 +1152,7 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">ts_client</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/42e11e3e89088abd048d2a1bba2ce25466334dbf/score/ts_client/src/gptp_ipc_channel.h#L45">score/ts_client/src/gptp_ipc_channel.h:45</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/aafc6fe221b737053a6274f8e068c07b64eb1787/score/ts_client/src/gptp_ipc_channel.h#L45">score/ts_client/src/gptp_ipc_channel.h:45</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_ctrl_flow">feat_req__time__vehicle_time_ctrl_flow</a></span></span></div>
@@ -1131,7 +1181,7 @@
 </section>
 <section id="assumption-of-use-requirements">
 <h2>Assumption of Use Requirements<a class="headerlink" href="#assumption-of-use-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-d99e57d1">
+<div class="need_container docutils container" id="SNCB-c45cbbd0">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__ts_client__single_publisher">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1176,7 +1226,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-eef762e2">
+<div class="need_container docutils container" id="SNCB-843c8bbb">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__ts_client__shm_permissions">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
