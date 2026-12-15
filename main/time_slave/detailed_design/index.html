@@ -487,7 +487,7 @@
                   
   <section id="time-slave-detailed-design">
 <span id="time-slave-detailed-design-index"></span><h1>Time Slave Detailed Design<a class="headerlink" href="#time-slave-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-60ac5ed8">
+<div class="need_container docutils container" id="SNCB-f8137229">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_slave_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -663,13 +663,28 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <li><p><code class="docutils literal notranslate"><span class="pre">SyncStateMachine</span></code> uses <code class="docutils literal notranslate"><span class="pre">std::atomic&lt;bool&gt;</span></code> timeout flag written by RxThread and read by main thread</p></li>
 </ul>
 </section>
-<section id="hardware-timestamping-fallback">
-<h4>Hardware Timestamping Fallback<a class="headerlink" href="#hardware-timestamping-fallback" title="Link to this heading">#</a></h4>
-<p>During <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>, <code class="docutils literal notranslate"><span class="pre">GptpEngine</span></code> calls <code class="docutils literal notranslate"><span class="pre">RawSocket::EnableHwTimestamping()</span></code> to request NIC-level receive timestamps (<code class="docutils literal notranslate"><span class="pre">SO_TIMESTAMPING</span></code> on Linux). If the NIC does not support hardware timestamping, the call returns <code class="docutils literal notranslate"><span class="pre">false</span></code> and a warning is logged:</p>
+<section id="timestamp-source-selection">
+<h4>Timestamp Source Selection<a class="headerlink" href="#timestamp-source-selection" title="Link to this heading">#</a></h4>
+<p>Each <code class="docutils literal notranslate"><span class="pre">RawSocket</span></code> implementation selects its timestamp source exactly once per interface,
+at <code class="docutils literal notranslate"><span class="pre">EnableHwTimestamping()</span></code> (Linux) / <code class="docutils literal notranslate"><span class="pre">qnx_raw_open()</span></code> (QNX) time, and never mixes
+sources afterwards – every timestamp of one Sync/Follow_Up evaluation or one peer delay
+measurement comes from the same clock:</p>
+<ul class="simple">
+<li><p><strong>Hardware timestamps</strong>, if the NIC supports them: <code class="docutils literal notranslate"><span class="pre">SO_TIMESTAMPING</span></code> on Linux, BPF
+<code class="docutils literal notranslate"><span class="pre">BIOCSTSTAMP</span></code> + <code class="docutils literal notranslate"><span class="pre">PTP_GET_TIME</span></code> (both read the PHC) on QNX.</p></li>
+<li><p><strong>Software timestamps</strong> otherwise, from a free-running monotonic clock: <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code>
+on both platforms. This is deliberately <em>not</em> the Linux kernel’s
+<code class="docutils literal notranslate"><span class="pre">SOF_TIMESTAMPING_*_SOFTWARE</span></code> option, which is itself <code class="docutils literal notranslate"><span class="pre">CLOCK_REALTIME</span></code>-based, and <em>not</em>
+<code class="docutils literal notranslate"><span class="pre">CLOCK_REALTIME</span></code> directly on QNX – <code class="docutils literal notranslate"><span class="pre">score::time</span></code> keeps <code class="docutils literal notranslate"><span class="pre">CLOCK_REALTIME</span></code> aligned to
+Absolute Time, so it can step/jump and would falsify the offset and peer-delay computation
+if mixed with a PHC- or wire-derived timestamp from the same evaluation.</p></li>
+</ul>
+<p>If the NIC does not support hardware timestamping, a warning is logged once during
+<code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>GptpEngine: HW timestamping not available on &lt;iface&gt;, falling back to SW timestamps
 </pre></div>
 </div>
-<p>The engine continues to run normally. The difference between the two modes:</p>
+<p>The difference between the two modes:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 30.0%" />
@@ -685,11 +700,11 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">recvHardwareTS</span></code> (Sync receive time)</p></td>
 <td><p>NIC hardware timestamp (nanosecond resolution, captured at wire level)</p></td>
-<td><p>Software timestamp (captured at socket receive, higher jitter)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> timestamp (captured at socket receive, higher jitter)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sync_fup_data.reference_local_timestamp</span></code></p></td>
 <td><p>Derived from NIC hardware timestamp</p></td>
-<td><p>Derived from software timestamp</p></td>
+<td><p>Derived from <code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> timestamp</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GptpIpcData.local_time</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CLOCK_MONOTONIC</span></code> at the instant of reception, derived from the NIC timestamp (see below)</p></td>
@@ -702,7 +717,30 @@ consumer (<code class="docutils literal notranslate"><span class="pre">ShmPTPEng
 </tbody>
 </table>
 </div>
-<p>The fallback does not affect protocol correctness – Sync/FollowUp correlation and peer delay measurement continue to work – but the computed clock offset will be less accurate due to higher receive timestamp jitter.</p>
+<p>Sync/Follow_Up correlation and peer delay measurement continue to work in either mode, with
+reduced accuracy in SW fallback due to higher receive timestamp jitter.</p>
+</section>
+<section id="missing-timestamp-handling">
+<h4>Missing-Timestamp Handling<a class="headerlink" href="#missing-timestamp-handling" title="Link to this heading">#</a></h4>
+<p>If no timestamp from the locked source could be captured for a frame (e.g. a hardware TX
+timestamp that never arrives within the poll window), <code class="docutils literal notranslate"><span class="pre">RawSocket::Recv()</span></code> / <code class="docutils literal notranslate"><span class="pre">Send()</span></code>
+return the sentinel <code class="docutils literal notranslate"><span class="pre">kNoHwTimestamp</span></code> (<code class="docutils literal notranslate"><span class="pre">raw_socket.h</span></code>) instead of an all-zero
+<code class="docutils literal notranslate"><span class="pre">timespec</span></code>. A zero timestamp is a valid value (<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">=</span> <span class="pre">0</span></code>) and must never be confused with
+“no timestamp available”.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GptpEngine::HandlePacket()</span></code> checks <code class="docutils literal notranslate"><span class="pre">IsValidTmv()</span></code> (<code class="docutils literal notranslate"><span class="pre">clock_util.h</span></code>) before using a
+received timestamp and discards the affected message rather than passing on a missing
+value as 0:</p>
+<ul class="simple">
+<li><p>A Sync with a missing receive timestamp is dropped before reaching <code class="docutils literal notranslate"><span class="pre">SyncStateMachine</span></code>.</p></li>
+<li><p>A Pdelay_Req with a missing receive timestamp (t2) is not answered.</p></li>
+<li><p>A Pdelay_Resp with a missing receive timestamp (t4) is not forwarded to
+<code class="docutils literal notranslate"><span class="pre">PeerDelayMeasurer</span></code>.</p></li>
+<li><p>If the Pdelay_Resp transmit timestamp (t3) is missing, <code class="docutils literal notranslate"><span class="pre">SendPDelayResponseAndFollowUp()</span></code>
+does not send the Pdelay_Resp_Follow_Up; the peer’s measurement for that sequence simply
+times out instead of completing with a corrupted value.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">PeerDelayMeasurer</span></code> already rejects a measurement whose t1 (its own Pdelay_Req transmit
+timestamp) is missing, via the same <code class="docutils literal notranslate"><span class="pre">ns</span> <span class="pre">&lt;</span> <span class="pre">0</span></code> sentinel check on <code class="docutils literal notranslate"><span class="pre">sendHardwareTS</span></code>.</p>
 </section>
 <section id="local-time-anchor">
 <h4>Local Time Anchor<a class="headerlink" href="#local-time-anchor" title="Link to this heading">#</a></h4>
@@ -1084,7 +1122,8 @@ consuming side, are documented in the <a class="reference internal" href="../../
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Class View</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#threading-model">Threading Model</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#concurrency-aspects">Concurrency Aspects</a></li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-timestamping-fallback">Hardware Timestamping Fallback</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#timestamp-source-selection">Timestamp Source Selection</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#missing-timestamp-handling">Missing-Timestamp Handling</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#local-time-anchor">Local Time Anchor</a></li>
 </ul>
 </li>
