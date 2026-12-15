@@ -485,9 +485,53 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="time-slave-component-requirements">
+  
+<style>
+.score-testcase-result {
+  font-weight: bold;
+}
+.score-testcase-result--passed {
+  color: #146c2e;
+}
+.score-testcase-result--failed {
+  color: #b42318;
+}
+.score-testcase-result--skipped {
+  color: #8a5300;
+}
+.score-testcase-result--disabled {
+  color: #5f6368;
+}
+html[data-theme="dark"] .score-testcase-result--passed {
+  color: #7ee787;
+}
+html[data-theme="dark"] .score-testcase-result--failed {
+  color: #ff7b72;
+}
+html[data-theme="dark"] .score-testcase-result--skipped {
+  color: #d29922;
+}
+html[data-theme="dark"] .score-testcase-result--disabled {
+  color: #c4cad2;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .score-testcase-result--passed {
+    color: #7ee787;
+  }
+  html:not([data-theme="light"]) .score-testcase-result--failed {
+    color: #ff7b72;
+  }
+  html:not([data-theme="light"]) .score-testcase-result--skipped {
+    color: #d29922;
+  }
+  html:not([data-theme="light"]) .score-testcase-result--disabled {
+    color: #c4cad2;
+  }
+}
+</style>
+<section id="time-slave-component-requirements">
 <h1>Time Slave Component Requirements<a class="headerlink" href="#time-slave-component-requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-20cec720">
+<div class="need_container docutils container" id="SNCB-18c3d721">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_slave_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -537,7 +581,7 @@
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
 <section id="initialization-and-lifecycle">
 <h3>Initialization and Lifecycle<a class="headerlink" href="#initialization-and-lifecycle" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-df2bb6e6">
+<div class="need_container docutils container" id="SNCB-fbefe6a3">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__startup">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -559,7 +603,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L71">score/time_slave/src/gptp/gptp_engine.cpp:71</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/time_slave.cpp#L41">score/time_slave/src/application/time_slave.cpp:41</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L71">score/time_slave/src/gptp/gptp_engine.cpp:71</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/time_slave.cpp#L34">score/time_slave/src/application/time_slave.cpp:34</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L417">GptpEngineFakeTest__Initialize_WithFakeSocket_ReturnsTrue<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L479">GptpEngineFakeTest__Initialize_HwTsUnavailable_StillReturnsTrue<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L463">GptpEngineIdentityFailTest__Initialize_IdentityResolveFails_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L757">GptpEngineRealSocketTest__Initialize_NonExistentInterface_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L774">GptpEngineSocketFailTest__Initialize_SocketOpenFails_ReturnsFalse<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -585,7 +630,7 @@
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-61fc5c14">
+<div class="need_container docutils container" id="SNCB-57889491">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__configuration">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -607,7 +652,8 @@
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/configuration/config_parser.cpp#L126">score/time_slave/src/application/configuration/config_parser.cpp:126</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/time_slave.cpp#L41">score/time_slave/src/application/time_slave.cpp:41</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser.cpp#L251">score/time_slave/src/application/configuration/config_parser.cpp:251</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/time_slave.cpp#L34">score/time_slave/src/application/time_slave.cpp:34</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser_test.cpp#L55">ConfigParserTest__EmptyObjectReturnsDefaults<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser_test.cpp#L82">ConfigParserTest__ParseAllTopLevelFields<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser_test.cpp#L110">ConfigParserTest__ParsePhcConfig<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser_test.cpp#L131">ConfigParserTest__ParseQnxConfig<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser_test.cpp#L150">ConfigParserTest__ParsePartialFields<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/configuration/config_parser_test.cpp#L172">ConfigParserTest__FullExampleConfigRoundTrip<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -643,7 +689,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-3adfefa5">
+<div class="need_container docutils container" id="SNCB-7db22494">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__shutdown">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -665,7 +711,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L131">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:131</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L136">score/time_slave/src/gptp/gptp_engine.cpp:136</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/main.cpp#L17">score/time_slave/src/application/main.cpp:17</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/time_slave.cpp#L119">score/time_slave/src/application/time_slave.cpp:119</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/raw_socket.cpp#L60">score/time_slave/src/gptp/platform/qnx/raw_socket.cpp:60</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L170">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:170</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L136">score/time_slave/src/gptp/gptp_engine.cpp:136</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/time_slave.cpp#L123">score/time_slave/src/application/time_slave.cpp:123</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/main.cpp#L17">score/time_slave/src/application/main.cpp:17</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/raw_socket.cpp#L70">score/time_slave/src/gptp/platform/qnx/raw_socket.cpp:70</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L433">GptpEngineFakeTest__Deinitialize_AfterInitialize_ReturnsTrue<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -694,7 +741,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="gptp-message-processing">
 <h3>gPTP Message Processing<a class="headerlink" href="#gptp-message-processing" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-49615196">
+<div class="need_container docutils container" id="SNCB-6d51fe7b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__domain_filtering">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -716,7 +763,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L29">score/time_slave/src/gptp/details/pdelay_measurer.cpp:29</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L268">score/time_slave/src/gptp/gptp_engine.cpp:268</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L273">score/time_slave/src/gptp/gptp_engine.cpp:273</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L283">score/time_slave/src/gptp/gptp_engine.cpp:283</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L373">score/time_slave/src/gptp/gptp_engine.cpp:373</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.h#L44">score/time_slave/src/gptp/gptp_engine.h:44</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L29">score/time_slave/src/gptp/details/pdelay_measurer.cpp:29</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L268">score/time_slave/src/gptp/gptp_engine.cpp:268</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L273">score/time_slave/src/gptp/gptp_engine.cpp:273</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L287">score/time_slave/src/gptp/gptp_engine.cpp:287</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L377">score/time_slave/src/gptp/gptp_engine.cpp:377</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.h#L44">score/time_slave/src/gptp/gptp_engine.h:44</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -742,7 +789,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-fabc2fb7">
+<div class="need_container docutils container" id="SNCB-55a8bec5">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__ethernet_address">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -764,7 +811,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/frame_codec.cpp#L75">score/time_slave/src/gptp/details/frame_codec.cpp:75</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp#L246">score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp:246</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/frame_codec.cpp#L75">score/time_slave/src/gptp/details/frame_codec.cpp:75</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp#L246">score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp:246</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -790,7 +837,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-d3a668b1">
+<div class="need_container docutils container" id="SNCB-4de15d1f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__sync_reception">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -812,7 +859,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L100">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:100</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L140">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:140</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L273">score/time_slave/src/gptp/gptp_engine.cpp:273</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp#L313">score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp:313</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L123">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:123</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L182">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:182</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L228">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:228</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L273">score/time_slave/src/gptp/gptp_engine.cpp:273</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp#L374">score/time_slave/src/gptp/platform/qnx/qnx_raw_shim.cpp:374</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L492">GptpEngineFakeTest__HandlePacket_SyncFollowUp_SnapshotBecomesSync<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -838,7 +886,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-c2fa6636">
+<div class="need_container docutils container" id="SNCB-62230954">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__followup_processing">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -860,7 +908,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/sync_state_machine.cpp#L50">score/time_slave/src/gptp/details/sync_state_machine.cpp:50</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L282">score/time_slave/src/gptp/gptp_engine.cpp:282</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/sync_state_machine.cpp#L50">score/time_slave/src/gptp/details/sync_state_machine.cpp:50</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L286">score/time_slave/src/gptp/gptp_engine.cpp:286</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/message_parser_test.cpp#L162">MessageParserTest__FollowUp_Body_TimestampDecodedCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/sync_state_machine_test.cpp#L111">SyncStateMachineTest__SeqIdMismatch_ReturnsNullopt_ThenMatchesOnNext<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -886,7 +935,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-67c7bab9">
+<div class="need_container docutils container" id="SNCB-ede32d5d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__offset_calculation">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -908,7 +957,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/sync_state_machine.cpp#L98">score/time_slave/src/gptp/details/sync_state_machine.cpp:98</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L282">score/time_slave/src/gptp/gptp_engine.cpp:282</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/sync_state_machine.cpp#L98">score/time_slave/src/gptp/details/sync_state_machine.cpp:98</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L286">score/time_slave/src/gptp/gptp_engine.cpp:286</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/sync_state_machine_test.cpp#L77">SyncStateMachineTest__SyncThenFollowUp_MatchingSeq_ReturnsSyncResult<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -934,7 +984,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-423238d8">
+<div class="need_container docutils container" id="SNCB-0efb17ad">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__pdelay_req">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -956,7 +1006,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L29">score/time_slave/src/gptp/details/pdelay_measurer.cpp:29</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L201">score/time_slave/src/gptp/gptp_engine.cpp:201</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.h#L44">score/time_slave/src/gptp/gptp_engine.h:44</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L29">score/time_slave/src/gptp/details/pdelay_measurer.cpp:29</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L201">score/time_slave/src/gptp/gptp_engine.cpp:201</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.h#L44">score/time_slave/src/gptp/gptp_engine.h:44</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -982,7 +1032,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-362c94c0">
+<div class="need_container docutils container" id="SNCB-c4c3b0ac">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__pdelay_req_response">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1004,7 +1054,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L268">score/time_slave/src/gptp/gptp_engine.cpp:268</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L373">score/time_slave/src/gptp/gptp_engine.cpp:373</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L268">score/time_slave/src/gptp/gptp_engine.cpp:268</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L377">score/time_slave/src/gptp/gptp_engine.cpp:377</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine_test.cpp#L661">GptpEngineFakeTest__PdelayReq_Response_TimestampsInNetworkByteOrder<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1030,7 +1081,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-1a177996">
+<div class="need_container docutils container" id="SNCB-96a40b6e">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__pdelay_resp_reception">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1052,7 +1103,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L91">score/time_slave/src/gptp/details/pdelay_measurer.cpp:91</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L308">score/time_slave/src/gptp/gptp_engine.cpp:308</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L91">score/time_slave/src/gptp/details/pdelay_measurer.cpp:91</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L312">score/time_slave/src/gptp/gptp_engine.cpp:312</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/message_parser_test.cpp#L182">MessageParserTest__PdelayResp_Body_TimestampDecodedCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer_test.cpp#L62">PeerDelayMeasurerTest__SeqIdMismatch_BetweenReqAndResp_NoResult<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1078,7 +1130,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-21c92353">
+<div class="need_container docutils container" id="SNCB-4aaf417e">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__pdelay_resp_fu_rx">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1100,7 +1152,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L101">score/time_slave/src/gptp/details/pdelay_measurer.cpp:101</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L316">score/time_slave/src/gptp/gptp_engine.cpp:316</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L101">score/time_slave/src/gptp/details/pdelay_measurer.cpp:101</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L320">score/time_slave/src/gptp/gptp_engine.cpp:320</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/message_parser_test.cpp#L201">MessageParserTest__PdelayRespFollowUp_Body_TimestampDecodedCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer_test.cpp#L75">PeerDelayMeasurerTest__SeqIdMismatch_BetweenRespAndFup_NoResult<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1126,7 +1179,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-8dfd5e39">
+<div class="need_container docutils container" id="SNCB-45fbd662">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__pdelay_computation">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1148,7 +1201,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L111">score/time_slave/src/gptp/details/pdelay_measurer.cpp:111</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer.cpp#L111">score/time_slave/src/gptp/details/pdelay_measurer.cpp:111</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer_test.cpp#L103">PeerDelayMeasurerTest__Computation_SymmetricLink_CorrectDelay<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer_test.cpp#L118">PeerDelayMeasurerTest__Computation_AsymmetricLink_CorrectDelay<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/pdelay_measurer_test.cpp#L141">PeerDelayMeasurerTest__Computation_CorrectionField_AppliedToT3<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1177,7 +1231,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="clock-synchronization">
 <h3>Clock Synchronization<a class="headerlink" href="#clock-synchronization" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-d8e03ae0">
+<div class="need_container docutils container" id="SNCB-4ed0785f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__phc_offset">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1199,7 +1253,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp#L66">score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp:66</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/phc/phc_adjuster.h#L31">score/time_slave/src/gptp/phc/phc_adjuster.h:31</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp#L43">score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp:43</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp#L66">score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp:66</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/phc/phc_adjuster.h#L31">score/time_slave/src/gptp/phc/phc_adjuster.h:31</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp#L43">score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp:43</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1225,7 +1279,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-2c671586">
+<div class="need_container docutils container" id="SNCB-e216e1e5">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__phc_frequency">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1247,7 +1301,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/details/sync_state_machine.cpp#L98">score/time_slave/src/gptp/details/sync_state_machine.cpp:98</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp#L91">score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp:91</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp#L56">score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp:56</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/sync_state_machine.cpp#L98">score/time_slave/src/gptp/details/sync_state_machine.cpp:98</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp#L91">score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp:91</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp#L56">score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp:56</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/details/sync_state_machine_test.cpp#L199">SyncStateMachineTest__NeighborRateRatio_AfterTwoPairs_Computed<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1276,7 +1331,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="data-publishing">
 <h3>Data Publishing<a class="headerlink" href="#data-publishing" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-c39f41aa">
+<div class="need_container docutils container" id="SNCB-32632e1e">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__sync_publishing">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1298,7 +1353,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L153">score/time_slave/src/gptp/gptp_engine.cpp:153</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L328">score/time_slave/src/gptp/gptp_engine.cpp:328</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/time_slave.cpp#L119">score/time_slave/src/application/time_slave.cpp:119</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L153">score/time_slave/src/gptp/gptp_engine.cpp:153</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L332">score/time_slave/src/gptp/gptp_engine.cpp:332</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/time_slave.cpp#L123">score/time_slave/src/application/time_slave.cpp:123</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1327,7 +1382,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="platform-abstraction">
 <h3>Platform Abstraction<a class="headerlink" href="#platform-abstraction" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-77535b24">
+<div class="need_container docutils container" id="SNCB-ac9d008c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__platform_support">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1349,7 +1404,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L140">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:140</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L182">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:182</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp#L48">score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp:48</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp#L29">score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp:29</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/raw_socket.cpp#L71">score/time_slave/src/gptp/platform/qnx/raw_socket.cpp:71</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/platform/qnx/raw_socket.cpp#L84">score/time_slave/src/gptp/platform/qnx/raw_socket.cpp:84</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L228">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:228</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/raw_socket.cpp#L270">score/time_slave/src/gptp/platform/linux/raw_socket.cpp:270</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp#L48">score/time_slave/src/gptp/platform/linux/phc_adjuster.cpp:48</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp#L29">score/time_slave/src/gptp/platform/qnx/phc_adjuster.cpp:29</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/raw_socket.cpp#L81">score/time_slave/src/gptp/platform/qnx/raw_socket.cpp:81</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/platform/qnx/raw_socket.cpp#L94">score/time_slave/src/gptp/platform/qnx/raw_socket.cpp:94</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync">feat_req__time__vehicle_time_sync</a></span></span></div>
@@ -1378,7 +1433,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="error-handling">
 <h3>Error Handling<a class="headerlink" href="#error-handling" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-26465003">
+<div class="need_container docutils container" id="SNCB-10bf3002">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__error_reporting">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1400,7 +1455,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L71">score/time_slave/src/gptp/gptp_engine.cpp:71</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L185">score/time_slave/src/gptp/gptp_engine.cpp:185</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/gptp_engine.cpp#L250">score/time_slave/src/gptp/gptp_engine.cpp:250</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/application/time_slave.cpp#L41">score/time_slave/src/application/time_slave.cpp:41</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L71">score/time_slave/src/gptp/gptp_engine.cpp:71</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L185">score/time_slave/src/gptp/gptp_engine.cpp:185</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/gptp_engine.cpp#L250">score/time_slave/src/gptp/gptp_engine.cpp:250</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/application/time_slave.cpp#L34">score/time_slave/src/application/time_slave.cpp:34</a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync_log">feat_req__time__vehicle_time_sync_log</a></span></span></div>
@@ -1429,7 +1484,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="diagnostics-and-debugging">
 <h3>Diagnostics and Debugging<a class="headerlink" href="#diagnostics-and-debugging" title="Link to this heading">#</a></h3>
-<div class="need_container docutils container" id="SNCB-a11f360f">
+<div class="need_container docutils container" id="SNCB-3e2bf003">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__time_slave__diagnostics">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1451,7 +1506,8 @@ Likewise, if certain configuration items are missing in the file, their predefin
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">time_slave</span></span></span></div>
 <div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_time</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/record/recorder.cpp#L38">score/time_slave/src/gptp/record/recorder.cpp:38</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/bfe9a7f4a7d04c7d27798220d0797dcd19e4d2f7/score/time_slave/src/gptp/instrument/probe.cpp#L33">score/time_slave/src/gptp/instrument/probe.cpp:33</a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/record/recorder.cpp#L38">score/time_slave/src/gptp/record/recorder.cpp:38</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/instrument/probe.cpp#L33">score/time_slave/src/gptp/instrument/probe.cpp:33</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/record/recorder_test.cpp#L107">RecorderFileTest__NewFile_ContainsCsvHeader<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/record/recorder_test.cpp#L123">RecorderFileTest__Record_WritesOneDataLine<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/record/recorder_test.cpp#L174">RecorderFileTest__Record_FieldsWrittenCorrectly<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/time/blob/b1a68bd3f36cee57e9b32f82d4e7d59e5b75806c/score/time_slave/src/gptp/instrument/probe_test.cpp#L114">ProbeManagerWithRecorderTest__Trace_WritesToRecorder<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/time/requirements/index.html#feat_req__time__vehicle_time_sync_log">feat_req__time__vehicle_time_sync_log</a></span></span></div>
@@ -1481,7 +1537,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </section>
 <section id="assumption-of-use-requirements">
 <h2>Assumption of Use Requirements<a class="headerlink" href="#assumption-of-use-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-b418248d">
+<div class="need_container docutils container" id="SNCB-495d2337">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__time_slave__network_config">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1526,7 +1582,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-3036abd3">
+<div class="need_container docutils container" id="SNCB-dc15cb89">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__time_slave__single_instance">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1571,7 +1627,7 @@ Likewise, if certain configuration items are missing in the file, their predefin
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-99bd9c33">
+<div class="need_container docutils container" id="SNCB-08497b19">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__time_slave__hw_timestamping">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
