@@ -225,7 +225,7 @@ git_override(
 
 bazel_dep(name = "score_itf", version = "1.0.1")
 
-bazel_dep(name = "score_os_images", version = "0.0.5", dev_dependency = True)
+bazel_dep(name = "score_os_images", version = "0.0.6", dev_dependency = True)
 bazel_dep(name = "bazel_skylib", version = "1.9.0", dev_dependency = True)
 
 bazel_dep(name = "rules_pkg", version = "1.2.0")
