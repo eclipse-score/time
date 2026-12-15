@@ -15,13 +15,17 @@
 
 #include <gtest/gtest.h>
 
+#include <fcntl.h>
+#include <linux/ethtool.h>
 #include <linux/net_tstamp.h>
 #include <linux/sockios.h>
 #include <net/if.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <cerrno>
+#include <cstdint>
 #include <cstring>
+#include <string>
 
 namespace score
 {
@@ -59,13 +63,26 @@ class FakeOsSyscalls final : public OsSyscalls
     // ── ioctl ─────────────────────────────────────────────────────────────────
     bool ioctl_siocgifindex_fail{false};   // SIOCGIFINDEX failure
     bool ioctl_siocshwtstamp_fail{false};  // first SIOCSHWTSTAMP failure (fallback exercised)
+    bool ioctl_siocshwtstamp_fail_always{false};
+    int phc_index{-1};
+    bool ioctl_ethtool_fail{false};
 
-    int ioctl_call(int /*fd*/, unsigned long req, void* /*arg*/) noexcept override
+    int ioctl_call(int /*fd*/, unsigned long req, void* arg) noexcept override
     {
+        if (req == SIOCETHTOOL)
+        {
+            if (ioctl_ethtool_fail)
+                return -1;
+            auto* ifr = static_cast<::ifreq*>(arg);
+            reinterpret_cast<::ethtool_ts_info*>(ifr->ifr_data)->phc_index = phc_index;
+            return 0;
+        }
         if (req == SIOCGIFINDEX)
             return ioctl_siocgifindex_fail ? -1 : 0;
         if (req == SIOCSHWTSTAMP)
         {
+            if (ioctl_siocshwtstamp_fail_always)
+                return -1;
             if (ioctl_siocshwtstamp_fail)
             {
                 ioctl_siocshwtstamp_fail = false;  // first call fails; second succeeds
@@ -110,9 +127,11 @@ class FakeOsSyscalls final : public OsSyscalls
     // ── poll ─────────────────────────────────────────────────────────────────
     int poll_result{0};  // 0=timeout, -1=error, >0=ready
     int poll_revents{POLLIN};
+    int poll_call_count{0};
 
     int poll_call(::pollfd* fds, ::nfds_t /*nfds*/, int /*timeout*/) noexcept override
     {
+        ++poll_call_count;
         if (fds != nullptr)
             fds[0].revents = (poll_result > 0) ? static_cast<short>(poll_revents) : 0;
         return poll_result;
@@ -202,6 +221,46 @@ class FakeOsSyscalls final : public OsSyscalls
             return -1;
         return static_cast<::ssize_t>(len);
     }
+
+    int phc_fd{77};
+    int last_open_flags{-1};
+    std::string last_open_path{};
+
+    int open_call(const char* path, int flags) noexcept override
+    {
+        last_open_path = path;
+        last_open_flags = flags;
+        return phc_fd;
+    }
+
+    std::int64_t mono_before_ns{10'000'000'000LL};
+    std::int64_t bracket_ns{2'000};
+    std::int64_t phc_ns{50'000'000'000LL};
+    bool clock_fail{false};
+    int phc_read_count{0};
+
+    int clock_gettime_call(::clockid_t clock_id, ::timespec* ts) noexcept override
+    {
+        if (clock_fail)
+            return -1;
+        std::int64_t ns = 0;
+        if (clock_id == CLOCK_MONOTONIC)
+        {
+            ns = mono_toggle_ ? mono_before_ns + bracket_ns : mono_before_ns;
+            mono_toggle_ = !mono_toggle_;
+        }
+        else
+        {
+            ++phc_read_count;
+            ns = phc_ns;
+        }
+        ts->tv_sec = static_cast<time_t>(ns / 1'000'000'000LL);
+        ts->tv_nsec = static_cast<long>(ns % 1'000'000'000LL);
+        return 0;
+    }
+
+  private:
+    bool mono_toggle_{false};
 };
 
 // Helper: open the socket successfully using the given fake syscalls.
@@ -415,6 +474,15 @@ TEST(RawSocketTest, EnableHwTimestamping_SiocshwtstampFallback_StillReturnsTrue)
     EXPECT_TRUE(sock.EnableHwTimestamping());
 }
 
+TEST(RawSocketTest, EnableHwTimestamping_SiocshwtstampAlwaysFails_ReturnsFalseAndDoesNotLock)
+{
+    FakeOsSyscalls fake;
+    fake.ioctl_siocshwtstamp_fail_always = true;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    EXPECT_FALSE(sock.EnableHwTimestamping());
+}
+
 TEST(RawSocketTest, EnableHwTimestamping_SetsockoptFails_ReturnsFalse)
 {
     FakeOsSyscalls fake;
@@ -422,6 +490,150 @@ TEST(RawSocketTest, EnableHwTimestamping_SetsockoptFails_ReturnsFalse)
     RawSocketImpl sock{&fake};
     OpenSocket(sock, fake);
     EXPECT_FALSE(sock.EnableHwTimestamping());
+}
+
+// ── RawSocket — HwTimestampToMonoNs() ─────────────────────────────────────────
+
+namespace
+{
+::timespec NsToTimespec(std::int64_t ns)
+{
+    return ::timespec{static_cast<time_t>(ns / 1'000'000'000LL), static_cast<long>(ns % 1'000'000'000LL)};
+}
+}  // namespace
+
+TEST(RawSocketTest, EnableHwTimestamping_OpensPhcOfTheNic)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 3;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    EXPECT_TRUE(sock.EnableHwTimestamping());
+    EXPECT_EQ(fake.last_open_path, "/dev/ptp3");
+    EXPECT_EQ(fake.last_open_flags, O_RDONLY);
+}
+
+TEST(RawSocketTest, EnableHwTimestamping_NoPhc_StillReturnsTrueAndDoesNotOpen)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = -1;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    EXPECT_TRUE(sock.EnableHwTimestamping());
+    EXPECT_TRUE(fake.last_open_path.empty());
+}
+
+TEST(RawSocketTest, EnableHwTimestamping_PhcOpenFails_StillReturnsTrue)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    fake.phc_fd = -1;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    EXPECT_TRUE(sock.EnableHwTimestamping());
+
+    std::int64_t mono_ns = 0;
+    EXPECT_FALSE(sock.HwTimestampToMonoNs(NsToTimespec(49'999'000'000LL), mono_ns));
+}
+
+TEST(RawSocketTest, EnableHwTimestamping_EthtoolFails_StillReturnsTrue)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    fake.ioctl_ethtool_fail = true;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    EXPECT_TRUE(sock.EnableHwTimestamping());
+    EXPECT_TRUE(fake.last_open_path.empty());
+}
+
+TEST(RawSocketTest, Close_AfterPhcOpened_ClosesPhcFd)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+    sock.Close();
+    EXPECT_EQ(fake.close_count, 2);
+}
+
+TEST(RawSocketTest, HwTimestampToMonoNs_NoPhc_ReturnsFalse)
+{
+    FakeOsSyscalls fake;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+
+    std::int64_t mono_ns = 123;
+    EXPECT_FALSE(sock.HwTimestampToMonoNs(NsToTimespec(49'999'000'000LL), mono_ns));
+    EXPECT_EQ(mono_ns, 123);
+}
+
+TEST(RawSocketTest, HwTimestampToMonoNs_SubtractsFrameAgeFromMonotonicSample)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+
+    constexpr std::int64_t kAgeNs = 400'000;
+    const ::timespec rx = NsToTimespec(fake.phc_ns - kAgeNs);
+
+    std::int64_t mono_ns = 0;
+    ASSERT_TRUE(sock.HwTimestampToMonoNs(rx, mono_ns));
+    EXPECT_EQ(mono_ns, fake.mono_before_ns + (fake.bracket_ns / 2) - kAgeNs);
+    EXPECT_EQ(fake.phc_read_count, 3);
+}
+
+TEST(RawSocketTest, HwTimestampToMonoNs_FrameNewerThanPhc_ReturnsFalse)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+
+    std::int64_t mono_ns = 0;
+    EXPECT_FALSE(sock.HwTimestampToMonoNs(NsToTimespec(fake.phc_ns + 1), mono_ns));
+}
+
+TEST(RawSocketTest, HwTimestampToMonoNs_FrameOlderThanLimit_ReturnsFalse)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+
+    std::int64_t mono_ns = 0;
+    EXPECT_FALSE(sock.HwTimestampToMonoNs(NsToTimespec(fake.phc_ns - 2'000'000'000LL), mono_ns));
+}
+
+TEST(RawSocketTest, HwTimestampToMonoNs_ZeroTimestamp_ReturnsFalse)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+
+    std::int64_t mono_ns = 0;
+    EXPECT_FALSE(sock.HwTimestampToMonoNs(::timespec{0, 0}, mono_ns));
+}
+
+TEST(RawSocketTest, HwTimestampToMonoNs_ClockReadFails_ReturnsFalse)
+{
+    FakeOsSyscalls fake;
+    fake.phc_index = 0;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
+    fake.clock_fail = true;
+
+    std::int64_t mono_ns = 0;
+    EXPECT_FALSE(sock.HwTimestampToMonoNs(NsToTimespec(fake.phc_ns - 1'000), mono_ns));
 }
 
 // ── RawSocket — Recv() ────────────────────────────────────────────────────────
@@ -460,18 +672,19 @@ TEST(RawSocketTest, Recv_RecvmsgFails_ReturnsNegativeOne)
     EXPECT_EQ(sock.Recv(buf, sizeof(buf), hwts, 10), -1);
 }
 
-TEST(RawSocketTest, Recv_Success_NoTimestamp_ReturnsLen)
+TEST(RawSocketTest, Recv_HwLocked_NoCmsgTimestamp_ReturnsSentinel)
 {
     FakeOsSyscalls fake;
     fake.poll_result = 1;
     fake.recvmsg_result = 14;  // 14 bytes received
     RawSocketImpl sock{&fake};
     OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
     std::uint8_t buf[256] = {};
     ::timespec hwts{};
     EXPECT_EQ(sock.Recv(buf, sizeof(buf), hwts, 10), 14);
-    EXPECT_EQ(hwts.tv_sec, 0);
-    EXPECT_EQ(hwts.tv_nsec, 0);
+    EXPECT_EQ(hwts.tv_sec, kNoHwTimestamp.tv_sec);
+    EXPECT_EQ(hwts.tv_nsec, kNoHwTimestamp.tv_nsec);
 }
 
 TEST(RawSocketTest, Recv_WithSoTimestampingCmsg_ExtractsHwts)
@@ -482,11 +695,36 @@ TEST(RawSocketTest, Recv_WithSoTimestampingCmsg_ExtractsHwts)
     fake.recvmsg_fill_hwts = true;  // inject ts[2]={1, 500_000_000}
     RawSocketImpl sock{&fake};
     OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
     std::uint8_t buf[256] = {};
     ::timespec hwts{};
     EXPECT_EQ(sock.Recv(buf, sizeof(buf), hwts, 10), 14);
     EXPECT_EQ(hwts.tv_sec, 1);
     EXPECT_EQ(hwts.tv_nsec, 500'000'000L);
+}
+
+TEST(RawSocketTest, Recv_HwTimestampingUnavailable_UsesMonotonicFreeRunningClock)
+{
+    FakeOsSyscalls fake;
+    fake.poll_result = 1;
+    fake.recvmsg_result = 14;
+    fake.recvmsg_fill_hwts = true;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+
+    ::timespec before{};
+    ASSERT_EQ(::clock_gettime(CLOCK_MONOTONIC, &before), 0);
+    std::uint8_t buf[256] = {};
+    ::timespec hwts{};
+    EXPECT_EQ(sock.Recv(buf, sizeof(buf), hwts, 10), 14);
+    ::timespec after{};
+    ASSERT_EQ(::clock_gettime(CLOCK_MONOTONIC, &after), 0);
+
+    const auto ts_ns = [](const ::timespec& t) {
+        return t.tv_sec * 1'000'000'000LL + t.tv_nsec;
+    };
+    EXPECT_GE(ts_ns(hwts), ts_ns(before));
+    EXPECT_LE(ts_ns(hwts), ts_ns(after));
 }
 
 // ── RawSocket — Send() ────────────────────────────────────────────────────────
@@ -502,18 +740,19 @@ TEST(RawSocketTest, Send_SendFails_ReturnsNegativeOne)
     EXPECT_EQ(sock.Send(data, 14, hwts), -1);
 }
 
-TEST(RawSocketTest, Send_Success_PollNoTxTs_ReturnsSentBytes)
+TEST(RawSocketTest, Send_HwLocked_NoTxTimestampCmsg_ReturnsSentinel)
 {
     FakeOsSyscalls fake;
     fake.send_result = 14;
     fake.poll_result = 0;  // no TX-timestamp event
     RawSocketImpl sock{&fake};
     OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
     const std::uint8_t data[14] = {};
     ::timespec hwts{};
     EXPECT_EQ(sock.Send(data, 14, hwts), 14);
-    EXPECT_EQ(hwts.tv_sec, 0);
-    EXPECT_EQ(hwts.tv_nsec, 0);
+    EXPECT_EQ(hwts.tv_sec, kNoHwTimestamp.tv_sec);
+    EXPECT_EQ(hwts.tv_nsec, kNoHwTimestamp.tv_nsec);
 }
 
 TEST(RawSocketTest, Send_Success_TxTimestampCmsg_ExtractsHwts)
@@ -527,6 +766,7 @@ TEST(RawSocketTest, Send_Success_TxTimestampCmsg_ExtractsHwts)
     fake.tx_fill_hwts = true;  // inject ts[2]={1,500_000_000}
     RawSocketImpl sock{&fake};
     OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
     const std::uint8_t data[14] = {};
     ::timespec hwts{};
     EXPECT_EQ(sock.Send(data, 14, hwts), 14);
@@ -544,11 +784,39 @@ TEST(RawSocketTest, Send_DrainErrQueue_WhileBodyExecuted)
     fake.errqueue_drain_count = 1;
     RawSocketImpl sock{&fake};
     OpenSocket(sock, fake);
+    ASSERT_TRUE(sock.EnableHwTimestamping());
     const std::uint8_t data[14] = {};
     ::timespec hwts{};
     EXPECT_EQ(sock.Send(data, 14, hwts), 14);
     // recvmsg was called: 1 DrainErrQueue call (returns 1) + 1 call (returns -1)
     EXPECT_GE(fake.recvmsg_call_count, 2);
+}
+
+TEST(RawSocketTest, Send_HwTimestampingUnavailable_UsesMonotonicFreeRunningClock)
+{
+    FakeOsSyscalls fake;
+    fake.send_result = 14;
+    fake.poll_result = 1;
+    fake.poll_revents = POLLERR;
+    fake.tx_result = 14;
+    fake.tx_fill_hwts = true;
+    RawSocketImpl sock{&fake};
+    OpenSocket(sock, fake);
+
+    ::timespec before{};
+    ASSERT_EQ(::clock_gettime(CLOCK_MONOTONIC, &before), 0);
+    const std::uint8_t data[14] = {};
+    ::timespec hwts{};
+    EXPECT_EQ(sock.Send(data, 14, hwts), 14);
+    ::timespec after{};
+    ASSERT_EQ(::clock_gettime(CLOCK_MONOTONIC, &after), 0);
+
+    const auto ts_ns = [](const ::timespec& t) {
+        return t.tv_sec * 1'000'000'000LL + t.tv_nsec;
+    };
+    EXPECT_GE(ts_ns(hwts), ts_ns(before));
+    EXPECT_LE(ts_ns(hwts), ts_ns(after));
+    EXPECT_EQ(fake.poll_call_count, 0);
 }
 
 // ── NetworkIdentity ───────────────────────────────────────────────────────────

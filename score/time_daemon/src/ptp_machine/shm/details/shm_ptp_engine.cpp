@@ -24,6 +24,7 @@ namespace score::td::details
 
 ShmPTPEngine::ShmPTPEngine(std::string ipc_name) noexcept : ipc_name_{std::move(ipc_name)} {}
 
+// req-Id: comp_req__time_daemon__error_reporting
 bool ShmPTPEngine::Initialize()
 {
     if (initialized_)
@@ -43,6 +44,7 @@ bool ShmPTPEngine::Initialize()
     return initialized_;
 }
 
+// req-Id: comp_req__time_daemon__shutdown
 bool ShmPTPEngine::Deinitialize()
 {
     if (initialized_)
@@ -53,11 +55,31 @@ bool ShmPTPEngine::Deinitialize()
     return true;
 }
 
+// req-Id: comp_req__time_daemon__time_sync_reception
 bool ShmPTPEngine::ReadPTPSnapshot(PtpTimeInfo& info)
 {
+    // Only pay for the syscall-based check when the publisher stopped advancing;
+    // a healthy TimeSlave bumps the sequence number every cycle.
+    if (initialized_ && receiver_.LastReceiveStale() && receiver_.IsReplaced())
+    {
+        // TimeSlave restarted and re-created the segment; our mapping is orphaned.
+        score::mw::log::LogInfo(kGPtpMachineContext)
+            << "ShmPTPEngine: IPC channel " << ipc_name_ << " was re-created, reconnecting";
+        receiver_.Close();
+        initialized_ = false;
+    }
+
     if (!initialized_)
     {
-        return false;
+        // Covers both a failed reconnect (new segment not fully set up yet) and a
+        // fresh start; retried on every cycle until it succeeds.
+        const bool was_waiting = waiting_for_channel_;
+        initialized_ = was_waiting ? receiver_.Open(ipc_name_) : Initialize();
+        waiting_for_channel_ = !initialized_;
+        if (!initialized_)
+        {
+            return false;
+        }
     }
 
     auto result = receiver_.Receive();

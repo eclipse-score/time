@@ -36,6 +36,7 @@ ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler() noexcept
 {
 }
 
+// req-Id: comp_req__time_daemon__init_timeout
 void ScoreVehicleTimebaseHandler::CreateComponents() noexcept
 {
     constexpr std::chrono::milliseconds kCtrlFlowDividerTimeout{250};

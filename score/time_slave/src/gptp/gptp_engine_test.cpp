@@ -11,14 +11,17 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_slave/src/gptp/gptp_engine.h"
+#include "score/time_slave/src/gptp/details/clock_util.h"
 #include "score/time_slave/src/gptp/details/network_identity.h"
 #include "score/time_slave/src/gptp/details/raw_socket.h"
 
 #include <gtest/gtest.h>
 
 #include <arpa/inet.h>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <cstring>
 #include <deque>
 #include <memory>
@@ -36,12 +39,19 @@ namespace details
 namespace
 {
 
+using Frame = std::vector<std::uint8_t>;
+
+constexpr std::size_t kEthHeaderLen = sizeof(ethhdr);
+constexpr std::size_t kTsmtOffset = kEthHeaderLen;
+constexpr std::size_t kDomainOffset = kEthHeaderLen + offsetof(PTPHeader, domainNumber);
+constexpr std::size_t kPdelayReqExtraLen = sizeof(PdelayReqBody) - sizeof(PTPHeader);
+
 // ── FakeSocket ────────────────────────────────────────────────────────────────
 
 class FakeSocket final : public RawSocket
 {
   public:
-    void Push(std::vector<std::uint8_t> data, ::timespec hwts = {})
+    void Push(Frame data, ::timespec hwts = {})
     {
         {
             std::lock_guard<std::mutex> lk(mtx_);
@@ -108,7 +118,7 @@ class FakeSocket final : public RawSocket
         send_hwts_ = ts;
     }
 
-    std::vector<std::vector<std::uint8_t>> SentFrames()
+    std::vector<Frame> SentFrames()
     {
         std::lock_guard<std::mutex> lk(sent_mtx_);
         return sent_;
@@ -118,20 +128,43 @@ class FakeSocket final : public RawSocket
         return -1;
     }
 
+    bool HwTimestampToMonoNs(const ::timespec& hwts, std::int64_t& mono_ns) noexcept override
+    {
+        last_converted_hwts_ns_ = (static_cast<std::int64_t>(hwts.tv_sec) * 1'000'000'000LL) + hwts.tv_nsec;
+        if (!mono_conversion_ok_)
+            return false;
+        mono_ns = kConvertedMonoNs;
+        return true;
+    }
+
+    void SetMonoConversionOk(bool v)
+    {
+        mono_conversion_ok_ = v;
+    }
+
+    std::int64_t LastConvertedHwtsNs() const
+    {
+        return last_converted_hwts_ns_;
+    }
+
+    static constexpr std::int64_t kConvertedMonoNs = 123'456'789'000LL;
+
     void SetHwTsOk(bool v)
     {
         hw_ts_ok_ = v;
     }
 
   private:
-    std::deque<std::pair<std::vector<std::uint8_t>, ::timespec>> frames_;
+    std::deque<std::pair<Frame, ::timespec>> frames_;
     std::mutex mtx_;
     std::condition_variable cv_;
     bool closed_{false};
     bool hw_ts_ok_{true};
+    bool mono_conversion_ok_{false};
+    std::atomic<std::int64_t> last_converted_hwts_ns_{0};
     bool open_ok_{true};
     std::mutex sent_mtx_;
-    std::vector<std::vector<std::uint8_t>> sent_;
+    std::vector<Frame> sent_;
     ::timespec send_hwts_{};
 };
 
@@ -162,7 +195,7 @@ class FakeIdentity final : public NetworkIdentity
 // ── Frame builders ────────────────────────────────────────────────────────────
 
 // 14-byte Ethernet header with EtherType 0x88F7 (IEEE 1588)
-void AppendEthHeader(std::vector<std::uint8_t>& buf)
+void AppendEthHeader(Frame& buf)
 {
     // dst: 01:80:c2:00:00:0e
     const std::uint8_t dst[6] = {0x01, 0x80, 0xC2, 0x00, 0x00, 0x0E};
@@ -175,10 +208,7 @@ void AppendEthHeader(std::vector<std::uint8_t>& buf)
 }
 
 // Build a 34-byte PTP header at the back of buf.
-void AppendPtpHeader(std::vector<std::uint8_t>& buf,
-                     std::uint8_t msgtype,
-                     std::uint16_t seqId,
-                     std::uint8_t ctlField = 0)
+void AppendPtpHeader(Frame& buf, std::uint8_t msgtype, std::uint16_t seqId, std::uint8_t ctlField = 0)
 {
     const std::size_t start = buf.size();
     buf.resize(start + 34, 0);
@@ -193,7 +223,7 @@ void AppendPtpHeader(std::vector<std::uint8_t>& buf,
 }
 
 // Append a 10-byte Timestamp body (sec_msb=0, sec_lsb, ns).
-void AppendTimestamp(std::vector<std::uint8_t>& buf, std::uint32_t sec_lsb, std::uint32_t ns)
+void AppendTimestamp(Frame& buf, std::uint32_t sec_lsb, std::uint32_t ns)
 {
     const std::uint16_t msb = htons(0U);
     const std::uint32_t sl = htonl(sec_lsb);
@@ -208,15 +238,15 @@ void AppendTimestamp(std::vector<std::uint8_t>& buf, std::uint32_t sec_lsb, std:
 }
 
 // Patch messageLength (PTP header bytes 2..3) to cover header + body, excluding the Ethernet header.
-void FinalizeLength(std::vector<std::uint8_t>& buf)
+void FinalizeLength(Frame& buf)
 {
     const std::uint16_t len = htons(static_cast<std::uint16_t>(buf.size() - 14));
     std::memcpy(buf.data() + 14 + 2, &len, 2);
 }
 
-std::vector<std::uint8_t> MakeSyncFrame(std::uint16_t seqId)
+Frame MakeSyncFrame(std::uint16_t seqId)
 {
-    std::vector<std::uint8_t> f;
+    Frame f;
     AppendEthHeader(f);
     AppendPtpHeader(f, kPtpMsgtypeSync, seqId, /*ctl=*/0);
     AppendTimestamp(f, 0, 0);  // Sync body (origin timestamp, unused)
@@ -224,9 +254,9 @@ std::vector<std::uint8_t> MakeSyncFrame(std::uint16_t seqId)
     return f;
 }
 
-std::vector<std::uint8_t> MakeFollowUpFrame(std::uint16_t seqId, std::uint32_t sec_lsb, std::uint32_t ns)
+Frame MakeFollowUpFrame(std::uint16_t seqId, std::uint32_t sec_lsb, std::uint32_t ns)
 {
-    std::vector<std::uint8_t> f;
+    Frame f;
     AppendEthHeader(f);
     AppendPtpHeader(f, kPtpMsgtypeFollowUp, seqId, /*ctl=*/2);
     AppendTimestamp(f, sec_lsb, ns);
@@ -234,9 +264,9 @@ std::vector<std::uint8_t> MakeFollowUpFrame(std::uint16_t seqId, std::uint32_t s
     return f;
 }
 
-std::vector<std::uint8_t> MakePdelayRespFrame(std::uint16_t seqId)
+Frame MakePdelayRespFrame(std::uint16_t seqId)
 {
-    std::vector<std::uint8_t> f;
+    Frame f;
     AppendEthHeader(f);
     AppendPtpHeader(f, kPtpMsgtypePdelayResp, seqId, /*ctl=*/5);
     AppendTimestamp(f, 1, 0);  // responseOriginTimestamp
@@ -246,9 +276,9 @@ std::vector<std::uint8_t> MakePdelayRespFrame(std::uint16_t seqId)
     return f;
 }
 
-std::vector<std::uint8_t> MakePdelayRespFupFrame(std::uint16_t seqId)
+Frame MakePdelayRespFupFrame(std::uint16_t seqId)
 {
-    std::vector<std::uint8_t> f;
+    Frame f;
     AppendEthHeader(f);
     AppendPtpHeader(f, kPtpMsgtypePdelayRespFollowUp, seqId, /*ctl=*/5);
     AppendTimestamp(f, 2, 0);    // responseOriginReceiptTimestamp
@@ -257,9 +287,9 @@ std::vector<std::uint8_t> MakePdelayRespFupFrame(std::uint16_t seqId)
     return f;
 }
 
-std::vector<std::uint8_t> MakePdelayReqFrame(std::uint16_t seqId)
+Frame MakePdelayReqFrame(std::uint16_t seqId)
 {
-    std::vector<std::uint8_t> f;
+    Frame f;
     AppendEthHeader(f);
     AppendPtpHeader(f, kPtpMsgtypePdelayReq, seqId, /*ctl=*/5);
     f.resize(f.size() + 20, 0);  // reserved body
@@ -267,13 +297,21 @@ std::vector<std::uint8_t> MakePdelayReqFrame(std::uint16_t seqId)
     return f;
 }
 
-std::vector<std::uint8_t> MakeUnknownFrame()
+Frame MakeUnknownFrame()
 {
-    std::vector<std::uint8_t> f;
+    Frame f;
     AppendEthHeader(f);
     AppendPtpHeader(f, kPtpMsgtypePdelayReq, 0, /*ctl=*/5);
     f.resize(f.size() + 20, 0);  // Pdelay_Req body: reserved (10) + reserved (10)
     FinalizeLength(f);
+    return f;
+}
+
+Frame MakePdelayReqFrameWithDomain(std::uint8_t domain)
+{
+    Frame f = MakeUnknownFrame();
+    f[kDomainOffset] = domain;
+    f.resize(f.size() + kPdelayReqExtraLen, 0);
     return f;
 }
 
@@ -378,6 +416,11 @@ TEST_F(GptpEngineTest, ReadPTPSnapshot_InfoUnchanged_WhenNotInitialized)
 
 TEST_F(GptpEngineFakeTest, Initialize_WithFakeSocket_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpEngine initializes successfully with a functional fake socket and identity provider.");
     EXPECT_TRUE(engine_->Initialize());
 }
 
@@ -389,6 +432,11 @@ TEST_F(GptpEngineFakeTest, Initialize_CalledTwice_ReturnsTrueOnSecondCall)
 
 TEST_F(GptpEngineFakeTest, Deinitialize_AfterInitialize_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__shutdown");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine::Deinitialize() succeeds after a successful Initialize().");
     ASSERT_TRUE(engine_->Initialize());
     EXPECT_TRUE(engine_->Deinitialize());
 }
@@ -414,6 +462,11 @@ TEST_F(GptpEngineFakeTest, ReadPTPSnapshot_NotSynchronized_BeforeAnySync)
 
 TEST(GptpEngineIdentityFailTest, Initialize_IdentityResolveFails_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine initialization fails when the local identity cannot be resolved.");
     auto sock = std::make_unique<FakeSocket>();
     auto identity = std::make_unique<FakeIdentity>(/*resolve_ok=*/false);
     GptpEngine eng{FastOptions(), std::move(sock), std::move(identity)};
@@ -425,6 +478,11 @@ TEST(GptpEngineIdentityFailTest, Initialize_IdentityResolveFails_ReturnsFalse)
 
 TEST_F(GptpEngineFakeTest, Initialize_HwTsUnavailable_StillReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine initialization succeeds when hardware timestamping cannot be enabled.");
     socket_raw_->SetHwTsOk(false);
     EXPECT_TRUE(engine_->Initialize());
 }
@@ -433,6 +491,11 @@ TEST_F(GptpEngineFakeTest, Initialize_HwTsUnavailable_StillReturnsTrue)
 
 TEST_F(GptpEngineFakeTest, HandlePacket_SyncFollowUp_SnapshotBecomesSync)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__sync_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpEngine processes Sync plus matching FollowUp and marks the snapshot synchronized.");
     ASSERT_TRUE(engine_->Initialize());
 
     // Send Sync then FollowUp with the same seqId.
@@ -448,6 +511,57 @@ TEST_F(GptpEngineFakeTest, HandlePacket_SyncFollowUp_SnapshotBecomesSync)
     ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
     EXPECT_TRUE(data.status.is_synchronized);
     EXPECT_FALSE(data.status.is_timeout);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_SyncWithMissingTimestamp_IsDiscarded)
+{
+    ASSERT_TRUE(engine_->Initialize());
+
+    socket_raw_->Push(MakeSyncFrame(1U), kNoHwTimestamp);
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_FALSE(data.status.is_synchronized);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_Sync_LocalTimeIsDerivedFromNicTimestamp)
+{
+    socket_raw_->SetMonoConversionOk(true);
+    ASSERT_TRUE(engine_->Initialize());
+
+    ::timespec hwts{};
+    hwts.tv_sec = 1;
+    hwts.tv_nsec = 500'000'000L;
+    socket_raw_->Push(MakeSyncFrame(1U), hwts);
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    ASSERT_TRUE(WaitForSync(*engine_));
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_EQ(socket_raw_->LastConvertedHwtsNs(), 1'500'000'000LL);
+    EXPECT_EQ(data.local_time.count(), FakeSocket::kConvertedMonoNs);
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_Sync_ConversionUnavailable_FallsBackToMonotonicClock)
+{
+    socket_raw_->SetMonoConversionOk(false);
+    ASSERT_TRUE(engine_->Initialize());
+
+    const std::int64_t before_ns = MonoNs();
+    socket_raw_->Push(MakeSyncFrame(1U));
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    ASSERT_TRUE(WaitForSync(*engine_));
+    const std::int64_t after_ns = MonoNs();
+    engine_->FinalizeSnapshot();
+    score::ts::GptpIpcData data{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(data));
+    EXPECT_GE(data.local_time.count(), before_ns);
+    EXPECT_LE(data.local_time.count(), after_ns);
 }
 
 TEST_F(GptpEngineFakeTest, HandlePacket_MultipleSyncFup_SnapshotUpdated)
@@ -476,6 +590,52 @@ TEST_F(GptpEngineFakeTest, HandlePacket_PdelayRespSequence_DoesNotCrash)
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
 }
 
+TEST_F(GptpEngineFakeTest, HandlePacket_PdelayReqWithAnyDomain_RespondsWithDomainZero)
+{
+    GptpEngineOptions opts = FastOptions();
+    opts.domain_number = 5U;
+    opts.pdelay_req_interval_ms = 100000;
+    opts.pdelay_warmup_ms = 100000;
+    auto sock = std::make_unique<FakeSocket>();
+    FakeSocket* raw = sock.get();
+    ::timespec tx{};
+    tx.tv_sec = 1;
+    raw->SetSendHwts(tx);  // engine skips FollowUp without a TX timestamp
+    GptpEngine eng{opts, std::move(sock), std::make_unique<FakeIdentity>()};
+    ASSERT_TRUE(eng.Initialize());
+
+    raw->Push(MakePdelayReqFrameWithDomain(9U));
+    for (int i = 0; i < 100 && raw->SentFrames().size() < 2U; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+    const auto sent = raw->SentFrames();
+    ASSERT_EQ(sent.size(), 2U);
+    EXPECT_EQ(sent[0][kTsmtOffset] & 0x0FU, kPtpMsgtypePdelayResp);
+    EXPECT_EQ(sent[0][kDomainOffset], 0U);
+    EXPECT_EQ(sent[1][kTsmtOffset] & 0x0FU, kPtpMsgtypePdelayRespFollowUp);
+    EXPECT_EQ(sent[1][kDomainOffset], 0U);
+    eng.Deinitialize();
+}
+
+TEST_F(GptpEngineFakeTest, PdelayReqSent_WithConfiguredDomain_HasDomainZero)
+{
+    GptpEngineOptions opts = FastOptions();
+    opts.domain_number = 5U;
+    auto sock = std::make_unique<FakeSocket>();
+    FakeSocket* raw = sock.get();
+    GptpEngine eng{opts, std::move(sock), std::make_unique<FakeIdentity>()};
+    ASSERT_TRUE(eng.Initialize());
+
+    for (int i = 0; i < 100 && raw->SentFrames().empty(); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+    const auto sent = raw->SentFrames();
+    ASSERT_FALSE(sent.empty());
+    EXPECT_EQ(sent[0][kTsmtOffset] & 0x0FU, kPtpMsgtypePdelayReq);
+    EXPECT_EQ(sent[0][kDomainOffset], 0U);
+    eng.Deinitialize();
+}
+
 // ── GptpEngineFakeTest — PdelayReq → PdelayResp/FollowUp wire byte order ─────
 
 namespace
@@ -484,7 +644,7 @@ constexpr std::size_t kEthHdrLen = 14U;
 constexpr std::size_t kPtpBodyOffset = 34U;
 
 // Find the first sent frame with the given PTP message type; empty if none.
-std::vector<std::uint8_t> FindSent(FakeSocket& sock, std::uint8_t msgtype)
+Frame FindSent(FakeSocket& sock, std::uint8_t msgtype)
 {
     for (auto& f : sock.SentFrames())
     {
@@ -494,7 +654,7 @@ std::vector<std::uint8_t> FindSent(FakeSocket& sock, std::uint8_t msgtype)
     return {};
 }
 
-std::vector<std::uint8_t> WaitForSent(FakeSocket& sock, std::uint8_t msgtype)
+Frame WaitForSent(FakeSocket& sock, std::uint8_t msgtype)
 {
     for (int i = 0; i < 100; ++i)
     {
@@ -514,6 +674,12 @@ constexpr long kNs = 987654321L;
 
 TEST_F(GptpEngineFakeTest, PdelayReq_Response_TimestampsInNetworkByteOrder)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_req_response");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "GptpEngine answers a received PDelayReq with PDelayResp and PDelayRespFollowUp carrying the timestamps.");
     ::timespec tx{};
     tx.tv_sec = static_cast<time_t>(kSec);
     tx.tv_nsec = kNs;
@@ -532,6 +698,24 @@ TEST_F(GptpEngineFakeTest, PdelayReq_Response_TimestampsInNetworkByteOrder)
     const auto fup = WaitForSent(*socket_raw_, kPtpMsgtypePdelayRespFollowUp);
     ASSERT_FALSE(fup.empty());
     EXPECT_EQ(0, std::memcmp(fup.data() + kEthHdrLen + kPtpBodyOffset, kExpectedTs, sizeof(kExpectedTs)));
+}
+
+TEST_F(GptpEngineFakeTest, HandlePacket_PdelayReq_SendSucceedsWithSentinel_NoFollowUp)
+{
+    socket_raw_->SetSendHwts(kNoHwTimestamp);
+    ASSERT_TRUE(engine_->Initialize());
+
+    ::timespec rx{};
+    rx.tv_sec = 1;
+    socket_raw_->Push(MakePdelayReqFrame(9U), rx);
+
+    EXPECT_FALSE(WaitForSent(*socket_raw_, kPtpMsgtypePdelayResp).empty());
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    for (const auto& f : socket_raw_->SentFrames())
+    {
+        ASSERT_GT(f.size(), kEthHdrLen);
+        EXPECT_NE(f[kEthHdrLen] & 0x0F, kPtpMsgtypePdelayRespFollowUp & 0x0F);
+    }
 }
 
 // ── GptpEngineFakeTest — unknown msgtype (default branch) ────────────────────
@@ -604,6 +788,11 @@ TEST(GptpEngineTimeoutTest, ReadPTPSnapshot_TimeoutPath_IsTimeoutSet)
 
 TEST(GptpEngineRealSocketTest, Initialize_NonExistentInterface_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "GptpEngine initialization fails when the configured network interface does not exist.");
     GptpEngineOptions opts;
     opts.iface_name = "nonexistent_iface_xyz";
     opts.pdelay_warmup_ms = 0;
@@ -616,6 +805,11 @@ TEST(GptpEngineRealSocketTest, Initialize_NonExistentInterface_ReturnsFalse)
 
 TEST(GptpEngineSocketFailTest, Initialize_SocketOpenFails_ReturnsFalse)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__startup");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "GptpEngine initialization fails when the network socket cannot be opened.");
     auto sock = std::make_unique<FakeSocket>();
     auto identity = std::make_unique<FakeIdentity>();
     sock->SetOpenOk(false);

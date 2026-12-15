@@ -18,6 +18,12 @@
 
 #include <gtest/gtest.h>
 
+#include <poll.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <signal.h>
+
 #include <atomic>
 #include <string>
 
@@ -70,6 +76,83 @@ score::ts::GptpIpcData MakeTestIpcData()
     return d;
 }
 
+/// Publisher running in a forked child process, as TimeSlave does in production.
+/// A second publisher cannot live in the reader's process (and a child forked
+/// after the reader opened the segment inherits its registry), because the
+/// shared-memory registry rejects two resources with the same path. Therefore
+/// construct instances BEFORE the reader opens anything, then call Start().
+/// Stop() mimics `kill -9` (no cleanup) and unlinks the segment afterwards.
+class ForkedPublisher
+{
+  public:
+    ForkedPublisher(const std::string& name, const score::ts::GptpIpcData& data) : name_{name}
+    {
+        int go[2];
+        int ready[2];
+        if ((::pipe(go) != 0) || (::pipe(ready) != 0))
+            return;
+        pid_ = ::fork();
+        if (pid_ == 0)
+        {
+            char c = 0;
+            if (::read(go[0], &c, 1) != 1)
+                ::_exit(1);
+            score::ts::details::GptpIpcPublisher pub;
+            const char ok = pub.Open(name) ? 1 : 0;
+            if (ok != 0)
+                pub.Publish(data);
+            static_cast<void>(::write(ready[1], &ok, 1));
+            for (;;)
+                ::pause();
+        }
+        ::close(go[0]);
+        ::close(ready[1]);
+        go_fd_ = go[1];
+        ready_fd_ = ready[0];
+    }
+
+    ~ForkedPublisher()
+    {
+        Stop();
+        if (go_fd_ >= 0)
+            ::close(go_fd_);
+        if (ready_fd_ >= 0)
+            ::close(ready_fd_);
+    }
+
+    ForkedPublisher(const ForkedPublisher&) = delete;
+    ForkedPublisher& operator=(const ForkedPublisher&) = delete;
+
+    /// Lets the child create the segment and publish once; true when it is ready.
+    bool Start()
+    {
+        char c = 1;
+        char ok = 0;
+        if ((pid_ <= 0) || (::write(go_fd_, &c, 1) != 1))
+            return false;
+        struct pollfd pfd{ready_fd_, POLLIN, 0};
+        // Bounded wait: a child stuck after fork must fail the test, not hang it.
+        return (::poll(&pfd, 1, 5000) == 1) && (::read(ready_fd_, &ok, 1) == 1) && (ok == 1);
+    }
+
+    void Stop()
+    {
+        if (pid_ > 0)
+        {
+            ::kill(pid_, SIGKILL);
+            ::waitpid(pid_, nullptr, 0);
+            ::shm_unlink(name_.c_str());
+            pid_ = -1;
+        }
+    }
+
+  private:
+    std::string name_;
+    pid_t pid_{-1};
+    int go_fd_{-1};
+    int ready_fd_{-1};
+};
+
 }  // namespace
 
 class ShmPTPEngineTest : public ::testing::Test
@@ -119,6 +202,11 @@ TEST_F(ShmPTPEngineTest, Deinitialize_WhenNotInitialized_ReturnsTrue)
 
 TEST_F(ShmPTPEngineTest, Deinitialize_AfterInitialize_ReturnsTrue)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__shutdown");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ShmPTPEngine::Deinitialize() succeeds after a successful Initialize().");
     ASSERT_TRUE(pub_.Open(name_));
     ASSERT_TRUE(engine_->Initialize());
     EXPECT_TRUE(engine_->Deinitialize());
@@ -158,7 +246,95 @@ TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_WithPublishedData_ReturnsTrue)
     EXPECT_TRUE(engine_->ReadPTPSnapshot(result));
 }
 
+TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_AfterPublisherRestart_FollowsNewSegment)
+{
+    auto restarted_data = MakeTestIpcData();
+    restarted_data.ptp_assumed_time = std::chrono::nanoseconds{1'111'111'111LL};
+    ForkedPublisher first{name_, MakeTestIpcData()};
+    ForkedPublisher restarted{name_, restarted_data};
+
+    ASSERT_TRUE(first.Start());
+    ASSERT_TRUE(engine_->Initialize());
+    PtpTimeInfo info{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(info));
+    EXPECT_EQ(info.ptp_assumed_time, std::chrono::nanoseconds{9'876'543'210LL});
+
+    first.Stop();                                 // TimeSlave killed
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(info));  // no new data: marks the channel stale
+    ASSERT_TRUE(restarted.Start());               // TimeSlave restarted
+
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(info));
+    EXPECT_EQ(info.ptp_assumed_time, std::chrono::nanoseconds{1'111'111'111LL});
+}
+
+TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_PublisherGoneThenReturns_Recovers)
+{
+    auto restarted_data = MakeTestIpcData();
+    restarted_data.ptp_assumed_time = std::chrono::nanoseconds{3'333'333'333LL};
+    ForkedPublisher first{name_, MakeTestIpcData()};
+    ForkedPublisher restarted{name_, restarted_data};
+
+    ASSERT_TRUE(first.Start());
+    ASSERT_TRUE(engine_->Initialize());
+    first.Stop();  // segment unlinked, mapping still held
+
+    PtpTimeInfo info{};
+    EXPECT_TRUE(engine_->ReadPTPSnapshot(info));  // last (stale) data, no crash
+    EXPECT_TRUE(engine_->ReadPTPSnapshot(info));
+
+    ASSERT_TRUE(restarted.Start());
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(info));
+    EXPECT_EQ(info.ptp_assumed_time, std::chrono::nanoseconds{3'333'333'333LL});
+}
+
+TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_NotInitializedThenPublisherAppears_Connects)
+{
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__start_order_indep");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "Engine connects to the time data source once it appears after the engine was started without it.");
+    EXPECT_FALSE(engine_->Initialize());
+    PtpTimeInfo info{};
+    EXPECT_FALSE(engine_->ReadPTPSnapshot(info));
+    ASSERT_TRUE(pub_.Open(name_));
+    const score::ts::GptpIpcData src = MakeTestIpcData();
+    pub_.Publish(src);
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(info));
+    EXPECT_EQ(info.ptp_assumed_time, src.ptp_assumed_time);
+}
+
 TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_CopiesTimeAndStatusCorrectly)
+{
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_sync_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description", "ShmPTPEngine maps published shared-memory time and status fields into PtpTimeInfo.");
+    ASSERT_TRUE(pub_.Open(name_));
+    // Every status flag is set to true so that a flag which is not copied (and stays at its
+    // value-initialized default of false) is detected.
+    score::ts::GptpIpcData src = MakeTestIpcData();
+    src.status.is_timeout = true;
+    src.status.is_time_jump_future = true;
+    src.status.is_time_jump_past = true;
+    pub_.Publish(src);
+    ASSERT_TRUE(engine_->Initialize());
+
+    PtpTimeInfo result{};
+    ASSERT_TRUE(engine_->ReadPTPSnapshot(result));
+
+    EXPECT_EQ(result.ptp_assumed_time, src.ptp_assumed_time);
+    EXPECT_DOUBLE_EQ(result.rate_deviation, src.rate_deviation);
+    EXPECT_TRUE(result.status.is_synchronized);
+    EXPECT_TRUE(result.status.is_correct);
+    EXPECT_TRUE(result.status.is_timeout);
+    EXPECT_TRUE(result.status.is_time_jump_future);
+    EXPECT_TRUE(result.status.is_time_jump_past);
+}
+
+TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_MapsLocalTimeToReferenceClockTimePoint)
 {
     ASSERT_TRUE(pub_.Open(name_));
     const score::ts::GptpIpcData src = MakeTestIpcData();
@@ -168,15 +344,16 @@ TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_CopiesTimeAndStatusCorrectly)
     PtpTimeInfo result{};
     ASSERT_TRUE(engine_->ReadPTPSnapshot(result));
 
-    EXPECT_EQ(result.ptp_assumed_time, src.ptp_assumed_time);
-    EXPECT_DOUBLE_EQ(result.rate_deviation, src.rate_deviation);
-    EXPECT_EQ(result.status.is_synchronized, src.status.is_synchronized);
-    EXPECT_EQ(result.status.is_correct, src.status.is_correct);
-    EXPECT_EQ(result.status.is_timeout, src.status.is_timeout);
+    EXPECT_EQ(result.local_time.time_since_epoch(), src.local_time);
 }
 
 TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_CopiesSyncFupDataCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_sync_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ShmPTPEngine maps published Sync/FollowUp raw data fields into PtpTimeInfo.");
     ASSERT_TRUE(pub_.Open(name_));
     const score::ts::GptpIpcData src = MakeTestIpcData();
     pub_.Publish(src);
@@ -194,6 +371,11 @@ TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_CopiesSyncFupDataCorrectly)
 
 TEST_F(ShmPTPEngineTest, ReadPTPSnapshot_CopiesPDelayDataCorrectly)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_daemon__time_sync_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "ShmPTPEngine maps published PDelay raw data fields into PtpTimeInfo.");
     ASSERT_TRUE(pub_.Open(name_));
     const score::ts::GptpIpcData src = MakeTestIpcData();
     pub_.Publish(src);

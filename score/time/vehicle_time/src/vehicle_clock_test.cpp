@@ -52,7 +52,8 @@ class SampleVehicleService
 
 TEST(VehicleClockTest, NowReturnsSynchronizedStatusAndTimepoint)
 {
-    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__vehicle_time__snapshot");
+    ::testing::Test::RecordProperty("FullyVerifies", "comp_req__vehicle_time__snapshot");
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time__snapshot_with_status");
     ::testing::Test::RecordProperty("TestType", "requirements-based");
     ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
     ::testing::Test::RecordProperty("Description",
@@ -76,6 +77,11 @@ TEST(VehicleClockTest, NowReturnsSynchronizedStatusAndTimepoint)
 
 TEST(VehicleClockTest, NowIsReliableReturnsTrueWhenFlagSet)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time__snapshot_with_status");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "A snapshot with the synchronized flag set is reported as reliable.");
     auto mock = std::make_shared<VehicleClockBackendMock>();
     test_utils::ScopedClockOverride<VehicleTime> guard{mock};
 
@@ -89,6 +95,10 @@ TEST(VehicleClockTest, NowIsReliableReturnsTrueWhenFlagSet)
 
 TEST(VehicleClockTest, NowIsReliableReturnsFalseWhenTimeoutSet)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time__snapshot_with_status");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description", "A snapshot with the timeout flag set is reported as not reliable.");
     auto mock = std::make_shared<VehicleClockBackendMock>();
     test_utils::ScopedClockOverride<VehicleTime> guard{mock};
 

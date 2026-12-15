@@ -20,6 +20,7 @@
 #include <score/callback.hpp>
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <sstream>
 
@@ -138,10 +139,12 @@ struct VehicleTimeStatus
 };
 
 /// @brief Compares two @c VehicleTimeStatus values field by field.
+/// Rate deviations are compared exactly: signed zeros are equal, and NaNs are unequal.
 inline bool operator==(const VehicleTimeStatus& first, const VehicleTimeStatus& second) noexcept
 {
     const bool same_flags = (first.flags == second.flags);
-    const bool same_rate_deviation = (first.rate_deviation == second.rate_deviation);
+    const bool same_rate_deviation = std::islessequal(first.rate_deviation, second.rate_deviation) &&
+                                     std::isgreaterequal(first.rate_deviation, second.rate_deviation);
     return (same_flags && same_rate_deviation);
 }
 

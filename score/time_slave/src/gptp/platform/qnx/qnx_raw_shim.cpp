@@ -12,6 +12,7 @@
  ********************************************************************************/
 
 #include "score/time_slave/src/common/definitions.h"
+#include "score/time_slave/src/gptp/platform/qnx/timestamp_select.h"
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -121,6 +122,8 @@ struct QnxRawContext
 
     std::atomic<std::int64_t> inject_t1_ns{-1LL};
 
+    bool hw_ts_supported = false;
+
     ~QnxRawContext()
     {
         if (bpf_fd >= 0)
@@ -205,8 +208,25 @@ static const char* get_bpf_device_path() noexcept
                                              score::ts::env::qnx::kBpfDevicePathDefault);
 }
 
-static int open_tx_loopback_fd(const char* ifname) noexcept
+static bool ptp_get_time_works() noexcept
 {
+    if (g_qnx_ctx.promisc_sock < 0)
+        return false;
+    struct
+    {
+        struct ifdrv ifd;
+        struct ptp_time tm;
+    } cmd{};
+    std::strncpy(cmd.ifd.ifd_name, g_qnx_ctx.iface_name, sizeof(cmd.ifd.ifd_name) - 1U);
+    cmd.ifd.ifd_len = sizeof(cmd.tm);
+    cmd.ifd.ifd_data = &cmd.tm;
+    cmd.ifd.ifd_cmd = PTP_GET_TIME;
+    return ::ioctl(g_qnx_ctx.promisc_sock, SIOCGDRVSPEC, &cmd) == 0;
+}
+
+static int open_tx_loopback_fd(const char* ifname, bool& ts_ok) noexcept
+{
+    ts_ok = false;
     const int fd = ::open(get_bpf_device_path(), O_RDWR);
     if (fd < 0)
         return -1;
@@ -224,7 +244,7 @@ static int open_tx_loopback_fd(const char* ifname) noexcept
     (void)::ioctl(fd, BIOCIMMEDIATE, &one);  // no batching delay
 
     u_int bpf_ts = BPF_T_BINTIME | BPF_T_PTP;
-    (void)::ioctl(fd, BIOCSTSTAMP, &bpf_ts);
+    ts_ok = ::ioctl(fd, BIOCSTSTAMP, &bpf_ts) == 0;
 
     struct bpf_program prog{kPdelayReqFilterLen, kPdelayReqFilterInsns};
     if (::ioctl(fd, BIOCSETF, &prog) < 0)
@@ -276,7 +296,7 @@ extern "C" int qnx_raw_open(const char* ifname)
     (void)::ioctl(fd, BIOCPROMISC, &yes);
 
     u_int bpf_ts = BPF_T_BINTIME | BPF_T_PTP;
-    (void)::ioctl(fd, BIOCSTSTAMP, &bpf_ts);
+    const bool rx_ts_ok = ::ioctl(fd, BIOCSTSTAMP, &bpf_ts) == 0;
 
     struct bpf_program prog{kPtp1588FilterLen, kPtp1588FilterInsns};
     if (::ioctl(fd, BIOCSETF, &prog) < 0)
@@ -300,7 +320,9 @@ extern "C" int qnx_raw_open(const char* ifname)
     g_qnx_ctx.bpf_fd = fd;
     g_qnx_ctx.initialized = true;
 
-    g_qnx_ctx.tx_lb_fd = open_tx_loopback_fd(ifname);
+    bool tx_ts_ok = false;
+    g_qnx_ctx.tx_lb_fd = open_tx_loopback_fd(ifname, tx_ts_ok);
+    g_qnx_ctx.hw_ts_supported = score::ts::details::qnx::SelectHwTsSupported(rx_ts_ok, tx_ts_ok, ptp_get_time_works());
 
     static const unsigned char kPtpP2PMac[6] = {0x01U, 0x80U, 0xC2U, 0x00U, 0x00U, 0x0EU};
     static const unsigned char kPtp1588Mac[6] = {0x01U, 0x1BU, 0x19U, 0x00U, 0x00U, 0x00U};
@@ -308,6 +330,67 @@ extern "C" int qnx_raw_open(const char* ifname)
     join_eth_multicast(ifname, kPtp1588Mac);
 
     return fd;
+}
+
+// Maps a PHC receive timestamp to CLOCK_MONOTONIC. Returns 0 on success, -1 if the PHC cannot be read or
+// the timestamp is not plausible for the PHC clock domain.
+extern "C" int qnx_raw_hwts_to_mono_ns(const timespec* hwts, long long* mono_ns)
+{
+    constexpr int kSamples = 3;
+    // Same bound and reason as in the Linux implementation (platform/linux/raw_socket.cpp).
+    constexpr std::int64_t kMaxFrameAgeNs = kNsPerSec;
+
+    if (hwts == nullptr || mono_ns == nullptr || g_qnx_ctx.promisc_sock < 0)
+        return -1;
+    if (hwts->tv_sec == 0 && hwts->tv_nsec == 0)
+        return -1;
+
+    struct
+    {
+        struct ifdrv ifd;
+        struct ptp_time tm;
+    } cmd{};
+    std::strncpy(cmd.ifd.ifd_name, g_qnx_ctx.iface_name, sizeof(cmd.ifd.ifd_name) - 1U);
+    cmd.ifd.ifd_len = sizeof(cmd.tm);
+    cmd.ifd.ifd_data = &cmd.tm;
+    cmd.ifd.ifd_cmd = PTP_GET_TIME;
+
+    bool have_sample = false;
+    std::int64_t best_width_ns = 0;
+    std::int64_t best_mono_ns = 0;
+    std::int64_t best_phc_ns = 0;
+    for (int i = 0; i < kSamples; ++i)
+    {
+        timespec before{};
+        timespec after{};
+        if (::clock_gettime(CLOCK_MONOTONIC, &before) != 0 ||
+            ::ioctl(g_qnx_ctx.promisc_sock, SIOCGDRVSPEC, &cmd) != 0 || ::clock_gettime(CLOCK_MONOTONIC, &after) != 0)
+        {
+            continue;
+        }
+        const std::int64_t before_ns = (static_cast<std::int64_t>(before.tv_sec) * kNsPerSec) + before.tv_nsec;
+        const std::int64_t after_ns = (static_cast<std::int64_t>(after.tv_sec) * kNsPerSec) + after.tv_nsec;
+        const std::int64_t width_ns = after_ns - before_ns;
+        if (width_ns < 0)
+            continue;
+        if (!have_sample || width_ns < best_width_ns)
+        {
+            have_sample = true;
+            best_width_ns = width_ns;
+            best_mono_ns = before_ns + (width_ns / 2);
+            best_phc_ns = (static_cast<std::int64_t>(cmd.tm.sec) * kNsPerSec) + cmd.tm.nsec;
+        }
+    }
+    if (!have_sample)
+        return -1;
+
+    const std::int64_t hwts_ns = (static_cast<std::int64_t>(hwts->tv_sec) * kNsPerSec) + hwts->tv_nsec;
+    const std::int64_t age_ns = best_phc_ns - hwts_ns;
+    if (age_ns < 0 || age_ns > kMaxFrameAgeNs)
+        return -1;
+
+    *mono_ns = best_mono_ns - age_ns;
+    return 0;
 }
 
 // req-Id: comp_req__time_slave__sync_reception
@@ -419,48 +502,26 @@ extern "C" int qnx_raw_recv(int fd, void* buf, int buf_len, timespec* hwts, int 
 
         const uint8_t msgtype = static_cast<uint8_t>(pkt[ptp_off]) & 0x0Fu;
         const auto* bh = reinterpret_cast<const bpf_xhdr*>(bh_raw);
-        bool t4_set = false;
-        if (bh->bh_tstamp.bt_sec != 0 || bh->bh_tstamp.bt_frac != 0)
+
+        bool bpf_ts_valid = false;
+        ::timespec bpf_ts{};
+        if (g_qnx_ctx.hw_ts_supported && (bh->bh_tstamp.bt_sec != 0 || bh->bh_tstamp.bt_frac != 0))
         {
-            bpf_ts_to_timespec(bh, hwts);
-            t4_set = true;
+            bpf_ts_to_timespec(bh, &bpf_ts);
+            bpf_ts_valid = true;
             if (msgtype == 0x03u)
             {
                 std::fprintf(
-                    stderr, "[t4] bpf_phc ts=%lld.%09ld\n", static_cast<long long>(hwts->tv_sec), hwts->tv_nsec);
+                    stderr, "[t4] bpf_phc ts=%lld.%09ld\n", static_cast<long long>(bpf_ts.tv_sec), bpf_ts.tv_nsec);
             }
         }
-        // PTP_GET_TIME fallback: use PHC hardware time when no BPF timestamp
-        // is available, so rate_ratio reflects ΔPHC / ΔCLOCK_REALTIME.
-        if (!t4_set && g_qnx_ctx.promisc_sock >= 0)
-        {
-            struct
-            {
-                struct ifdrv ifd;
-                struct ptp_time tm;
-            } cmd{};
-            std::strncpy(cmd.ifd.ifd_name, g_qnx_ctx.iface_name, sizeof(cmd.ifd.ifd_name) - 1U);
-            cmd.ifd.ifd_len = sizeof(cmd.tm);
-            cmd.ifd.ifd_data = &cmd.tm;
-            cmd.ifd.ifd_cmd = PTP_GET_TIME;
-            if (::ioctl(g_qnx_ctx.promisc_sock, SIOCGDRVSPEC, &cmd) == 0)
-            {
-                hwts->tv_sec = static_cast<time_t>(cmd.tm.sec);
-                hwts->tv_nsec = static_cast<long>(cmd.tm.nsec);
-                t4_set = true;
-                if (msgtype == 0x03u)
-                {
-                    std::fprintf(stderr,
-                                 "[t4] PTP_GET_TIME ts=%lld.%09ld\n",
-                                 static_cast<long long>(cmd.tm.sec),
-                                 static_cast<long>(cmd.tm.nsec));
-                }
-            }
-        }
-        if (!t4_set)
-        {
-            (void)::clock_gettime(CLOCK_REALTIME, hwts);
-        }
+
+        ::timespec mono_fallback{};
+        if (!g_qnx_ctx.hw_ts_supported)
+            (void)::clock_gettime(CLOCK_MONOTONIC, &mono_fallback);
+
+        *hwts =
+            score::ts::details::qnx::SelectTimestamp(g_qnx_ctx.hw_ts_supported, bpf_ts_valid, bpf_ts, mono_fallback);
 
         const int frame_len = std::min(caplen, buf_len);
         std::memcpy(buf, pkt, static_cast<std::size_t>(frame_len));
@@ -489,47 +550,36 @@ extern "C" int qnx_raw_send(int fd, const void* buf, int len, timespec* hwts)
     if (::write(fd, g_qnx_ctx.tx_frame, static_cast<std::size_t>(len)) < 0)
         return -1;
 
+    if (!g_qnx_ctx.hw_ts_supported)
+    {
+        ::timespec mono_fallback{};
+        (void)::clock_gettime(CLOCK_MONOTONIC, &mono_fallback);
+        *hwts = mono_fallback;
+        return len;
+    }
+
+    bool bpf_ts_valid = false;
+    ::timespec bpf_ts{};
     for (int i = 0; i < 100; ++i)
     {
         const std::int64_t t1 = g_qnx_ctx.inject_t1_ns.load(std::memory_order_acquire);
         if (t1 > 0)
         {
-            hwts->tv_sec = static_cast<time_t>(t1 / kNsPerSec);
-            hwts->tv_nsec = static_cast<long>(t1 % kNsPerSec);
-            std::fprintf(stderr, "[t1] inject   ts=%lld.%09ld\n", static_cast<long long>(hwts->tv_sec), hwts->tv_nsec);
-            return len;
+            bpf_ts.tv_sec = static_cast<time_t>(t1 / kNsPerSec);
+            bpf_ts.tv_nsec = static_cast<long>(t1 % kNsPerSec);
+            bpf_ts_valid = true;
+            std::fprintf(
+                stderr, "[t1] inject   ts=%lld.%09ld\n", static_cast<long long>(bpf_ts.tv_sec), bpf_ts.tv_nsec);
+            break;
         }
         ::usleep(100U);  // 100 µs
     }
 
-    if (g_qnx_ctx.promisc_sock >= 0)
+    *hwts = score::ts::details::qnx::SelectTimestamp(g_qnx_ctx.hw_ts_supported, bpf_ts_valid, bpf_ts, ::timespec{});
+    if (hwts->tv_sec < 0)
     {
-        struct
-        {
-            struct ifdrv ifd;
-            struct ptp_time tm;
-        } cmd{};
-        std::strncpy(cmd.ifd.ifd_name, g_qnx_ctx.iface_name, sizeof(cmd.ifd.ifd_name) - 1U);
-        cmd.ifd.ifd_len = sizeof(cmd.tm);
-        cmd.ifd.ifd_data = &cmd.tm;
-        cmd.ifd.ifd_cmd = PTP_GET_TIME;
-        if (::ioctl(g_qnx_ctx.promisc_sock, SIOCGDRVSPEC, &cmd) == 0)
-        {
-            hwts->tv_sec = static_cast<time_t>(cmd.tm.sec);
-            hwts->tv_nsec = static_cast<long>(cmd.tm.nsec);
-            std::fprintf(stderr,
-                         "[t1] PTP_GET  ts=%lld.%09ld (inject timeout)\n",
-                         static_cast<long long>(hwts->tv_sec),
-                         hwts->tv_nsec);
-            return len;
-        }
+        std::fprintf(stderr, "[t1] MISSING  no timestamp from hardware source\n");
     }
-
-    (void)::clock_gettime(CLOCK_REALTIME, hwts);
-    std::fprintf(stderr,
-                 "[t1] CLOCK_RT ts=%lld.%09ld (fallback)\n",
-                 static_cast<long long>(hwts->tv_sec),
-                 static_cast<long>(hwts->tv_nsec));
     return len;
 }
 

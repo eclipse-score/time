@@ -51,11 +51,14 @@ void TimeJumpsValidator::DoValidation(PtpTimeInfo& data)
         case ProcessingStates::kTimeJumpHandling:
             SyncFramesHandler(data);
             break;
+        // COV_JUSTIFIED_START time-jumps-validator-processing-state-default
         default:
             break;
+            // COV_JUSTIFIED_STOP
     }
 }
 
+// req-Id: comp_req__time_daemon__time_jump_detection, comp_req__time_daemon__error_reporting
 bool TimeJumpsValidator::IsTimeJumpDetected(const PtpTimeInfo& data)
 {
     if (!last_sync_frame_.has_value())
@@ -137,6 +140,7 @@ void TimeJumpsValidator::HandleIdleState(PtpTimeInfo& data)
     }
 }
 
+// req-Id: comp_req__time_daemon__sync_debounce
 void TimeJumpsValidator::HandleInitialSyncDebouncingState(PtpTimeInfo& data)
 {
     ClearTimeJumpFlags(data);
@@ -146,8 +150,26 @@ void TimeJumpsValidator::HandleInitialSyncDebouncingState(PtpTimeInfo& data)
     }
 }
 
+// req-Id: comp_req__time_daemon__time_jump_recovery
 void TimeJumpsValidator::SyncFramesHandler(PtpTimeInfo& data)
 {
+    // A snapshot without a Sync ingress timestamp carries no Sync/FollowUp data (e.g. the empty snapshot a restarted
+    // TimeSlave publishes before its first Sync). It must not be counted as a valid frame or become the reference
+    // for the next prediction. It also marks a gap in the Sync stream: predicting the first real Sync from a
+    // pre-restart frame accumulates PHC/GM drift over the whole gap (~500 us for a few seconds at 100 ppm) and can
+    // report a false time jump. Drop the reference and start over as after a fresh start.
+    if (data.sync_fup_data.sync_ingress_timestamp == 0U)
+    {
+        last_sync_frame_.reset();
+        valid_frames_cnt_ = 0U;
+        time_jump_state_ = TimeJumpState::kNoTimeJump;
+        current_state_ = ProcessingStates::kIdle;
+        score::mw::log::LogDebug(kVerificationMachineContext)
+            << "TimeJumpsValidator: Empty snapshot received, reference dropped. Switch to kIdle state";
+        UpdateStatus(data);
+        return;
+    }
+
     if (last_sync_frame_.has_value() &&
         // When the same sync frame is delivered repeatedly, the repetition is neither a valid
         // frame (which would otherwise clear a time jump too early) nor a jump.
@@ -173,6 +195,7 @@ void TimeJumpsValidator::SyncFramesHandler(PtpTimeInfo& data)
     UpdateStatus(data);
 }
 
+// req-Id: comp_req__time_daemon__error_reaction
 void TimeJumpsValidator::UpdateStatus(PtpTimeInfo& data)
 {
     // Update Time jump flags
@@ -190,8 +213,10 @@ void TimeJumpsValidator::UpdateStatus(PtpTimeInfo& data)
             data.status.is_time_jump_future = false;
             data.status.is_time_jump_past = false;
             break;
+        // COV_JUSTIFIED_START time-jumps-validator-time-jump-state-default
         default:
             break;
+            // COV_JUSTIFIED_STOP
     }
 }
 

@@ -40,10 +40,24 @@ namespace details
 /// @return Nanoseconds since an unspecified epoch, or 0 on failure.
 inline std::int64_t MonoNs() noexcept
 {
-    ::timespec ts{};
-    if (::clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+    ::timespec now{};
+    if (::clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+    {
         return 0;
-    return static_cast<std::int64_t>(ts.tv_sec) * kNsPerSec + ts.tv_nsec;
+    }
+    return (static_cast<std::int64_t>(now.tv_sec) * kNsPerSec) + now.tv_nsec;
+}
+
+/// @brief Returns @c true if @p t is a real timestamp rather than a missing-timestamp
+/// sentinel (see @c kNoHwTimestamp in @c raw_socket.h).
+inline bool IsValidTmv(TmvT value) noexcept
+{
+    return value.ns >= 0;
+}
+
+inline TmvT TimespecToTmv(const ::timespec& stamp) noexcept
+{
+    return TmvT{(static_cast<std::int64_t>(stamp.tv_sec) * kNsPerSec) + stamp.tv_nsec};
 }
 
 }  // namespace details

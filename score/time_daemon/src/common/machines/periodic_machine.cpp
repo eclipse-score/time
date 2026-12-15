@@ -35,6 +35,7 @@ void PeriodicMachine::Start() noexcept
                                   }};
 }
 
+// req-Id: comp_req__time_daemon__shutdown
 // NOLINTNEXTLINE(bugprone-exception-escape)
 void PeriodicMachine::Stop() noexcept
 {

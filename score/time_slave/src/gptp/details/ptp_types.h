@@ -69,16 +69,12 @@ constexpr std::uint8_t kPtpMsgtypePdelayRespFollowUp = 0xA;
 constexpr std::uint8_t kPtpTransportSpecific = (1U << 4U);
 /// PTP protocol version (2 for IEEE 1588-2008 / 802.1AS).
 constexpr std::uint8_t kPtpVersion = 2U;
+/// Domain number carried by all transmitted Pdelay messages (Pdelay_Req, Pdelay_Resp, Pdelay_Resp_Follow_Up).
+/// IEEE 802.1AS requires peer delay messages to use domain 0, independent of the configured gPTP domain.
+constexpr std::uint8_t kPdelayDomainNumber = 0U;
 
 /// Nanoseconds per second.
 constexpr std::int64_t kNsPerSec = 1'000'000'000LL;
-
-/// A zeroed timespec is the "no timestamp delivered" marker used by RawSocket::Recv()/Send().
-/// @return true if @p ts holds an actual timestamp.
-inline bool HasTimestamp(const ::timespec& ts) noexcept
-{
-    return ts.tv_sec != 0 || ts.tv_nsec != 0;
-}
 
 // ─── Control field ───────────────────────────────────────────────────────────
 /// PTP control field values (IEEE 1588-2008 §13.3.2.10).

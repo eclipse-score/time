@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_slave/src/gptp/details/pdelay_measurer.h"
+#include "score/time_slave/src/gptp/details/clock_util.h"
 #include "score/time_slave/src/gptp/details/frame_codec.h"
 
 #include <arpa/inet.h>
@@ -24,10 +25,7 @@ namespace ts
 namespace details
 {
 
-PeerDelayMeasurer::PeerDelayMeasurer(const ClockIdentity& local_identity, std::uint8_t domain) noexcept
-    : local_identity_{local_identity}, domain_{domain}
-{
-}
+PeerDelayMeasurer::PeerDelayMeasurer(const ClockIdentity& local_identity) noexcept : local_identity_{local_identity} {}
 
 // req-Id: comp_req__time_slave__pdelay_req, comp_req__time_slave__domain_filtering
 int PeerDelayMeasurer::SendRequest(RawSocket& socket)
@@ -35,7 +33,7 @@ int PeerDelayMeasurer::SendRequest(RawSocket& socket)
     PTPMessage req{};
     req.ptpHdr.tsmt = kPtpMsgtypePdelayReq | kPtpTransportSpecific;
     req.ptpHdr.version = kPtpVersion;
-    req.ptpHdr.domainNumber = domain_;
+    req.ptpHdr.domainNumber = kPdelayDomainNumber;
     req.ptpHdr.messageLength = htons(sizeof(PdelayReqBody));
     req.ptpHdr.flagField[0] = 0;
     req.ptpHdr.flagField[1] = 0;
@@ -83,10 +81,11 @@ int PeerDelayMeasurer::SendRequest(RawSocket& socket)
 
     ::timespec hwts{};
     const int r = socket.Send(buf, static_cast<int>(len), hwts);
-    if (r > 0 && HasTimestamp(hwts))
+    const TmvT send_ts = TimespecToTmv(hwts);
+    if (r > 0 && IsValidTmv(send_ts))
     {
         std::lock_guard<std::mutex> lk(mutex_);
-        req_.sendHardwareTS = TmvT{static_cast<std::int64_t>(hwts.tv_sec) * kNsPerSec + hwts.tv_nsec};
+        req_.sendHardwareTS = send_ts;
     }
     return r;
 }
