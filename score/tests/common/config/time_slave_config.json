@@ -1,5 +1,5 @@
 {
-    "iface_name": "vtnet0",
+    "iface_name": "PLACEHOLDER_OVERRIDDEN_BY_GPTP_IFACE",
     "domain_number": 0,
     "pdelay_req_interval_ms": 1000,
     "pdelay_warmup_ms": 2000,
