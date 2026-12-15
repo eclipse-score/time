@@ -340,6 +340,69 @@ TEST_F(SvtCallbackDispatcherTest, SyncDataCallbackFiresOnEachNewSnapshot)
     EXPECT_EQ(recorder.Last().sequence_id, 3U);
 }
 
+TEST_F(SvtCallbackDispatcherTest, SyncDataCallbackIsNotInvokedBeforeTheFirstSync)
+{
+    auto published = MakeSvtSnapshot(kSynchronizedStatus);
+    published.sync_fup_data = score::td::svt::SyncFupSnapshot{};
+    StartServing(published);
+
+    CallbackRecorder<TimeSlaveSyncData<VehicleTime>> sync_recorder;
+    CallbackRecorder<VehicleTimeStatus> status_recorder;
+    dispatcher_->SetTimeSlaveSyncDataReceivedCallback(sync_recorder.Callback());
+    dispatcher_->SetStatusChangedCallback(status_recorder.Callback());
+
+    // The status keeps its initial delivery, so the sync data had its chance to be delivered too.
+    ASSERT_TRUE(status_recorder.WaitForCount(1U));
+    ASSERT_TRUE(WorkerPolledAgain());
+    EXPECT_EQ(sync_recorder.Count(), 0U);
+
+    published.sync_fup_data.sync_ingress_timestamp = 10U;
+    published.sync_fup_data.sequence_id = 1U;
+    receiver_->Serve(published);
+    ASSERT_TRUE(sync_recorder.WaitForCount(1U));
+    EXPECT_EQ(sync_recorder.Last().sequence_id, 1U);
+}
+
+TEST_F(SvtCallbackDispatcherTest, SyncDataCallbackRegisteredAfterTheFirstSyncReceivesTheCurrentOne)
+{
+    auto published = MakeSvtSnapshot(kSynchronizedStatus);
+    published.sync_fup_data.sequence_id = 4U;
+    StartServing(published);
+
+    CallbackRecorder<VehicleTimeStatus> status_recorder;
+    dispatcher_->SetStatusChangedCallback(status_recorder.Callback());
+    ASSERT_TRUE(status_recorder.WaitForCount(1U));
+
+    CallbackRecorder<TimeSlaveSyncData<VehicleTime>> sync_recorder;
+    dispatcher_->SetTimeSlaveSyncDataReceivedCallback(sync_recorder.Callback());
+    ASSERT_TRUE(sync_recorder.WaitForCount(1U));
+    EXPECT_EQ(sync_recorder.Last().sequence_id, 4U);
+}
+
+TEST_F(SvtCallbackDispatcherTest, EmptySnapshotAfterTheFirstSyncIsNotDeliveredAndTheNextSyncIs)
+{
+    auto published = MakeSvtSnapshot(kSynchronizedStatus);
+    published.sync_fup_data.sequence_id = 10U;
+    StartServing(published);
+
+    CallbackRecorder<TimeSlaveSyncData<VehicleTime>> sync_recorder;
+    dispatcher_->SetTimeSlaveSyncDataReceivedCallback(sync_recorder.Callback());
+    ASSERT_TRUE(sync_recorder.WaitForCount(1U));
+    EXPECT_EQ(sync_recorder.Last().sequence_id, 10U);
+
+    // TimeSlave restart: the empty sync snapshot is not an update.
+    published.sync_fup_data = score::td::svt::SyncFupSnapshot{};
+    receiver_->Serve(published);
+    ASSERT_TRUE(WorkerPolledAgain());
+    EXPECT_EQ(sync_recorder.Count(), 1U);
+
+    published.sync_fup_data.sync_ingress_timestamp = 20U;
+    published.sync_fup_data.sequence_id = 1U;
+    receiver_->Serve(published);
+    ASSERT_TRUE(sync_recorder.WaitForCount(2U));
+    EXPECT_EQ(sync_recorder.Last().sequence_id, 1U);
+}
+
 TEST_F(SvtCallbackDispatcherTest, SyncDataCallbackReceivesConvertedFields)
 {
     StartServing(MakeSvtSnapshot(kSynchronizedStatus));
@@ -389,6 +452,29 @@ TEST_F(SvtCallbackDispatcherTest, PDelayCallbackFiresOnEachNewSnapshot)
     receiver_->Serve(published);
     ASSERT_TRUE(recorder.WaitForCount(3U));
     EXPECT_EQ(recorder.Last().sequence_id, 3U);
+}
+
+TEST_F(SvtCallbackDispatcherTest, PDelayCallbackIsNotInvokedBeforeTheFirstMeasurement)
+{
+    auto published = MakeSvtSnapshot(kSynchronizedStatus);
+    published.pdelay_data = score::td::svt::PDelayDataSnapshot{};
+    StartServing(published);
+
+    CallbackRecorder<PDelayMeasurementData<VehicleTime>> pdelay_recorder;
+    CallbackRecorder<VehicleTimeStatus> status_recorder;
+    dispatcher_->SetPDelayMeasurementFinishedCallback(pdelay_recorder.Callback());
+    dispatcher_->SetStatusChangedCallback(status_recorder.Callback());
+
+    // The status keeps its initial delivery, so the pDelay data had its chance to be delivered too.
+    ASSERT_TRUE(status_recorder.WaitForCount(1U));
+    ASSERT_TRUE(WorkerPolledAgain());
+    EXPECT_EQ(pdelay_recorder.Count(), 0U);
+
+    published.pdelay_data.response_receipt_timestamp = 10U;
+    published.pdelay_data.sequence_id = 1U;
+    receiver_->Serve(published);
+    ASSERT_TRUE(pdelay_recorder.WaitForCount(1U));
+    EXPECT_EQ(pdelay_recorder.Last().sequence_id, 1U);
 }
 
 TEST_F(SvtCallbackDispatcherTest, PDelayCallbackReceivesConvertedFields)

@@ -46,8 +46,16 @@ namespace detail
 ///  - @c TimeSlaveSyncData — the sync/follow-up part;
 ///  - @c PDelayMeasurementData — the pDelay part;
 ///  - @c VehicleTimeStatus — compared without rate deviation (see @c IsSameForDelivery()).
-/// A newly registered callback (first registration, re-registration, or replacement) always receives
-/// the first snapshot polled after its registration, and afterwards only changes.
+///
+/// A newly registered callback (first registration, re-registration, or replacement) receives the
+/// current value first, and afterwards only changes.
+///
+/// The sync and pDelay parts are not offered while they are empty, because an empty part is not an update.
+/// A part is empty if it has not been filled yet: the initial snapshot, or the one published after a
+/// TimeSlave restart. Empty means a zero @c sync_ingress_timestamp (sync) or a zero
+/// @c response_receipt_timestamp (pDelay). A new callback therefore waits for the first non-empty value,
+/// and a restart is not reported to subscribers: they keep their last value until the next Sync or
+/// pDelay measurement. The status part has no such gate and is always delivered.
 ///
 /// Set/Unset are safe to call concurrently with an in-flight invocation (see @c SvtCallbackWrapper),
 /// including a callback that unsets or replaces itself from the worker thread.
