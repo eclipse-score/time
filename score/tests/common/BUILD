@@ -25,6 +25,12 @@ exports_files([
     "qnx_x86_64/qemu_config.json",
 ])
 
+# The deployed target configuration, which the config parser unit test must accept.
+exports_files(
+    ["config/time_slave_config.json"],
+    visibility = ["//score/time_slave/src/application/configuration:__pkg__"],
+)
+
 # Helpers, known issues (xfail markers), fixtures and the gPTP grandmaster of the end-to-end tests. `imports` makes the modules importable
 # by their plain names (e.g. `from helpers import wait_for`).
 py_library(
