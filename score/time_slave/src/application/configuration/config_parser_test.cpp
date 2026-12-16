@@ -70,6 +70,7 @@ TEST(ConfigParserTest, EmptyObjectReturnsDefaults)
     EXPECT_EQ(cfg.engine_opts.pdelay_req_interval_ms, defaults.engine_opts.pdelay_req_interval_ms);
     EXPECT_EQ(cfg.engine_opts.pdelay_warmup_ms, defaults.engine_opts.pdelay_warmup_ms);
     EXPECT_EQ(cfg.engine_opts.sync_timeout_ms, defaults.engine_opts.sync_timeout_ms);
+    EXPECT_EQ(cfg.engine_opts.follow_up_timeout_ms, defaults.engine_opts.follow_up_timeout_ms);
     EXPECT_EQ(cfg.engine_opts.jump_future_threshold_ns, defaults.engine_opts.jump_future_threshold_ns);
     EXPECT_EQ(cfg.shm_path, defaults.shm_path);
     EXPECT_EQ(cfg.engine_opts.phc_config.enabled, defaults.engine_opts.phc_config.enabled);
@@ -92,6 +93,7 @@ TEST(ConfigParserTest, ParseAllTopLevelFields)
         "pdelay_req_interval_ms": 500,
         "pdelay_warmup_ms": 1000,
         "sync_timeout_ms": 2000,
+        "follow_up_timeout_ms": 250,
         "jump_future_threshold_ns": 100000000,
         "shm_path": "/custom_shm"
     })";
@@ -103,6 +105,7 @@ TEST(ConfigParserTest, ParseAllTopLevelFields)
     EXPECT_EQ(cfg.engine_opts.pdelay_req_interval_ms, 500);
     EXPECT_EQ(cfg.engine_opts.pdelay_warmup_ms, 1000);
     EXPECT_EQ(cfg.engine_opts.sync_timeout_ms, 2000);
+    EXPECT_EQ(cfg.engine_opts.follow_up_timeout_ms, 250);
     EXPECT_EQ(cfg.engine_opts.jump_future_threshold_ns, 100'000'000LL);
     EXPECT_EQ(cfg.shm_path, "/custom_shm");
 }
@@ -222,6 +225,7 @@ constexpr const char* kAllNonDefault = R"({
     "pdelay_req_interval_ms": 250,
     "pdelay_warmup_ms": 11,
     "sync_timeout_ms": 777,
+    "follow_up_timeout_ms": 33,
     "jump_future_threshold_ns": 123456,
     "shm_path": "/other_shm",
     "phc": {"enabled": true, "device": "/dev/ptp7", "step_threshold_ns": 4242},
@@ -249,6 +253,7 @@ TEST(ConfigParserTest, AllPropertiesAreApplied)
     EXPECT_EQ(cfg.engine_opts.pdelay_req_interval_ms, 250);
     EXPECT_EQ(cfg.engine_opts.pdelay_warmup_ms, 11);
     EXPECT_EQ(cfg.engine_opts.sync_timeout_ms, 777);
+    EXPECT_EQ(cfg.engine_opts.follow_up_timeout_ms, 33);
     EXPECT_EQ(cfg.engine_opts.jump_future_threshold_ns, 123456);
     EXPECT_EQ(cfg.shm_path, "/other_shm");
     EXPECT_TRUE(cfg.engine_opts.phc_config.enabled);
@@ -288,6 +293,8 @@ const InvalidCase kInvalidCases[] = {
     {"pdelay_warmup_above_max", R"({"pdelay_warmup_ms": 60001})", "pdelay_warmup_ms"},
     {"sync_timeout_below_min", R"({"sync_timeout_ms": 9})", "sync_timeout_ms"},
     {"sync_timeout_above_max", R"({"sync_timeout_ms": 60001})", "sync_timeout_ms"},
+    {"follow_up_timeout_negative", R"({"follow_up_timeout_ms": -1})", "follow_up_timeout_ms"},
+    {"follow_up_timeout_above_max", R"({"follow_up_timeout_ms": 60001})", "follow_up_timeout_ms"},
     {"jump_threshold_negative", R"({"jump_future_threshold_ns": -1})", "jump_future_threshold_ns"},
     {"step_threshold_negative", R"({"phc": {"step_threshold_ns": -1}})", "phc.step_threshold_ns"},
     {"bool_for_integer", R"({"domain_number": true})", "domain_number"},
@@ -365,6 +372,7 @@ TEST(ConfigParserTest, RangeBoundariesAreEnforcedExactly)
         {cs::kPdelayReqIntervalMs, "{\"pdelay_req_interval_ms\": ", "}"},
         {cs::kPdelayWarmupMs, "{\"pdelay_warmup_ms\": ", "}"},
         {cs::kSyncTimeoutMs, "{\"sync_timeout_ms\": ", "}"},
+        {cs::kFollowUpTimeoutMs, "{\"follow_up_timeout_ms\": ", "}"},
         {cs::kJumpFutureThresholdNs, "{\"jump_future_threshold_ns\": ", "}"},
         {cs::kPhcStepThresholdNs, "{\"phc\": {\"step_threshold_ns\": ", "}}"},
     };

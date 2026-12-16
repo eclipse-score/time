@@ -77,6 +77,9 @@ The following table lists the gPTP engine options and their default values as de
    * - ``sync_timeout_ms``
      - ``3300``
      - The time in milliseconds without receiving a PTP Sync message before a timeout is declared and the clock is considered unreliable.
+   * - ``follow_up_timeout_ms``
+     - ``125``
+     - The Follow_Up receipt timeout in milliseconds. If the Follow_Up for a Sync arrives later than this, the Sync is discarded and the Follow_Up is ignored. The default of 125 ms is the IEEE 802.1AS default Sync interval; ``0`` disables the check.
    * - ``jump_future_threshold_ns``
      - ``500'000'000``
      - The threshold in nanoseconds (500 ms) for detecting a significant forward time jump.
