@@ -54,8 +54,32 @@ jobs:
       - name: Collect findings
         if: always()
         run: |
-          find -L bazel-bin -name "*.AspectRulesLintClangTidy.out" 2>/dev/null \
-            | xargs cat 2>/dev/null > clang_tidy_findings.txt || true
+          collect() {
+            mapfile -t reports < <(find -L bazel-bin -name "*.AspectRulesLintClangTidy.out")
+            echo "Found ${#reports[@]} clang-tidy report files"
+          }
+
+          # Every linted source produces a (possibly empty) report, so finding none means
+          # the reports were not materialised in bazel-bin (e.g. cache hit without download)
+          # and a count of 0 would be meaningless.
+          collect
+          if [ "${#reports[@]}" -eq 0 ]; then
+            echo "::warning::No clang-tidy reports found; re-running without the Bazel cache."
+            # --noremote_accept_cached also bypasses the disk cache, forcing local execution
+            # so the reports are written to bazel-bin. Bazel exits non-zero when violations
+            # exist, which is expected here (see the "Run clang-tidy" step).
+            bazel test --keep_going --config=clang-tidy \
+              --noremote_accept_cached --noremote_upload_local_results \
+              //score/... 2>&1 | tee -a clang_tidy.log || true
+            collect
+          fi
+
+          : > clang_tidy_findings.txt
+          if [ "${#reports[@]}" -eq 0 ]; then
+            echo "::error::No clang-tidy report files found even after re-running without cache; findings cannot be counted."
+            exit 1
+          fi
+          cat "${reports[@]}" > clang_tidy_findings.txt
 
       - name: Check violation baseline
         # Remove this step once https://github.com/eclipse-score/time/issues/111 is resolved.
