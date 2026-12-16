@@ -530,7 +530,7 @@
   {
     "name": "GptpEngineFakeTest__PdelayReq_Response_TimestampsInNetworkByteOrder",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": 661,
+    "line": 675,
     "need": "comp_req__time_slave__pdelay_req_response",
     "verify_type": "partially",
     "result": "passed",
@@ -554,7 +554,7 @@
   {
     "name": "GptpEngineRealSocketTest__Initialize_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": 757,
+    "line": 789,
     "need": "comp_req__time_slave__startup",
     "verify_type": "partially",
     "result": "passed",
@@ -566,7 +566,7 @@
   {
     "name": "GptpEngineSocketFailTest__Initialize_SocketOpenFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": 774,
+    "line": 806,
     "need": "comp_req__time_slave__startup",
     "verify_type": "partially",
     "result": "passed",
@@ -662,7 +662,7 @@
   {
     "name": "PeerDelayMeasurerTest__SeqIdMismatch_BetweenReqAndResp_NoResult",
     "file": "score/time_slave/src/gptp/details/pdelay_measurer_test.cpp",
-    "line": 62,
+    "line": 89,
     "need": "comp_req__time_slave__pdelay_resp_reception",
     "verify_type": "partially",
     "result": "passed",
@@ -674,7 +674,7 @@
   {
     "name": "PeerDelayMeasurerTest__SeqIdMismatch_BetweenRespAndFup_NoResult",
     "file": "score/time_slave/src/gptp/details/pdelay_measurer_test.cpp",
-    "line": 75,
+    "line": 102,
     "need": "comp_req__time_slave__pdelay_resp_fu_rx",
     "verify_type": "partially",
     "result": "passed",
@@ -686,7 +686,7 @@
   {
     "name": "PeerDelayMeasurerTest__Computation_SymmetricLink_CorrectDelay",
     "file": "score/time_slave/src/gptp/details/pdelay_measurer_test.cpp",
-    "line": 103,
+    "line": 180,
     "need": "comp_req__time_slave__pdelay_computation",
     "verify_type": "partially",
     "result": "passed",
@@ -698,7 +698,7 @@
   {
     "name": "PeerDelayMeasurerTest__Computation_AsymmetricLink_CorrectDelay",
     "file": "score/time_slave/src/gptp/details/pdelay_measurer_test.cpp",
-    "line": 118,
+    "line": 195,
     "need": "comp_req__time_slave__pdelay_computation",
     "verify_type": "partially",
     "result": "passed",
@@ -710,7 +710,7 @@
   {
     "name": "PeerDelayMeasurerTest__Computation_CorrectionField_AppliedToT3",
     "file": "score/time_slave/src/gptp/details/pdelay_measurer_test.cpp",
-    "line": 141,
+    "line": 218,
     "need": "comp_req__time_slave__pdelay_computation",
     "verify_type": "partially",
     "result": "passed",
