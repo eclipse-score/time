@@ -136,7 +136,7 @@ test:clang-tidy --extra_toolchains=@llvm_toolchain//:cc-toolchain-x86_64-linux
 # when the action is a disk/remote cache hit. CI collects the findings by scanning
 # bazel-bin, so without this flag a warm cache silently hides findings.
 # Fetch only the lint reports rather than every remote output (--remote_download_outputs=all).
-test:clang-tidy --remote_download_regex=.*\.AspectRulesLintClangTidy\.out$
+test:clang-tidy --remote_download_regex=.*\\.AspectRulesLintClangTidy\\.out$
 
 # -------------------------------------------------------------------------------
 # QEMU integration tests (py_itf_test) — powered by score_itf
