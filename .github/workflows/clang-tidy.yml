@@ -46,10 +46,18 @@ jobs:
           unique-cache-name: ${{ github.workflow }}-${{ github.job }}
 
       - name: Run clang-tidy
-        # continue-on-error is required: bazel exits non-zero when violations exist.
-        # Remove once https://github.com/eclipse-score/time/issues/111 is resolved.
-        continue-on-error: true
-        run: bazel test --keep_going --config=clang-tidy //score/... 2>&1 | tee clang_tidy.log
+        # Findings do not make bazel fail (the lint aspect only writes reports), so a
+        # non-zero exit means part of the build failed and some reports may be missing.
+        # Exit code 3 (build OK, some tests failed) is tolerated: the reports are complete
+        # and test failures are reported by other jobs.
+        run: |
+          set +e
+          bazel test --keep_going --config=clang-tidy //score/... 2>&1 | tee clang_tidy.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then
+            echo "::error::bazel exited with status $status; clang-tidy reports may be incomplete."
+            exit "$status"
+          fi
 
       - name: Collect findings
         if: always()
@@ -66,11 +74,17 @@ jobs:
           if [ "${#reports[@]}" -eq 0 ]; then
             echo "::warning::No clang-tidy reports found; re-running without the Bazel cache."
             # --noremote_accept_cached also bypasses the disk cache, forcing local execution
-            # so the reports are written to bazel-bin. Bazel exits non-zero when violations
-            # exist, which is expected here (see the "Run clang-tidy" step).
+            # so the reports are written to bazel-bin.
+            set +e
             bazel test --keep_going --config=clang-tidy \
               --noremote_accept_cached --noremote_upload_local_results \
-              //score/... 2>&1 | tee -a clang_tidy.log || true
+              //score/... 2>&1 | tee -a clang_tidy.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then
+              echo "::error::bazel exited with status $status on re-run; clang-tidy reports may be incomplete."
+              exit "$status"
+            fi
             collect
           fi
 
