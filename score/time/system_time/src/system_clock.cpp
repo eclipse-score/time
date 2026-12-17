@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time/system_time/src/system_clock.h"
-#include "score/time/system_time/src/system_clock_backend.h"  // IWYU pragma: keep
+#include "score/time/system_time/src/system_clock_backend.h"
 
 #include <chrono>
 
@@ -20,7 +20,7 @@ namespace score::time
 
 // req-Id: comp_req__system_time__snapshot
 ClockTraits<std::chrono::system_clock>::Snapshot ClockTraits<std::chrono::system_clock>::CallNow(
-    const Backend& impl) noexcept
+    const SystemClockBackend& impl) noexcept
 {
     return impl.Now();
 }

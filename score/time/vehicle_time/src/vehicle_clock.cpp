@@ -14,7 +14,7 @@
 #include "score/time/clock/src/clock_status.h"
 #include "score/time/ptp/src/pdelay_measurement_data.h"
 #include "score/time/ptp/src/time_slave_sync_data.h"
-#include "score/time/vehicle_time/src/vehicle_clock_backend.h"  // IWYU pragma: keep
+#include "score/time/vehicle_time/src/vehicle_clock_backend.h"
 #include "score/time/vehicle_time/src/vehicle_time.h"
 
 #include <score/stop_token.hpp>
@@ -47,25 +47,25 @@ std::ostringstream ClockStatus<VehicleTime::StatusFlag>::PrintTo() const
     return oss;
 }
 
-ClockTraits<VehicleTime>::Snapshot ClockTraits<VehicleTime>::CallNow(const Backend& impl) noexcept
+ClockTraits<VehicleTime>::Snapshot ClockTraits<VehicleTime>::CallNow(const VehicleClockBackend& impl) noexcept
 {
     return impl.Now();
 }
 
 // req-Id: comp_req__vehicle_time__lifecycle
-bool InitializationHook<VehicleTime>::CallInit(Backend& impl) noexcept
+bool InitializationHook<VehicleTime>::CallInit(VehicleClockBackend& impl) noexcept
 {
     return impl.Init();
 }
 
 // req-Id: comp_req__vehicle_time__lifecycle
-bool AvailabilityHook<VehicleTime>::CallIsAvailable(const Backend& impl) noexcept
+bool AvailabilityHook<VehicleTime>::CallIsAvailable(const VehicleClockBackend& impl) noexcept
 {
     return impl.IsAvailable();
 }
 
 // req-Id: comp_req__vehicle_time__lifecycle
-bool AvailabilityHook<VehicleTime>::CallWaitUntilAvailable(const Backend& impl,
+bool AvailabilityHook<VehicleTime>::CallWaitUntilAvailable(const VehicleClockBackend& impl,
                                                            const score::cpp::stop_token& token,
                                                            std::chrono::steady_clock::time_point until) noexcept
 {
@@ -73,36 +73,36 @@ bool AvailabilityHook<VehicleTime>::CallWaitUntilAvailable(const Backend& impl,
 }
 
 void SubscriptionHook<VehicleTime, TimeSlaveSyncData<VehicleTime>>::Subscribe(
-    Backend& impl,
+    VehicleClockBackend& impl,
     VehicleTime::TimeSlaveSyncDataReceivedCallback callback) noexcept
 {
     impl.SetTimeSlaveSyncDataReceivedCallback(std::move(callback));
 }
 
-void SubscriptionHook<VehicleTime, TimeSlaveSyncData<VehicleTime>>::Unsubscribe(Backend& impl) noexcept
+void SubscriptionHook<VehicleTime, TimeSlaveSyncData<VehicleTime>>::Unsubscribe(VehicleClockBackend& impl) noexcept
 {
     impl.UnsetTimeSlaveSyncDataReceivedCallback();
 }
 
 void SubscriptionHook<VehicleTime, PDelayMeasurementData<VehicleTime>>::Subscribe(
-    Backend& impl,
+    VehicleClockBackend& impl,
     VehicleTime::PDelayMeasurementFinishedCallback callback) noexcept
 {
     impl.SetPDelayMeasurementFinishedCallback(std::move(callback));
 }
 
-void SubscriptionHook<VehicleTime, PDelayMeasurementData<VehicleTime>>::Unsubscribe(Backend& impl) noexcept
+void SubscriptionHook<VehicleTime, PDelayMeasurementData<VehicleTime>>::Unsubscribe(VehicleClockBackend& impl) noexcept
 {
     impl.UnsetPDelayMeasurementFinishedCallback();
 }
 
-void SubscriptionHook<VehicleTime, VehicleTimeStatus>::Subscribe(Backend& impl,
+void SubscriptionHook<VehicleTime, VehicleTimeStatus>::Subscribe(VehicleClockBackend& impl,
                                                                  VehicleTime::StatusChangedCallback callback) noexcept
 {
     impl.SetStatusChangedCallback(std::move(callback));
 }
 
-void SubscriptionHook<VehicleTime, VehicleTimeStatus>::Unsubscribe(Backend& impl) noexcept
+void SubscriptionHook<VehicleTime, VehicleTimeStatus>::Unsubscribe(VehicleClockBackend& impl) noexcept
 {
     impl.UnsetStatusChangedCallback();
 }
