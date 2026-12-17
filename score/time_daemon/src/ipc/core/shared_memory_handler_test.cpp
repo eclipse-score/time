@@ -19,6 +19,7 @@
 
 #include <array>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <memory>
@@ -210,6 +211,38 @@ TEST_F(SharedMemoryHandlerTest, TestConcurrentWriteAndReadsReturnConsistentData)
         std::cout << "reader " << index << ": final_sequence=" << final_snapshot.value().data.front() << std::endl;
         EXPECT_EQ(final_snapshot.value().data, MakeSequencePayload(kNumberOfWrites).data) << "reader " << index;
     }
+}
+
+TEST_F(SharedMemoryHandlerTest, TestSendRecoversFromCounterLeftOddByCrashedWriter)
+{
+    auto writer = SharedMemoryHandler<SequencePayload>(shared_memory_path_);
+    ASSERT_TRUE(writer.Init());
+    writer.Send(MakeSequencePayload(1U));
+
+    // The factory caches resources per process, so this returns the segment the handler mapped. SharedData is
+    // placed first, aligned, with seq_ as its first member (the same assumption Init() makes when opening).
+    const auto resource = score::memory::shared::SharedMemoryFactory::Open(shared_memory_path_, true);
+    ASSERT_NE(resource, nullptr);
+    void* address = resource->getUsableBaseAddress();
+    std::size_t space = resource->GetUserAllocatedBytes();
+    auto* const seq = static_cast<std::atomic<std::uint64_t>*>(
+        std::align(alignof(std::atomic<std::uint64_t>), sizeof(std::atomic<std::uint64_t>), address, space));
+    ASSERT_NE(seq, nullptr);
+
+    // Simulate a writer killed mid-Send() whose segment is reopened on restart: seq_ is left odd
+    seq->store(seq->load() + 1U);
+    const auto stale_seq = seq->load();
+    ASSERT_EQ(stale_seq % 2U, 1U);
+    EXPECT_FALSE(writer.Receive().has_value());
+
+    // The next Send() must restore even-when-idle parity, keep seq_ monotonic, and publish the new payload
+    writer.Send(MakeSequencePayload(2U));
+    EXPECT_EQ(seq->load() % 2U, 0U);
+    EXPECT_GT(seq->load(), stale_seq);
+
+    const auto snapshot = writer.Receive();
+    ASSERT_TRUE(snapshot.has_value());
+    EXPECT_EQ(snapshot.value().data, MakeSequencePayload(2U).data);
 }
 
 }  // namespace score::td

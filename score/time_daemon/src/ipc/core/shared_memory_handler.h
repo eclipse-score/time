@@ -101,7 +101,7 @@ class SharedMemoryHandler
   private:
     static constexpr bool NoWriteInProgress(std::uint64_t seq)
     {
-        return (seq & 1U) == 0U;
+        return (seq % 2U) == 0U;
     }
 
     /// \brief Max time a reader waits for an in-progress write to finish, per retry.
@@ -256,8 +256,14 @@ void SharedMemoryHandler<DataType>::Send(const DataType& data)
     {
         const auto bytes = score::cpp::bit_cast<Bytes>(data);
 
+        // Round up to even. seq_ is only odd here if a previous writer died mid-Send() and the segment was reopened
+        // (it persists across daemon restarts). Without rounding the parity would stay inverted and readers would
+        // accept torn payloads. Rounding up rather than resetting keeps seq_ monotonic, so no reader can see the
+        // same value before and after a write.
+        const auto current_seq = shared_memory_data_->seq_.load(std::memory_order_relaxed);
+        const auto seq = current_seq + (current_seq % 2U);
+
         // Single writer: counter becomes odd to signal write in progress
-        const auto seq = shared_memory_data_->seq_.load(std::memory_order_relaxed);
         shared_memory_data_->seq_.store(seq + 1U, std::memory_order_relaxed);
 
         // Order the odd counter before the payload stores, so a reader that sees any new payload byte also sees
