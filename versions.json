@@ -62,5 +62,9 @@
   {
     "version": "pr-486",
     "url": "https://eclipse-score.github.io/time/pr-486/"
+  },
+  {
+    "version": "pr-492",
+    "url": "https://eclipse-score.github.io/time/pr-492/"
   }
 ]
