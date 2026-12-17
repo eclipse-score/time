@@ -127,7 +127,7 @@ void MessageBroker<T>::Publish(const Topic& topic, const T& data) const
     {
         for (auto& sub : it->second)
         {
-            if (sub.callback_)
+            if (sub.callback_)  // COV_JUSTIFIED msg-broker-empty-subscription-callback-guard
                 sub.callback_(data);
         }
     }

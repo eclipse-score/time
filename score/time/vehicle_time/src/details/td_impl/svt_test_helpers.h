@@ -86,6 +86,10 @@ inline score::td::svt::TimeBaseSnapshot MakeSvtSnapshot(const score::td::svt::Ti
     snapshot.local_time = 0ULL;
     snapshot.rate_deviation = rate_deviation;
     snapshot.status = status;
+    // A non-zero Sync ingress timestamp marks a snapshot that carries a received Sync (zero is the initial value).
+    snapshot.sync_fup_data.sync_ingress_timestamp = 1ULL;
+    // Likewise a non-zero response receipt timestamp marks a completed pDelay measurement.
+    snapshot.pdelay_data.response_receipt_timestamp = 1ULL;
     return snapshot;
 }
 

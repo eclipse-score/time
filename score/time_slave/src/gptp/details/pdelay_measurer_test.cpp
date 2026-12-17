@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_slave/src/gptp/details/pdelay_measurer.h"
+#include "score/time_slave/src/gptp/details/raw_socket.h"
 
 #include <gtest/gtest.h>
 
@@ -23,6 +24,32 @@ namespace details
 
 namespace
 {
+
+class FailingSendSocket final : public RawSocket
+{
+  public:
+    bool Open(const std::string&) override
+    {
+        return true;
+    }
+    bool EnableHwTimestamping() override
+    {
+        return true;
+    }
+    void Close() override {}
+    int Recv(std::uint8_t*, std::size_t, ::timespec&, int) override
+    {
+        return -1;
+    }
+    int Send(const void*, int, ::timespec&) override
+    {
+        return -1;
+    }
+    int GetFd() const override
+    {
+        return -1;
+    }
+};
 
 // Build a PTPMessage suitable for OnResponse / OnResponseFollowUp.
 // seqId must be 0 to match the default-constructed req_ inside PeerDelayMeasurer
@@ -61,6 +88,11 @@ TEST_F(PeerDelayMeasurerTest, GetResult_BeforeAnyMessage_IsInvalid)
 
 TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenReqAndResp_NoResult)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_reception");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description", "PeerDelayMeasurer rejects a PdelayResp whose sequence ID does not match the PdelayReq.");
     // Default req_.ptpHdr.sequenceId == 0; resp has seqId == 1 → mismatch.
     measurer_.OnResponse(MakeResp(1U, 100LL, 180LL));
     measurer_.OnResponseFollowUp(MakeResp(1U, 80LL));
@@ -69,9 +101,65 @@ TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenReqAndResp_NoResult)
 
 TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenRespAndFup_NoResult)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_resp_fu_rx");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "PeerDelayMeasurer yields no result for a PdelayRespFollowUp whose sequence ID differs from the request.");
     // resp seqId == 0 (matches default req_), resp_fup seqId == 1 → mismatch.
     measurer_.OnResponse(MakeResp(0U, 100LL, 180LL));
     measurer_.OnResponseFollowUp(MakeResp(1U, 80LL));
+    EXPECT_FALSE(measurer_.GetResult().valid);
+}
+
+// ── Missing-timestamp guard ───────────────────────────────────────────────────
+
+TEST_F(PeerDelayMeasurerTest, T1Missing_SendHardwareTsSentinel_NoResult)
+{
+    FailingSendSocket socket;
+    ASSERT_LT(measurer_.SendRequest(socket), 0);
+    measurer_.OnResponse(MakeResp(0U, 100LL, 180LL));
+    measurer_.OnResponseFollowUp(MakeResp(0U, 80LL));
+    EXPECT_FALSE(measurer_.GetResult().valid);
+}
+
+namespace
+{
+class SentinelSendSocket final : public RawSocket
+{
+  public:
+    bool Open(const std::string&) override
+    {
+        return true;
+    }
+    bool EnableHwTimestamping() override
+    {
+        return true;
+    }
+    void Close() override {}
+    int Recv(std::uint8_t*, std::size_t, ::timespec&, int) override
+    {
+        return -1;
+    }
+    int Send(const void*, int len, ::timespec& hwts) override
+    {
+        hwts = kNoHwTimestamp;
+        return len;
+    }
+    int GetFd() const override
+    {
+        return -1;
+    }
+};
+}  // namespace
+
+TEST_F(PeerDelayMeasurerTest, T1Missing_SendSucceedsWithSentinel_NoResult)
+{
+    SentinelSendSocket socket;
+    ASSERT_GT(measurer_.SendRequest(socket), 0);
+    measurer_.OnResponse(MakeResp(0U, 100LL, 180LL));
+    measurer_.OnResponseFollowUp(MakeResp(0U, 80LL));
     EXPECT_FALSE(measurer_.GetResult().valid);
 }
 
@@ -91,6 +179,11 @@ TEST_F(PeerDelayMeasurerTest, SeqIdMismatch_BetweenRespAndFup_NoResult)
 
 TEST_F(PeerDelayMeasurerTest, Computation_SymmetricLink_CorrectDelay)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_computation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "PeerDelayMeasurer computes propagation delay from symmetric Pdelay timestamps.");
     measurer_.OnResponse(MakeResp(0U, /*t2=*/100LL, /*t4=*/180LL));
     measurer_.OnResponseFollowUp(MakeResp(0U, /*t3=*/80LL));
 
@@ -101,6 +194,11 @@ TEST_F(PeerDelayMeasurerTest, Computation_SymmetricLink_CorrectDelay)
 
 TEST_F(PeerDelayMeasurerTest, Computation_AsymmetricLink_CorrectDelay)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_computation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "equivalence-classes");
+    ::testing::Test::RecordProperty("Description",
+                                    "PeerDelayMeasurer computes propagation delay from asymmetric Pdelay timestamps.");
     // t1=0, t2=200, t3=150, t4=400  →  ((200-0) + (400-150)) / 2 = (200+250)/2 = 225
     measurer_.OnResponse(MakeResp(0U, 200LL, 400LL));
     measurer_.OnResponseFollowUp(MakeResp(0U, 150LL));
@@ -119,6 +217,11 @@ TEST_F(PeerDelayMeasurerTest, Computation_AsymmetricLink_CorrectDelay)
 
 TEST_F(PeerDelayMeasurerTest, Computation_CorrectionField_AppliedToT3)
 {
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__pdelay_computation");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty("Description",
+                                    "PeerDelayMeasurer applies the correctionField when computing propagation delay.");
     measurer_.OnResponse(MakeResp(0U, 100LL, 180LL, /*corr_ns=*/2LL));
     measurer_.OnResponseFollowUp(MakeResp(0U, 80LL));
 

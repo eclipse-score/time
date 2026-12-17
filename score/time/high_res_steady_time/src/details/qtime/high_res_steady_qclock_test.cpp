@@ -100,16 +100,16 @@ TEST_P(HighResSteadyQClockTest, ConvertsCyclesToNanoseconds)
     RecordProperty("Description",
                    "Verifies that HighResSteadyQClock::Now() converts QNX hardware clock cycles to nanoseconds "
                    "using the equation: ns = cycles * 1e9 / cycles_per_sec");
-    RecordProperty("TestType", "Requirements-based test");
-    RecordProperty("DerivationTechnique", "Analysis of requirements");
+    RecordProperty("PartiallyVerifies", "comp_req__high_res_steady_time__snapshot");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
     RecordProperty("ASIL", "QM");
 
     const auto params = GetParam();
 
-    score::os::qnx::NeutrinoMock neutrino_mock;
-    score::os::qnx::Neutrino::set_testing_instance(neutrino_mock);
+    score::os::MockGuard<score::os::qnx::NeutrinoMock> neutrino_mock;
 
-    EXPECT_CALL(neutrino_mock, ClockCycles()).Times(Exactly(1)).WillOnce(Return(params.tickCount));
+    EXPECT_CALL(*neutrino_mock, ClockCycles()).Times(Exactly(1)).WillOnce(Return(params.tickCount));
     EXPECT_CALL(TickProviderMock::GetMockInstance(), GetClockCyclesPerSec())
         .Times(Exactly(1))
         .WillOnce(Return(params.tickPerSec));
@@ -122,8 +122,10 @@ TEST_P(HighResSteadyQClockTest, ConvertsCyclesToNanoseconds)
 
 TEST(HighResSteadyQClockTest, WhenClockCyclesReturnZeroNowReturnsZero)
 {
-    RecordProperty("Description", "Fault injection: Neutrino::ClockCycles() returns 0 — Now() must return 0 ns.");
-    RecordProperty("TestType", "Fault injection test");
+    RecordProperty("Description", "Boundary value: Neutrino::ClockCycles() returns 0 — Now() must return 0 ns.");
+    RecordProperty("PartiallyVerifies", "comp_req__high_res_steady_time__snapshot");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
     RecordProperty("ASIL", "QM");
 
     constexpr std::uint64_t kZeroCycles = 0U;
@@ -132,10 +134,9 @@ TEST(HighResSteadyQClockTest, WhenClockCyclesReturnZeroNowReturnsZero)
     TickProviderMock::CreateMockInstance();
     auto& tick_mock = TickProviderMock::GetMockInstance();
 
-    score::os::qnx::NeutrinoMock neutrino_mock;
-    score::os::qnx::Neutrino::set_testing_instance(neutrino_mock);
+    score::os::MockGuard<score::os::qnx::NeutrinoMock> neutrino_mock;
 
-    EXPECT_CALL(neutrino_mock, ClockCycles()).WillOnce(Return(kZeroCycles));
+    EXPECT_CALL(*neutrino_mock, ClockCycles()).WillOnce(Return(kZeroCycles));
     EXPECT_CALL(tick_mock, GetClockCyclesPerSec()).WillOnce(Return(kValidCpsValue));
 
     HighResSteadyQClock clock;
@@ -148,6 +149,9 @@ TEST(HighResSteadyQClockTest, WhenClockCyclesAreValidNowReturnsCorrectNanosecond
 {
     RecordProperty("Description",
                    "Verifies that HighResSteadyQClock::Now() returns the correct ns for known valid inputs.");
+    RecordProperty("PartiallyVerifies", "comp_req__high_res_steady_time__snapshot");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "requirements-analysis");
     RecordProperty("ASIL", "QM");
 
     constexpr std::uint64_t kCps = 100U;
@@ -156,11 +160,10 @@ TEST(HighResSteadyQClockTest, WhenClockCyclesAreValidNowReturnsCorrectNanosecond
     TickProviderMock::CreateMockInstance();
     auto& tick_mock = TickProviderMock::GetMockInstance();
 
-    score::os::qnx::NeutrinoMock neutrino_mock;
-    score::os::qnx::Neutrino::set_testing_instance(neutrino_mock);
+    score::os::MockGuard<score::os::qnx::NeutrinoMock> neutrino_mock;
 
     EXPECT_CALL(tick_mock, GetClockCyclesPerSec()).WillOnce(Return(kCps));
-    EXPECT_CALL(neutrino_mock, ClockCycles()).WillOnce(Return(kCycles));
+    EXPECT_CALL(*neutrino_mock, ClockCycles()).WillOnce(Return(kCycles));
 
     HighResSteadyQClock clock;
     EXPECT_EQ(clock.Now().TimePointNs().count(), kCycles * 1'000'000'000U / kCps);

@@ -43,6 +43,7 @@ cc_test(
     tags = ["unit"],
     deps = [
         ":gptp_engine",
+        "//score/time_slave/src/gptp/details:clock_util",
         "//score/time_slave/src/gptp/details:network_identity",
         "//score/time_slave/src/gptp/details:raw_socket",
         "@googletest//:gtest",
@@ -78,6 +79,7 @@ cc_unit_test_suites_for_host_and_qnx(
     test_suites_from_sub_packages = [
         "//score/time_slave/src/gptp/details:unit_test_suite",
         "//score/time_slave/src/gptp/instrument:unit_test_suite",
+        "//score/time_slave/src/gptp/platform/qnx:unit_test_suite",
         "//score/time_slave/src/gptp/record:unit_test_suite",
     ],
     visibility = ["//score:__subpackages__"],
