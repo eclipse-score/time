@@ -80,4 +80,45 @@ TEST_F(ReceiverTest, TestReadWithoutInit)
     EXPECT_FALSE(receiver.Receive().has_value());
 }
 
+TEST_F(ReceiverTest, TestInitDoesNotCreateSegment)
+{
+    // Given no publisher has created the segment yet
+    score::memory::shared::SharedMemoryFactory::RemoveStaleArtefacts(shared_memory_path_);
+    auto receiver = ReceiverImpl<test::FakeTimeInfoIpc>(shared_memory_path_);
+
+    // Then the receiver does not create it and init fails
+    EXPECT_FALSE(receiver.Init());
+
+    // When the publisher creates the segment and writes data
+    auto handler = SharedMemoryHandler<test::FakeTimeInfoIpc>(shared_memory_path_);
+    EXPECT_TRUE(handler.Init());
+    test::FakeTimeInfoIpc input_data = {678, 121};
+    handler.Send(input_data);
+
+    // Then a retried init succeeds and the receiver reads the data
+    EXPECT_TRUE(receiver.Init());
+    const auto result = receiver.Receive();
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result.value(), input_data);
+}
+
+TEST_F(ReceiverTest, TestReadOnlySendDoesNotWrite)
+{
+    // Given a writer has published data
+    auto writer = SharedMemoryHandler<test::FakeTimeInfoIpc>(shared_memory_path_);
+    EXPECT_TRUE(writer.Init());
+    const test::FakeTimeInfoIpc written_data = {678, 121};
+    writer.Send(written_data);
+
+    // When a read-only handler sends other data
+    auto reader = SharedMemoryHandler<test::FakeTimeInfoIpc>(shared_memory_path_, SharedMemoryAccess::kReadOnly);
+    EXPECT_TRUE(reader.Init());
+    reader.Send(test::FakeTimeInfoIpc{1, 2});
+
+    // Then the segment still holds the written data
+    const auto result = reader.Receive();
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result.value(), written_data);
+}
+
 }  // namespace score::td

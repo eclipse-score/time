@@ -43,7 +43,7 @@ class ReceiverImpl : public Receiver<IpcDataType>
     ///
     /// @param shared_memory_path POSIX shared memory name matching the publisher (e.g. /td_svt_ipc).
     ReceiverImpl(const std::string& shared_memory_path) noexcept
-        : Receiver<IpcDataType>(), shm_handler_{shared_memory_path}
+        : Receiver<IpcDataType>(), shm_handler_{shared_memory_path, SharedMemoryAccess::kReadOnly}
     {
     }
 
