@@ -46,8 +46,6 @@ struct ClockTraits<VehicleTime>
 template <>
 struct InitializationHook<VehicleTime>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
-
     /// @brief Delegates to \c VehicleClockBackend::Init().
     static bool CallInit(VehicleClockBackend& impl) noexcept;
 };
@@ -55,8 +53,6 @@ struct InitializationHook<VehicleTime>
 template <>
 struct AvailabilityHook<VehicleTime>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
-
     /// @brief Returns true if the vehicle time backend resource is available.
     static bool CallIsAvailable(const VehicleClockBackend& impl) noexcept;
 
@@ -69,7 +65,6 @@ struct AvailabilityHook<VehicleTime>
 template <>
 struct SubscriptionHook<VehicleTime, TimeSlaveSyncData<VehicleTime>>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
     using Callback = VehicleTime::TimeSlaveSyncDataReceivedCallback;
 
     static void Subscribe(VehicleClockBackend& impl, Callback callback) noexcept;
@@ -79,7 +74,6 @@ struct SubscriptionHook<VehicleTime, TimeSlaveSyncData<VehicleTime>>
 template <>
 struct SubscriptionHook<VehicleTime, PDelayMeasurementData<VehicleTime>>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
     using Callback = VehicleTime::PDelayMeasurementFinishedCallback;
 
     static void Subscribe(VehicleClockBackend& impl, Callback callback) noexcept;
@@ -89,7 +83,6 @@ struct SubscriptionHook<VehicleTime, PDelayMeasurementData<VehicleTime>>
 template <>
 struct SubscriptionHook<VehicleTime, VehicleTimeStatus>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
     using Callback = VehicleTime::StatusChangedCallback;
 
     static void Subscribe(VehicleClockBackend& impl, Callback callback) noexcept;
