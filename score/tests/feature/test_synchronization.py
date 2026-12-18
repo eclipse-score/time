@@ -40,10 +40,7 @@ from helpers import (
     wait_for,
     wait_until_synchronized,
 )
-from known_issues import (
-    XFAIL_264_267_JUMP_LIMIT_BELOW_CLOCK_NOISE,
-    XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS,
-)
+from known_issues import XFAIL_264_267_JUMP_LIMIT_BELOW_CLOCK_NOISE
 
 
 def test_binaries_are_deployed(target):
@@ -90,7 +87,6 @@ def test_synchronizes_to_grandmaster(target, time_stack, grandmaster):
     test_type="requirements-based",
     derivation_technique="requirements-analysis",
 )
-@XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS
 def test_vehicle_time_matches_grandmaster(target, time_stack, grandmaster):
     """Vehicle time lies within SYNC_TOLERANCE_NS of the grandmaster time."""
     wait_until_synchronized(target)

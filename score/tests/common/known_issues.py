@@ -78,14 +78,3 @@ XFAIL_264_267_JUMP_LIMIT_BELOW_CLOCK_NOISE = _xfail(
     # AssertionError: a jump is reported. TimeoutError: the time never becomes reliable (flagged Syncs) in the fixture.
     raises=(AssertionError, TimeoutError),
 )
-
-
-# --- #310: vehicle time is offset by the epoch of the local clock (fix: PR #329) --------------------------------------
-
-XFAIL_310_VEHICLE_TIME_MIXES_CLOCKS = _xfail(
-    "time_slave stamps local_time with CLOCK_MONOTONIC, but HighResSteadyClock is based on CLOCK_REALTIME on Linux "
-    "and on ClockCycles() (about 0.4 s ahead of CLOCK_MONOTONIC) on QNX, so VehicleClock::Now() is off by that "
-    f"difference ({_issue(310)}, fix: {_pull_request(329)})",
-    strict=True,
-    raises=AssertionError,
-)
