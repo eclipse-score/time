@@ -34,7 +34,7 @@ struct ClockTraits<std::chrono::system_clock>
     using Snapshot = ClockSnapshot<Timepoint, NoStatus>;
 
     /// @brief Obtains the current system-clock snapshot from the backend.
-    static Snapshot CallNow(const Backend& impl) noexcept;
+    static Snapshot CallNow(const SystemClockBackend& impl) noexcept;
 };
 
 using SystemClock = Clock<std::chrono::system_clock>;

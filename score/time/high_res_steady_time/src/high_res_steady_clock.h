@@ -35,7 +35,7 @@ struct ClockTraits<HighResSteadyTime>
     ///
     /// @param impl  The backend implementation to call.
     /// @return The current HIRS clock snapshot.
-    static Snapshot CallNow(const Backend& impl) noexcept;
+    static Snapshot CallNow(const HighResSteadyClockBackend& impl) noexcept;
 };
 
 using HighResSteadyClock = Clock<HighResSteadyTime>;

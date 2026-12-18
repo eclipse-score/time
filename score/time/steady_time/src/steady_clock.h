@@ -34,7 +34,7 @@ struct ClockTraits<std::chrono::steady_clock>
     using Snapshot = ClockSnapshot<Timepoint, NoStatus>;
 
     /// @brief Obtains the current steady-clock snapshot from the backend.
-    static Snapshot CallNow(const Backend& impl) noexcept;
+    static Snapshot CallNow(const SteadyClockBackend& impl) noexcept;
 };
 
 using SteadyClock = Clock<std::chrono::steady_clock>;
