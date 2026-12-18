@@ -266,7 +266,7 @@
   {
     "name": "VehicleClockTest__NowReturnsSynchronizedStatusAndTimepoint",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 53,
+    "line": 51,
     "need": "comp_req__time__snapshot_with_status",
     "verify_type": "partially",
     "result": "passed",
@@ -278,7 +278,7 @@
   {
     "name": "VehicleClockTest__NowReturnsSynchronizedStatusAndTimepoint",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 53,
+    "line": 51,
     "need": "comp_req__vehicle_time__snapshot",
     "verify_type": "fully",
     "result": "passed",
@@ -290,7 +290,7 @@
   {
     "name": "VehicleClockTest__NowIsReliableReturnsTrueWhenFlagSet",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 78,
+    "line": 76,
     "need": "comp_req__time__snapshot_with_status",
     "verify_type": "partially",
     "result": "passed",
@@ -302,7 +302,7 @@
   {
     "name": "VehicleClockTest__NowIsReliableReturnsFalseWhenTimeoutSet",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 96,
+    "line": 94,
     "need": "comp_req__time__snapshot_with_status",
     "verify_type": "partially",
     "result": "passed",
@@ -314,7 +314,7 @@
   {
     "name": "VehicleClockTest__InitForwardsToBackend",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 114,
+    "line": 112,
     "need": "comp_req__vehicle_time__lifecycle",
     "verify_type": "partially",
     "result": "passed",
@@ -326,7 +326,7 @@
   {
     "name": "VehicleClockTest__IsAvailableReturnsTrueWhenBackendReports",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 129,
+    "line": 127,
     "need": "comp_req__vehicle_time__lifecycle",
     "verify_type": "partially",
     "result": "passed",
@@ -338,7 +338,7 @@
   {
     "name": "VehicleClockTest__IsAvailableReturnsFalseWhenBackendUnavailable",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 145,
+    "line": 143,
     "need": "comp_req__vehicle_time__lifecycle",
     "verify_type": "partially",
     "result": "passed",
@@ -350,7 +350,7 @@
   {
     "name": "VehicleClockTest__WaitUntilAvailableForwardsTokenAndDeadlineToBackend",
     "file": "score/time/vehicle_time/src/vehicle_clock_test.cpp",
-    "line": 161,
+    "line": 159,
     "need": "comp_req__vehicle_time__lifecycle",
     "verify_type": "partially",
     "result": "passed",
@@ -362,7 +362,7 @@
   {
     "name": "HighResSteadyClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
     "file": "score/time/high_res_steady_time/src/high_res_steady_clock_adapter_test.cpp",
-    "line": 29,
+    "line": 27,
     "need": "comp_req__high_res_steady_time__snapshot",
     "verify_type": "partially",
     "result": "passed",
@@ -374,7 +374,7 @@
   {
     "name": "HighResSteadyClockBackendImplTest__TimePointIsNotNegative",
     "file": "score/time/high_res_steady_time/src/details/system_clock/high_res_steady_clock_backend_impl_test.cpp",
-    "line": 33,
+    "line": 25,
     "need": "comp_req__high_res_steady_time__snapshot",
     "verify_type": "partially",
     "result": "passed",
@@ -386,7 +386,7 @@
   {
     "name": "SystemClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
     "file": "score/time/system_time/src/system_clock_adapter_test.cpp",
-    "line": 45,
+    "line": 43,
     "need": "comp_req__system_time__snapshot",
     "verify_type": "partially",
     "result": "passed",
@@ -398,7 +398,7 @@
   {
     "name": "SteadyClockTest__NowReturnsTimepointSuitableForDurationArithmetic",
     "file": "score/time/steady_time/src/steady_clock_adapter_test.cpp",
-    "line": 45,
+    "line": 43,
     "need": "comp_req__steady_time__snapshot",
     "verify_type": "partially",
     "result": "passed",
