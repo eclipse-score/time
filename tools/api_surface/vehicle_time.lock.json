@@ -105,6 +105,12 @@
       "signature": "class VehicleClockBackend"
     },
     {
+      "name": "VehicleClockBackend",
+      "qualified_name": "score::time::VehicleClockBackend::VehicleClockBackend",
+      "kind": "constructor",
+      "signature": "constexpr VehicleClockBackend : void () noexcept"
+    },
+    {
       "name": "~VehicleClockBackend",
       "qualified_name": "score::time::VehicleClockBackend::~VehicleClockBackend",
       "kind": "destructor",
@@ -114,7 +120,7 @@
       "name": "Now",
       "qualified_name": "score::time::VehicleClockBackend::Now",
       "kind": "method",
-      "signature": "Now : ClockSnapshot<VehicleTime::Timepoint, VehicleTimeStatus> () const noexcept"
+      "signature": "Now : ClockSnapshot<VehicleTime::Timepoint, VehicleTimeStatus> () const noexcept [[nodiscard]]"
     },
     {
       "name": "Init",
@@ -126,13 +132,13 @@
       "name": "IsAvailable",
       "qualified_name": "score::time::VehicleClockBackend::IsAvailable",
       "kind": "method",
-      "signature": "IsAvailable : bool () const noexcept"
+      "signature": "IsAvailable : bool () const noexcept [[nodiscard]]"
     },
     {
       "name": "WaitUntilAvailable",
       "qualified_name": "score::time::VehicleClockBackend::WaitUntilAvailable",
       "kind": "method",
-      "signature": "WaitUntilAvailable : bool (const score::cpp::stop_token &, std::chrono::steady_clock::time_point) const noexcept"
+      "signature": "WaitUntilAvailable : bool (const score::cpp::stop_token &, std::chrono::steady_clock::time_point) const noexcept [[nodiscard]]"
     },
     {
       "name": "SetTimeSlaveSyncDataReceivedCallback",
@@ -246,7 +252,7 @@
       "name": "PrintTo",
       "qualified_name": "score::time::PrintTo",
       "kind": "method",
-      "signature": "PrintTo : std::ostringstream () const"
+      "signature": "PrintTo : std::ostringstream () const [[nodiscard]]"
     },
     {
       "name": "VehicleTimeStatus",
@@ -270,31 +276,31 @@
       "name": "IsReliable",
       "qualified_name": "score::time::VehicleTimeStatus::IsReliable",
       "kind": "method",
-      "signature": "IsReliable : bool () const noexcept"
+      "signature": "IsReliable : bool () const noexcept [[nodiscard]]"
     },
     {
       "name": "HasBeenSynchronized",
       "qualified_name": "score::time::VehicleTimeStatus::HasBeenSynchronized",
       "kind": "method",
-      "signature": "HasBeenSynchronized : bool () const noexcept"
+      "signature": "HasBeenSynchronized : bool () const noexcept [[nodiscard]]"
     },
     {
       "name": "IsConsistent",
       "qualified_name": "score::time::VehicleTimeStatus::IsConsistent",
       "kind": "method",
-      "signature": "IsConsistent : bool () const noexcept"
+      "signature": "IsConsistent : bool () const noexcept [[nodiscard]]"
     },
     {
       "name": "RateDeviation",
       "qualified_name": "score::time::VehicleTimeStatus::RateDeviation",
       "kind": "method",
-      "signature": "RateDeviation : double () const noexcept"
+      "signature": "RateDeviation : double () const noexcept [[nodiscard]]"
     },
     {
       "name": "IsFlagActive",
       "qualified_name": "score::time::VehicleTimeStatus::IsFlagActive",
       "kind": "method",
-      "signature": "IsFlagActive : bool (const VehicleTime::StatusFlag) const noexcept"
+      "signature": "IsFlagActive : bool (const VehicleTime::StatusFlag) const noexcept [[nodiscard]]"
     },
     {
       "name": "operator==",

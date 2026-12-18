@@ -240,7 +240,7 @@
       "name": "PrintTo",
       "qualified_name": "score::time::ClockStatus::PrintTo",
       "kind": "method",
-      "signature": "PrintTo : std::ostringstream () const"
+      "signature": "PrintTo : std::ostringstream () const [[nodiscard]]"
     },
     {
       "name": "AddFlag",

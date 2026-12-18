@@ -26,9 +26,7 @@
 
 #include <chrono>
 
-namespace score
-{
-namespace time
+namespace score::time
 {
 
 class VehicleClockBackend;
@@ -42,28 +40,24 @@ struct ClockTraits<VehicleTime>
     using Snapshot = ClockSnapshot<Timepoint, VehicleTimeStatus>;
 
     /// @brief Obtains the current vehicle time snapshot from the backend.
-    static Snapshot CallNow(const Backend& impl) noexcept;
+    static Snapshot CallNow(const VehicleClockBackend& impl) noexcept;
 };
 
 template <>
 struct InitializationHook<VehicleTime>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
-
     /// @brief Delegates to \c VehicleClockBackend::Init().
-    static bool CallInit(Backend& impl) noexcept;
+    static bool CallInit(VehicleClockBackend& impl) noexcept;
 };
 
 template <>
 struct AvailabilityHook<VehicleTime>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
-
     /// @brief Returns true if the vehicle time backend resource is available.
-    static bool CallIsAvailable(const Backend& impl) noexcept;
+    static bool CallIsAvailable(const VehicleClockBackend& impl) noexcept;
 
     /// @brief Blocks until the vehicle time resource is available or deadline / stop-token fires.
-    static bool CallWaitUntilAvailable(const Backend& impl,
+    static bool CallWaitUntilAvailable(const VehicleClockBackend& impl,
                                        const score::cpp::stop_token& token,
                                        std::chrono::steady_clock::time_point until) noexcept;
 };
@@ -71,38 +65,34 @@ struct AvailabilityHook<VehicleTime>
 template <>
 struct SubscriptionHook<VehicleTime, TimeSlaveSyncData<VehicleTime>>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
     using Callback = VehicleTime::TimeSlaveSyncDataReceivedCallback;
 
-    static void Subscribe(Backend& impl, Callback cb) noexcept;
-    static void Unsubscribe(Backend& impl) noexcept;
+    static void Subscribe(VehicleClockBackend& impl, Callback callback) noexcept;
+    static void Unsubscribe(VehicleClockBackend& impl) noexcept;
 };
 
 template <>
 struct SubscriptionHook<VehicleTime, PDelayMeasurementData<VehicleTime>>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
     using Callback = VehicleTime::PDelayMeasurementFinishedCallback;
 
-    static void Subscribe(Backend& impl, Callback cb) noexcept;
-    static void Unsubscribe(Backend& impl) noexcept;
+    static void Subscribe(VehicleClockBackend& impl, Callback callback) noexcept;
+    static void Unsubscribe(VehicleClockBackend& impl) noexcept;
 };
 
 template <>
 struct SubscriptionHook<VehicleTime, VehicleTimeStatus>
 {
-    using Backend = ClockTraits<VehicleTime>::Backend;
     using Callback = VehicleTime::StatusChangedCallback;
 
-    static void Subscribe(Backend& impl, Callback cb) noexcept;
-    static void Unsubscribe(Backend& impl) noexcept;
+    static void Subscribe(VehicleClockBackend& impl, Callback callback) noexcept;
+    static void Unsubscribe(VehicleClockBackend& impl) noexcept;
 };
 
 using VehicleClock = Clock<VehicleTime>;
 using VehicleTimePoint = ClockTraits<VehicleTime>::Timepoint;
 using VehicleSnapshot = ClockTraits<VehicleTime>::Snapshot;
 
-}  // namespace time
-}  // namespace score
+}  // namespace score::time
 
 #endif  // SCORE_TIME_VEHICLE_TIME_SRC_VEHICLE_CLOCK_H

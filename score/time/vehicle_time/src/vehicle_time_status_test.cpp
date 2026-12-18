@@ -18,9 +18,7 @@
 #include <limits>
 #include <sstream>
 
-namespace score
-{
-namespace time
+namespace score::time
 {
 namespace
 {
@@ -267,5 +265,4 @@ TEST_F(TestVehicleTimeStatus, NotEqualsForNaNRateDeviations)
 }
 
 }  // namespace
-}  // namespace time
-}  // namespace score
+}  // namespace score::time

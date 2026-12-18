@@ -14,9 +14,7 @@
 
 #include <gtest/gtest.h>
 
-namespace score
-{
-namespace time
+namespace score::time
 {
 namespace
 {
@@ -29,5 +27,4 @@ TEST(VehicleClockBackendLinkTest, CreatesUninitializedProductionClock)
 }
 
 }  // namespace
-}  // namespace time
-}  // namespace score
+}  // namespace score::time
