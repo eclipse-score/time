@@ -207,6 +207,8 @@ struct PTPMessage
     TmvT parseMessageTs{};
     TmvT recvHardwareTS{};
     std::int64_t recvMonoNs{0};  // CLOCK_MONOTONIC at packet reception; set for Sync only
+    // CLOCK_MONOTONIC when the engine handled the message; set for Sync and Follow_Up (recvMonoNs is NIC-derived)
+    std::int64_t handledMonoNs{0};
 };
 
 static_assert(sizeof(PTPMessage) <= 1600, "PTPMessage too large");

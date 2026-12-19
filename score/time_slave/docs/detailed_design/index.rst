@@ -437,6 +437,9 @@ The ``GptpEngineOptions`` struct provides all configurable parameters for the gP
    * - ``sync_timeout_ms``
      - int
      - Timeout for Sync message reception before declaring timeout state (ms); default: ``3300``
+   * - ``follow_up_timeout_ms``
+     - int
+     - Follow_Up receipt timeout; a Sync whose Follow_Up arrives later is discarded and the Follow_Up ignored (ms); ``0`` disables; default: ``125``
    * - ``jump_future_threshold_ns``
      - int64_t
      - Threshold above which a positive clock offset is flagged as a forward time jump (ns); default: ``500 000 000``

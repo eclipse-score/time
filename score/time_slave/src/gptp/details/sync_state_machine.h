@@ -45,9 +45,9 @@ struct SyncResult
 /// is purely informational for the upstream consumer.
 ///
 /// Internal states:
-///   - @c kEmpty         No Sync has been received yet.
-///   - @c kSyncReceived  Sync received, waiting for a matching Follow_Up.
-///   - @c kPaired        Sync+Follow_Up paired successfully.
+///   - @c kEmpty         No Sync pending.
+///   - @c kHaveSync      Sync received, waiting for a matching Follow_Up.
+///   - @c kHaveFup       Follow_Up received without a matching Sync.
 ///
 /// Computes @c neighborRateRatio from successive Sync intervals per IEEE 802.1AS:
 ///   neighborRateRatio = (Sync[n].rx_ns − Sync[n−1].rx_ns) / (Sync[n].origin_ns − Sync[n−1].origin_ns)
@@ -62,7 +62,9 @@ class SyncStateMachine final
     /// @brief Constructs a SyncStateMachine.
     ///
     /// @param jump_future_threshold_ns  Offset delta above which state is flagged as forward time jump (ns).
-    explicit SyncStateMachine(std::int64_t jump_future_threshold_ns = 500'000'000LL) noexcept;
+    /// @param follow_up_timeout_ns      Follow_Up receipt timeout (ns); 0 disables the check.
+    explicit SyncStateMachine(std::int64_t jump_future_threshold_ns = 500'000'000LL,
+                              std::int64_t follow_up_timeout_ns = 0LL) noexcept;
 
     /// @brief Called when a Sync message is received.
     ///
@@ -77,7 +79,9 @@ class SyncStateMachine final
     /// abs(offset_ns minus prev_offset_ns) greater than threshold; backward: master_ns less than prev_master_ns),
     /// updates @c neighborRateRatio, and transitions to @c kPaired.
     ///
-    /// @return A @c SyncResult on successful Sync+FUP pairing; @c std::nullopt on sequence mismatch.
+    /// A Follow_Up arriving after the receipt timeout discards the pending Sync and is ignored.
+    ///
+    /// @return A @c SyncResult on successful Sync+FUP pairing; @c std::nullopt on sequence mismatch or timeout.
     std::optional<SyncResult> OnFollowUp(const PTPMessage& msg);
 
     /// @brief Returns @c true if no valid Sync+FUP has been received for longer
@@ -102,6 +106,7 @@ class SyncStateMachine final
     std::int64_t last_master_ns_{0};
     bool has_previous_master_{false};
     std::int64_t jump_future_threshold_ns_;
+    std::int64_t follow_up_timeout_ns_;
 
     std::int64_t prev_slave_rx_ns_{0};
     std::int64_t prev_master_origin_ns_{0};

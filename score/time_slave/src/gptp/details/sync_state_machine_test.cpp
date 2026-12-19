@@ -214,6 +214,65 @@ TEST_F(SyncStateMachineTest, NeighborRateRatio_AfterTwoPairs_Computed)
     EXPECT_NEAR(ssm_.GetNeighborRateRatio(), expected, 1e-9);
 }
 
+namespace
+{
+constexpr std::int64_t kFupTimeoutNs = 125'000'000LL;
+
+PTPMessage MakeSyncAt(std::uint16_t seqId, std::int64_t recv_hw_ns, std::int64_t handled_mono_ns)
+{
+    PTPMessage msg = MakeSync(seqId, recv_hw_ns);
+    msg.handledMonoNs = handled_mono_ns;
+    return msg;
+}
+
+PTPMessage MakeFollowUpAt(std::uint16_t seqId, std::int64_t origin_ns, std::int64_t handled_mono_ns)
+{
+    PTPMessage msg = MakeFollowUp(seqId, origin_ns);
+    msg.handledMonoNs = handled_mono_ns;
+    return msg;
+}
+}  // namespace
+
+class SyncStateMachineFupTimeoutTest : public ::testing::Test
+{
+  protected:
+    SyncStateMachine ssm_{500'000'000LL, kFupTimeoutNs};
+};
+
+TEST_F(SyncStateMachineFupTimeoutTest, FollowUpWithinTimeout_IsUsed)
+{
+    ssm_.OnSync(MakeSyncAt(1U, 1'000'000'000LL, 10'000'000'000LL));
+    const auto result = ssm_.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 10'000'000'000LL + kFupTimeoutNs));
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->master_ns, 900'000'000LL);
+}
+
+TEST_F(SyncStateMachineFupTimeoutTest, FollowUpAfterTimeout_IsIgnored)
+{
+    ssm_.OnSync(MakeSyncAt(1U, 1'000'000'000LL, 10'000'000'000LL));
+    const auto result = ssm_.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 10'000'000'000LL + kFupTimeoutNs + 1));
+    EXPECT_FALSE(result.has_value());
+}
+
+TEST_F(SyncStateMachineFupTimeoutTest, LateFollowUp_DoesNotPairWithDiscardedSync_ThenNextSyncIsHandledNormally)
+{
+    ssm_.OnSync(MakeSyncAt(1U, 1'000'000'000LL, 10'000'000'000LL));
+    EXPECT_FALSE(ssm_.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 12'000'000'000LL)).has_value());
+    EXPECT_FALSE(ssm_.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 12'000'000'001LL)).has_value());
+
+    ssm_.OnSync(MakeSyncAt(2U, 2'000'000'000LL, 12'100'000'000LL));
+    const auto result = ssm_.OnFollowUp(MakeFollowUpAt(2U, 1'900'000'000LL, 12'150'000'000LL));
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->master_ns, 1'900'000'000LL);
+}
+
+TEST(SyncStateMachineFupTimeoutDisabledTest, ZeroTimeout_AcceptsArbitrarilyLateFollowUp)
+{
+    SyncStateMachine ssm{500'000'000LL, 0LL};
+    ssm.OnSync(MakeSyncAt(1U, 1'000'000'000LL, 10'000'000'000LL));
+    EXPECT_TRUE(ssm.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 100'000'000'000LL)).has_value());
+}
+
 // ── IsTimeout ─────────────────────────────────────────────────────────────────
 
 TEST_F(SyncStateMachineTest, IsTimeout_BeforeFirstSync_ReturnsFalse)

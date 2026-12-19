@@ -56,6 +56,8 @@ static_assert(FitsIn<decltype(details::GptpEngineOptions::pdelay_warmup_ms)>(cs:
               "schema range of pdelay_warmup_ms does not fit its field");
 static_assert(FitsIn<decltype(details::GptpEngineOptions::sync_timeout_ms)>(cs::kSyncTimeoutMs),
               "schema range of sync_timeout_ms does not fit its field");
+static_assert(FitsIn<decltype(details::GptpEngineOptions::follow_up_timeout_ms)>(cs::kFollowUpTimeoutMs),
+              "schema range of follow_up_timeout_ms does not fit its field");
 static_assert(FitsIn<decltype(details::GptpEngineOptions::jump_future_threshold_ns)>(cs::kJumpFutureThresholdNs),
               "schema range of jump_future_threshold_ns does not fit its field");
 static_assert(FitsIn<decltype(details::PhcConfig::step_threshold_ns)>(cs::kPhcStepThresholdNs),
@@ -288,6 +290,7 @@ ConfigParseResult ParseConfig(const std::string& path)
     reader.ReadInt(cs::kPdelayReqIntervalMs, opts.pdelay_req_interval_ms);
     reader.ReadInt(cs::kPdelayWarmupMs, opts.pdelay_warmup_ms);
     reader.ReadInt(cs::kSyncTimeoutMs, opts.sync_timeout_ms);
+    reader.ReadInt(cs::kFollowUpTimeoutMs, opts.follow_up_timeout_ms);
     reader.ReadInt(cs::kJumpFutureThresholdNs, opts.jump_future_threshold_ns);
     reader.ReadString(cs::kShmPath, cfg.shm_path);
 

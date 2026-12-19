@@ -122,7 +122,7 @@ gPTP Message Processing
    :version: 1
    :satisfied_by: comp__time_slave
 
-   The time_slave component shall process IEEE 802.1AS Follow_Up messages, match them to the corresponding Sync message by sequence ID, and extract the precise origin timestamp.
+   The time_slave component shall process IEEE 802.1AS Follow_Up messages, match them to the corresponding Sync message by sequence ID, and extract the precise origin timestamp. The time_slave component shall discard a Sync message whose Follow_Up message does not arrive within the configured Follow_Up receipt timeout, and shall ignore a Follow_Up message that arrives later.
 
 .. comp_req:: Offset Calculation
    :id: comp_req__time_slave__offset_calculation

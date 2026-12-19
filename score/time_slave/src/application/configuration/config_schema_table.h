@@ -66,6 +66,7 @@ inline constexpr IntProperty kDomainNumber{"domain_number", 0, 127};
 inline constexpr IntProperty kPdelayReqIntervalMs{"pdelay_req_interval_ms", 10, 60000};
 inline constexpr IntProperty kPdelayWarmupMs{"pdelay_warmup_ms", 0, 60000};
 inline constexpr IntProperty kSyncTimeoutMs{"sync_timeout_ms", 10, 60000};
+inline constexpr IntProperty kFollowUpTimeoutMs{"follow_up_timeout_ms", 0, 60000};
 inline constexpr IntProperty kJumpFutureThresholdNs{"jump_future_threshold_ns", 0, kNoMax};
 inline constexpr StringProperty kShmPath{"shm_path"};
 inline constexpr std::string_view kPhcKey{"phc"};
@@ -75,6 +76,7 @@ inline constexpr std::array kRootKeys{kIfaceName.key,
                                       kPdelayReqIntervalMs.key,
                                       kPdelayWarmupMs.key,
                                       kSyncTimeoutMs.key,
+                                      kFollowUpTimeoutMs.key,
                                       kJumpFutureThresholdNs.key,
                                       kShmPath.key,
                                       kPhcKey,

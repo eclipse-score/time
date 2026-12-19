@@ -20,8 +20,10 @@ namespace ts
 namespace details
 {
 
-SyncStateMachine::SyncStateMachine(std::int64_t jump_future_threshold_ns) noexcept
-    : jump_future_threshold_ns_{jump_future_threshold_ns}, created_mono_ns_{MonoNs()}
+SyncStateMachine::SyncStateMachine(std::int64_t jump_future_threshold_ns, std::int64_t follow_up_timeout_ns) noexcept
+    : jump_future_threshold_ns_{jump_future_threshold_ns},
+      follow_up_timeout_ns_{follow_up_timeout_ns},
+      created_mono_ns_{MonoNs()}
 {
 }
 
@@ -64,6 +66,13 @@ std::optional<SyncResult> SyncStateMachine::OnFollowUp(const PTPMessage& msg)
             return std::nullopt;
 
         case SyncState::kHaveSync:
+            // Follow_Up receipt timeout: discard the pending Sync and ignore this Follow_Up
+            if (follow_up_timeout_ns_ > 0 && (msg.handledMonoNs - last_sync_.handledMonoNs) > follow_up_timeout_ns_)
+            {
+                state_ = SyncState::kEmpty;
+                return std::nullopt;
+            }
+
             if (last_sync_.ptpHdr.sequenceId != msg.ptpHdr.sequenceId)
             {
                 // Sequence-ID mismatch: buffer the FUP and wait for matching Sync

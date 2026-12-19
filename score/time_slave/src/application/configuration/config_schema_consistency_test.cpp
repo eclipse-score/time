@@ -214,6 +214,7 @@ TEST_F(SchemaConsistencyTest, RootMatchesTable)
     ExpectInt(props, cs::kPdelayReqIntervalMs, defaults_.engine_opts.pdelay_req_interval_ms);
     ExpectInt(props, cs::kPdelayWarmupMs, defaults_.engine_opts.pdelay_warmup_ms);
     ExpectInt(props, cs::kSyncTimeoutMs, defaults_.engine_opts.sync_timeout_ms);
+    ExpectInt(props, cs::kFollowUpTimeoutMs, defaults_.engine_opts.follow_up_timeout_ms);
     ExpectInt(props, cs::kJumpFutureThresholdNs, defaults_.engine_opts.jump_future_threshold_ns);
     ExpectString(props, cs::kShmPath, defaults_.shm_path);
     ExpectAllKeysChecked(cs::kRootKeys, {std::string{cs::kPhcKey}, std::string{cs::kQnxKey}});

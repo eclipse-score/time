@@ -40,6 +40,13 @@
             "default": 3300,
             "description": "Declare sync loss after this many milliseconds without receiving a Sync/FollowUp."
         },
+        "follow_up_timeout_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000,
+            "default": 125,
+            "description": "Follow_Up receipt timeout in milliseconds. A Sync whose Follow_Up arrives later than this is discarded and the Follow_Up is ignored. The default equals the IEEE 802.1AS default Sync interval (125 ms). 0 disables the check."
+        },
         "jump_future_threshold_ns": {
             "type": "integer",
             "minimum": 0,
