@@ -18,13 +18,7 @@
 
 #include <cstdint>
 
-namespace score
-{
-namespace time
-{
-namespace high_res_steady_time
-{
-namespace qtime
+namespace score::time::high_res_steady_time::qtime
 {
 
 /// @brief QNX production backend for HighResSteadyTime.
@@ -43,18 +37,15 @@ class HighResSteadyQClock final : public HighResSteadyClockBackend
 
     /// @brief Returns the current HIRS snapshot from the QNX hardware clock.
     /// @return The current HIRS clock snapshot.
-    ClockSnapshot<HighResSteadyTime::Timepoint, NoStatus> Now() const noexcept override;
+    [[nodiscard]] ClockSnapshot<HighResSteadyTime::Timepoint, NoStatus> Now() const noexcept override;
 
   private:
     /// @brief Converts raw hardware clock cycles to nanoseconds.
     /// @param clock_cycles  The raw cycle count from @c Neutrino::ClockCycles().
     /// @return The equivalent duration in nanoseconds.
-    std::chrono::nanoseconds ClockCyclesToNanoseconds(std::uint64_t clock_cycles) const noexcept;
+    [[nodiscard]] std::chrono::nanoseconds ClockCyclesToNanoseconds(std::uint64_t clock_cycles) const noexcept;
 };
 
-}  // namespace qtime
-}  // namespace high_res_steady_time
-}  // namespace time
-}  // namespace score
+}  // namespace score::time::high_res_steady_time::qtime
 
 #endif  // SCORE_TIME_HIGH_RES_STEADY_TIME_SRC_DETAILS_QTIME_HIGH_RES_STEADY_QCLOCK_H

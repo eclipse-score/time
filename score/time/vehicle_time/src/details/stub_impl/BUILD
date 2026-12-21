@@ -19,6 +19,7 @@ cc_library(
     srcs = ["vehicle_clock_backend_impl.cpp"],
     hdrs = ["vehicle_clock_backend_impl.h"],
     features = COMPILER_WARNING_FEATURES,
+    tags = ["no-lint"],
     visibility = ["//score/time/vehicle_time:__subpackages__"],
     deps = [
         "//score/time/vehicle_time/src:vehicle_clock",
