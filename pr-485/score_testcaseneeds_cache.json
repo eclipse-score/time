@@ -8066,7 +8066,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_BeforeFirstSync_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "278",
+    "line": "304",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8080,7 +8080,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_AfterSuccessfulPair_WithLargeNow_ReturnsTrue",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "285",
+    "line": "311",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8094,7 +8094,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_AfterSuccessfulPair_WithSmallDelta_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "292",
+    "line": "318",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8108,7 +8108,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_ZeroTimeout_AlwaysReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "299",
+    "line": "325",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8162,9 +8162,51 @@
     "FullyVerifies": null
   },
   {
-    "name": "SyncStateMachineFupTimeoutDisabledTest__ZeroTimeout_AcceptsArbitrarilyLateFollowUp",
+    "name": "SyncStateMachineFupTimeoutTest__LateFollowUpOfReplacedSync_DoesNotAffectPendingSync",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
     "line": "269",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__StaleFollowUpOfReplacedSync_AfterTimeout_DoesNotDiscardPendingSync",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "279",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__SyncWithoutFollowUp_SameSequenceIdMuchLater_IsNotPaired",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "288",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutDisabledTest__ZeroTimeout_AcceptsArbitrarilyLateFollowUp",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "295",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
