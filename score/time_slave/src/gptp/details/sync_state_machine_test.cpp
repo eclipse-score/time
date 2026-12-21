@@ -118,7 +118,7 @@ TEST_F(SyncStateMachineTest, SeqIdMismatch_ReturnsNullopt_ThenMatchesOnNext)
         "SyncStateMachine yields no result for a FollowUp whose sequence ID does not match the pending Sync, and "
         "produces a result for the next matching Sync/FollowUp pair.");
     ssm_.OnSync(MakeSync(10U, 1'000'000'000LL));
-    // FUP for a different seqId → no result; state becomes kHaveFup
+    // FUP for a different seqId → no result; the pending Sync stays
     auto r1 = ssm_.OnFollowUp(MakeFollowUp(99U, 0LL));
     EXPECT_FALSE(r1.has_value());
 
@@ -264,6 +264,32 @@ TEST_F(SyncStateMachineFupTimeoutTest, LateFollowUp_DoesNotPairWithDiscardedSync
     const auto result = ssm_.OnFollowUp(MakeFollowUpAt(2U, 1'900'000'000LL, 12'150'000'000LL));
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result->master_ns, 1'900'000'000LL);
+}
+
+TEST_F(SyncStateMachineFupTimeoutTest, LateFollowUpOfReplacedSync_DoesNotAffectPendingSync)
+{
+    ssm_.OnSync(MakeSyncAt(1U, 1'000'000'000LL, 10'000'000'000LL));
+    ssm_.OnSync(MakeSyncAt(2U, 1'125'000'000LL, 10'100'000'000LL));
+    EXPECT_FALSE(ssm_.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 10'130'000'000LL)).has_value());
+    const auto result = ssm_.OnFollowUp(MakeFollowUpAt(2U, 1'025'000'000LL, 10'150'000'000LL));
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->master_ns, 1'025'000'000LL);
+}
+
+TEST_F(SyncStateMachineFupTimeoutTest, StaleFollowUpOfReplacedSync_AfterTimeout_DoesNotDiscardPendingSync)
+{
+    ssm_.OnSync(MakeSyncAt(1U, 1'000'000'000LL, 10'000'000'000LL));
+    ssm_.OnSync(MakeSyncAt(2U, 1'125'000'000LL, 10'100'000'000LL));
+    EXPECT_FALSE(ssm_.OnFollowUp(MakeFollowUpAt(1U, 900'000'000LL, 10'100'000'000LL + kFupTimeoutNs + 1)).has_value());
+    const auto result = ssm_.OnFollowUp(MakeFollowUpAt(2U, 1'025'000'000LL, 10'100'000'000LL + kFupTimeoutNs));
+    ASSERT_TRUE(result.has_value());
+}
+
+TEST_F(SyncStateMachineFupTimeoutTest, SyncWithoutFollowUp_SameSequenceIdMuchLater_IsNotPaired)
+{
+    // Sequence ids wrap: a Follow_Up with the id of a Sync that has been pending for a long time must not pair.
+    ssm_.OnSync(MakeSyncAt(7U, 1'000'000'000LL, 10'000'000'000LL));
+    EXPECT_FALSE(ssm_.OnFollowUp(MakeFollowUpAt(7U, 900'000'000LL, 70'000'000'000LL)).has_value());
 }
 
 TEST(SyncStateMachineFupTimeoutDisabledTest, ZeroTimeout_AcceptsArbitrarilyLateFollowUp)

@@ -66,18 +66,16 @@ std::optional<SyncResult> SyncStateMachine::OnFollowUp(const PTPMessage& msg)
             return std::nullopt;
 
         case SyncState::kHaveSync:
+            if (last_sync_.ptpHdr.sequenceId != msg.ptpHdr.sequenceId)
+            {
+                // Follow_Up of a Sync that a newer Sync has replaced: ignore it, the pending Sync stays
+                return std::nullopt;
+            }
+
             // Follow_Up receipt timeout: discard the pending Sync and ignore this Follow_Up
             if (follow_up_timeout_ns_ > 0 && (msg.handledMonoNs - last_sync_.handledMonoNs) > follow_up_timeout_ns_)
             {
                 state_ = SyncState::kEmpty;
-                return std::nullopt;
-            }
-
-            if (last_sync_.ptpHdr.sequenceId != msg.ptpHdr.sequenceId)
-            {
-                // Sequence-ID mismatch: buffer the FUP and wait for matching Sync
-                last_fup_ = msg;
-                state_ = SyncState::kHaveFup;
                 return std::nullopt;
             }
 
