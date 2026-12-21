@@ -49,8 +49,10 @@ struct GptpEngineOptions
     int pdelay_warmup_ms = 2000;                            ///< Delay before first Pdelay_Req (ms)
     int sync_timeout_ms = 3300;                             ///< Declare timeout after this many ms without Sync
     std::int64_t jump_future_threshold_ns = 500'000'000LL;  ///< 500 ms
-    PhcConfig phc_config{};                                 ///< PHC hardware clock adjustment (disabled by default)
-    std::uint8_t domain_number = 0U;                        ///< gPTP domain number (0–127)
+    /// Follow_Up receipt timeout (ms); 125 ms is the IEEE 802.1AS default Sync interval.
+    int follow_up_timeout_ms = 125;
+    PhcConfig phc_config{};           ///< PHC hardware clock adjustment (disabled by default)
+    std::uint8_t domain_number = 0U;  ///< gPTP domain number (0–127)
 };
 
 /// @brief Core gPTP protocol engine for the TimeSlave process.

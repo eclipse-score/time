@@ -513,6 +513,28 @@ TEST_F(GptpEngineFakeTest, HandlePacket_SyncFollowUp_SnapshotBecomesSync)
     EXPECT_FALSE(data.status.is_timeout);
 }
 
+TEST_F(GptpEngineFakeTest, HandlePacket_FollowUpAfterReceiptTimeout_IsDiscarded)
+{
+    ::testing::Test::RecordProperty("PartiallyVerifies", "comp_req__time_slave__followup_processing");
+    ::testing::Test::RecordProperty("TestType", "requirements-based");
+    ::testing::Test::RecordProperty("DerivationTechnique", "requirements-analysis");
+    ::testing::Test::RecordProperty(
+        "Description",
+        "GptpEngine discards a Sync whose FollowUp arrives after the FollowUp receipt timeout, and handles the next "
+        "Sync/FollowUp pair normally.");
+    ASSERT_TRUE(engine_->Initialize());
+
+    socket_raw_->Push(MakeSyncFrame(1U), ::timespec{1, 0});
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    socket_raw_->Push(MakeFollowUpFrame(1U, /*sec=*/2, /*ns=*/0));
+
+    EXPECT_FALSE(WaitForSync(*engine_, 100));
+
+    socket_raw_->Push(MakeSyncFrame(2U), ::timespec{2, 0});
+    socket_raw_->Push(MakeFollowUpFrame(2U, /*sec=*/3, /*ns=*/0));
+    EXPECT_TRUE(WaitForSync(*engine_));
+}
+
 TEST_F(GptpEngineFakeTest, HandlePacket_SyncWithMissingTimestamp_IsDiscarded)
 {
     ASSERT_TRUE(engine_->Initialize());

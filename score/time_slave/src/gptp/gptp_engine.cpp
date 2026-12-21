@@ -43,7 +43,7 @@ GptpEngine::GptpEngine(GptpEngineOptions opts) noexcept
       identity_{std::make_unique<NetworkIdentityImpl>()},
       codec_{},
       parser_{},
-      sync_sm_{opts_.jump_future_threshold_ns},
+      sync_sm_{opts_.jump_future_threshold_ns, static_cast<std::int64_t>(opts_.follow_up_timeout_ms) * 1'000'000LL},
       pdelay_{nullptr},
       phc_{opts_.phc_config}
 {
@@ -57,7 +57,7 @@ GptpEngine::GptpEngine(GptpEngineOptions opts,
       identity_{std::move(identity)},
       codec_{},
       parser_{},
-      sync_sm_{opts_.jump_future_threshold_ns},
+      sync_sm_{opts_.jump_future_threshold_ns, static_cast<std::int64_t>(opts_.follow_up_timeout_ms) * 1'000'000LL},
       pdelay_{nullptr},
       phc_{opts_.phc_config}
 {
@@ -281,6 +281,7 @@ void GptpEngine::HandlePacket(const std::uint8_t* frame, int len, const ::timesp
             {
                 break;
             }
+            msg.handledMonoNs = MonoNs();
             msg.recvHardwareTS = hw_ts;
             // local_time must refer to the instant of reception, not to the time the packet is handled.
             if (!socket_->HwTimestampToMonoNs(hwts, msg.recvMonoNs))
@@ -296,6 +297,7 @@ void GptpEngine::HandlePacket(const std::uint8_t* frame, int len, const ::timesp
             if (msg.ptpHdr.domainNumber != opts_.domain_number)
                 break;
             msg.parseMessageTs = TimestampToTmv(msg.follow_up.preciseOriginTimestamp);
+            msg.handledMonoNs = MonoNs();
             {
                 auto result = sync_sm_.OnFollowUp(msg);
                 if (result.has_value() && pdelay_)
