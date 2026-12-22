@@ -225,12 +225,20 @@ git_override(
 
 bazel_dep(name = "score_itf", version = "1.0.1")
 
-bazel_dep(name = "score_os_images", version = "0.0.5", dev_dependency = True)
+bazel_dep(name = "score_os_images", version = "0.0.6", dev_dependency = True)
 bazel_dep(name = "bazel_skylib", version = "1.9.0", dev_dependency = True)
 
 bazel_dep(name = "rules_pkg", version = "1.2.0")
 
-bazel_dep(name = "rules_oci", version = "2.3.0", dev_dependency = True)
+bazel_dep(name = "rules_oci", version = "2.3.5", dev_dependency = True)
+
+# score_os_images 0.0.6 requests rules_oci 2.3.1, which is not in any registry
+# (it uses a git_override, ignored for non-root modules). Pin the registry release.
+# TODO: remove once score_os_images requests a registry version (its main uses 2.3.5).
+single_version_override(
+    module_name = "rules_oci",
+    version = "2.3.5",
+)
 
 oci = use_extension("@rules_oci//oci:extensions.bzl", "oci", dev_dependency = True)
 oci.pull(
