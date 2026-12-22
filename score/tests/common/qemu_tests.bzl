@@ -40,16 +40,16 @@ def qemu_itf_tests(name, srcs):
         timeout = "long",
         srcs = srcs,
         args = [
-            "--qemu-rootfs=$(location @score_os_images//ubuntu_x86_64:image)",
-            "--qemu-config=$(location @score_os_images//ubuntu_x86_64:qemu_config)",
+            "--qemu-rootfs=$(location @score_os_images//score/os/ubuntu_x86_64:image)",
+            "--qemu-config=$(location @score_os_images//score/os/ubuntu_x86_64:qemu_config)",
             "--qemu-disk=$(location //score/tests/common:target_opt_disk)",
         ],
         data = [
             "//score/tests/common:target_opt_disk",
-            "@score_os_images//ubuntu_x86_64:image",
-            "@score_os_images//ubuntu_x86_64:qemu_config",
+            "@score_os_images//score/os/ubuntu_x86_64:image",
+            "@score_os_images//score/os/ubuntu_x86_64:qemu_config",
             # The generated qemu_config.json points at this key (pkey_path).
-            "@score_os_images//ubuntu_x86_64:ssh_target_key",
+            "@score_os_images//score/os/ubuntu_x86_64:ssh_target_key",
         ],
         deps = ["//score/tests/common:e2e_support"],
         plugins = [
