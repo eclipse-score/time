@@ -146,7 +146,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Start_DeliversPublishedData_ViaCallback",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": 104,
+    "line": 109,
     "need": "comp_req__time_daemon__time_sync_reception",
     "verify_type": "partially",
     "result": "passed",
@@ -422,7 +422,7 @@
   {
     "name": "ConfigParserTest__ParseAllTopLevelFields",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": 82,
+    "line": 83,
     "need": "comp_req__time_slave__configuration",
     "verify_type": "partially",
     "result": "passed",
@@ -434,7 +434,7 @@
   {
     "name": "ConfigParserTest__ParsePhcConfig",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": 110,
+    "line": 113,
     "need": "comp_req__time_slave__configuration",
     "verify_type": "partially",
     "result": "passed",
@@ -446,7 +446,7 @@
   {
     "name": "ConfigParserTest__ParseQnxConfig",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": 131,
+    "line": 134,
     "need": "comp_req__time_slave__configuration",
     "verify_type": "partially",
     "result": "passed",
@@ -458,7 +458,7 @@
   {
     "name": "ConfigParserTest__ParsePartialFields",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": 150,
+    "line": 153,
     "need": "comp_req__time_slave__configuration",
     "verify_type": "partially",
     "result": "passed",
@@ -470,7 +470,7 @@
   {
     "name": "ConfigParserTest__FullExampleConfigRoundTrip",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": 172,
+    "line": 175,
     "need": "comp_req__time_slave__configuration",
     "verify_type": "partially",
     "result": "passed",
@@ -528,9 +528,21 @@
     "url": ""
   },
   {
+    "name": "GptpEngineFakeTest__HandlePacket_FollowUpAfterReceiptTimeout_IsDiscarded",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": 516,
+    "need": "comp_req__time_slave__followup_processing",
+    "verify_type": "partially",
+    "result": "passed",
+    "result_text": "",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": ""
+  },
+  {
     "name": "GptpEngineFakeTest__PdelayReq_Response_TimestampsInNetworkByteOrder",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": 675,
+    "line": 697,
     "need": "comp_req__time_slave__pdelay_req_response",
     "verify_type": "partially",
     "result": "passed",
@@ -554,7 +566,7 @@
   {
     "name": "GptpEngineRealSocketTest__Initialize_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": 789,
+    "line": 811,
     "need": "comp_req__time_slave__startup",
     "verify_type": "partially",
     "result": "passed",
@@ -566,7 +578,7 @@
   {
     "name": "GptpEngineSocketFailTest__Initialize_SocketOpenFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": 806,
+    "line": 828,
     "need": "comp_req__time_slave__startup",
     "verify_type": "partially",
     "result": "passed",

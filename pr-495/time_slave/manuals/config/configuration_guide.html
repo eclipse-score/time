@@ -557,15 +557,19 @@ for the full resolution order.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">3300</span></code></p></td>
 <td><p>The time in milliseconds without receiving a PTP Sync message before a timeout is declared and the clock is considered unreliable.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">jump_future_threshold_ns</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">follow_up_timeout_ms</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">125</span></code></p></td>
+<td><p>The Follow_Up receipt timeout in milliseconds. If the Follow_Up for a Sync arrives later than this, the Sync is discarded and the Follow_Up is ignored. The default of 125 ms is the IEEE 802.1AS default Sync interval; <code class="docutils literal notranslate"><span class="pre">0</span></code> disables the check.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">jump_future_threshold_ns</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">500'000'000</span></code></p></td>
 <td><p>The threshold in nanoseconds (500 ms) for detecting a significant forward time jump.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">domain_number</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">domain_number</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p>The gPTP domain number. The TimeSlave will only interact with a PTP master in the same domain.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phc_config</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phc_config</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">disabled</span></code></p></td>
 <td><p>Configuration for hardware clock (PHC) adjustments. Disabled by default.</p></td>
 </tr>

@@ -2,7 +2,21 @@
   {
     "name": "TimeDaemonTest__InitializesHandlersFromLinkedFactory",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "91",
+    "line": "92",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "TimeDaemonTest__PassesSameConfigProviderToEveryHandler",
+    "file": "score/time_daemon/src/application/time_daemon_test.cpp",
+    "line": "99",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -16,7 +30,7 @@
   {
     "name": "TimeDaemonTest__RunsOneInjectedHandler",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "98",
+    "line": "117",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -30,7 +44,7 @@
   {
     "name": "TimeDaemonTest__PollsEveryHandlerInOrderAndStopsInReverseOrder",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "114",
+    "line": "133",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -44,7 +58,7 @@
   {
     "name": "TimeDaemonTest__CompletesThePollingPassWhenAHandlerRequestsStop",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "137",
+    "line": "156",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -58,7 +72,7 @@
   {
     "name": "TimeDaemonTest__StopsInitializedHandlersWithoutPollingWhenAlreadyCancelled",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "160",
+    "line": "179",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -72,7 +86,7 @@
   {
     "name": "TimeDaemonTest__ReturnsFailureAndStopsAllHandlersWhenAHandlerFails",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "178",
+    "line": "197",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -86,7 +100,7 @@
   {
     "name": "TimeDaemonTest__RejectsEmptyComposition",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "200",
+    "line": "219",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -100,7 +114,7 @@
   {
     "name": "TimeDaemonTest__RejectsNullEntriesBeforeInitializingAnyHandler",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "207",
+    "line": "226",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -114,7 +128,7 @@
   {
     "name": "TimeDaemonTest__OwnsInjectedHandlersUntilDestruction",
     "file": "score/time_daemon/src/application/time_daemon_test.cpp",
-    "line": "217",
+    "line": "236",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -196,9 +210,51 @@
     "FullyVerifies": null
   },
   {
+    "name": "VehicleTimeConfigProviderTest__UsesLinkedConfigurationForGptpInputAndSvtOutput",
+    "file": "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider_test.cpp",
+    "line": "117",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "VehicleTimeConfigProviderTest__AppliesConfiguredInitializationTimeoutWhenGptpChannelIsMissing",
+    "file": "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider_test.cpp",
+    "line": "152",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
     "name": "VehicleTimeHandlerTest__CreateAndDestroy",
     "file": "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler_integration_test.cpp",
-    "line": "79",
+    "line": "80",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigProviderTest__RejectsTypesWithoutDeclaredSpecializations",
+    "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
+    "line": "287",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -212,7 +268,7 @@
   {
     "name": "GenericTimebaseHandlerTest__StartInitializesMachinesWithoutStartingThem",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "253",
+    "line": "323",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -226,7 +282,7 @@
   {
     "name": "GenericTimebaseHandlerTest__StartsProactiveMachinesInAddOrderAndStopsInReverse",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "274",
+    "line": "344",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -240,7 +296,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DoesNotRestartWorkingMachinesWhenPolled",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "300",
+    "line": "370",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -254,7 +310,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DoesNotInitializeOrStartMachinesWhenStoppedBeforeStart",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "323",
+    "line": "393",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -268,7 +324,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DoesNotRestartMachinesWhenPolledAfterStop",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "344",
+    "line": "414",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -282,7 +338,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DoesNotStartMachinesWhenStoppedDuringInitialization",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "368",
+    "line": "438",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -296,7 +352,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DoesNotReportFailureWhenStopRequestedBeforePollingFailedInitialization",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "395",
+    "line": "465",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -310,7 +366,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DeliversDataOfPublisherToSubscribersOfTheSameTopic",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "414",
+    "line": "484",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -324,7 +380,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DisconnectsRetainedProducerAfterRepeatedStopAndDestruction",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "437",
+    "line": "507",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -338,7 +394,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DestructionWaitsForPublicationInProgress",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "469",
+    "line": "539",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -352,7 +408,7 @@
   {
     "name": "GenericTimebaseHandlerTest__RejectsPublishingTheSameProducerTwice",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "529",
+    "line": "599",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -366,7 +422,7 @@
   {
     "name": "GenericTimebaseHandlerTest__RejectsPublishingTheSameExpiredProducerTwice",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "541",
+    "line": "611",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -380,7 +436,7 @@
   {
     "name": "GenericTimebaseHandlerTest__DoesNotStartProactiveMachinesWhenInitializationTimesOut",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "556",
+    "line": "626",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -394,7 +450,7 @@
   {
     "name": "GenericTimebaseHandlerTest__AppliesTheWiringDeclaredInCreateComponents",
     "file": "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler_test.cpp",
-    "line": "586",
+    "line": "656",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -422,7 +478,7 @@
   {
     "name": "PtpControlFlowDividerFactoryTest__CreateMultipleInstances",
     "file": "score/time_daemon/src/control_flow_divider/ptp/factory_test.cpp",
-    "line": "37",
+    "line": "38",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -436,7 +492,7 @@
   {
     "name": "PtpControlFlowDividerFactoryTest__InitializeCreatedInstance",
     "file": "score/time_daemon/src/control_flow_divider/ptp/factory_test.cpp",
-    "line": "48",
+    "line": "51",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -450,7 +506,7 @@
   {
     "name": "PtpControlFlowDividerTest__TestNormalFunctionality",
     "file": "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_test.cpp",
-    "line": "75",
+    "line": "76",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -464,7 +520,7 @@
   {
     "name": "PtpControlFlowDividerTest__TestNormalFunctionalityWithMultipleMessages",
     "file": "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_test.cpp",
-    "line": "106",
+    "line": "107",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -478,7 +534,7 @@
   {
     "name": "PtpControlFlowDividerTest__TestTimeoutBehavior",
     "file": "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_test.cpp",
-    "line": "157",
+    "line": "158",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -492,7 +548,7 @@
   {
     "name": "PtpControlFlowDividerTest__TestPublicationNotificationIsOneShot",
     "file": "score/time_daemon/src/control_flow_divider/ptp/ptp_control_flow_divider_test.cpp",
-    "line": "183",
+    "line": "184",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -590,7 +646,49 @@
   {
     "name": "VerificationPipelineIntegrationTest__DataFlowsThroughPipeline",
     "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_pipeline_integration_test.cpp",
-    "line": "66",
+    "line": "74",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtVerificationMachineConfigTest__IndicatesTimeoutAfterConfiguredReceptionTimeout",
+    "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_config_test.cpp",
+    "line": "83",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtVerificationMachineConfigTest__EvaluatesTimeJumpsOnlyAfterConfiguredSyncDebounceThreshold",
+    "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_config_test.cpp",
+    "line": "92",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtVerificationMachineConfigTest__IndicatesTimeJumpAboveConfiguredThresholdUntilConfiguredValidFrames",
+    "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_config_test.cpp",
+    "line": "108",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -604,7 +702,7 @@
   {
     "name": "SvtVerificationMachineTest__ProcessesValidTimeInfo",
     "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_test.cpp",
-    "line": "33",
+    "line": "46",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -618,7 +716,7 @@
   {
     "name": "SvtVerificationMachineTest__HandlesPipelineValidation",
     "file": "score/time_daemon/src/verification_machine/svt/svt_verification_machine_test.cpp",
-    "line": "44",
+    "line": "57",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -885,6 +983,90 @@
     "name": "VerificationMachineTest__InitReturnsTrue",
     "file": "score/time_daemon/src/verification_machine/core/verification_machine_test.cpp",
     "line": "119",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigValueTest__CompleteConfigurationIsAConstantExpression",
+    "file": "score/time_daemon/src/common/config/config_value_test.cpp",
+    "line": "59",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigValueTest__ForgottenValueDoesNotCompile",
+    "file": "score/time_daemon/src/common/config/config_value_test.cpp",
+    "line": "77",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigValueTest__ForgottenMachineConfigurationDoesNotCompile",
+    "file": "score/time_daemon/src/common/config/config_value_test.cpp",
+    "line": "84",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigValueTest__ForgottenMachineConfigBaseDoesNotCompile",
+    "file": "score/time_daemon/src/common/config/config_value_test.cpp",
+    "line": "90",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigValueTest__ValueWithoutTypeNameDoesNotCompile",
+    "file": "score/time_daemon/src/common/config/config_value_test.cpp",
+    "line": "96",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "ConfigValueTest__ValueInWrongPositionDoesNotCompileEvenWithSameUnderlyingType",
+    "file": "score/time_daemon/src/common/config/config_value_test.cpp",
+    "line": "104",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1668,7 +1850,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__GetName_ReturnsConstructionName",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "88",
+    "line": "92",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1682,7 +1864,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Init_WhenShmExists_ReturnsTrue",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "93",
+    "line": "97",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1696,7 +1878,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Init_WhenShmMissing_ReturnsFalse",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "98",
+    "line": "102",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1710,7 +1892,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Start_DeliversPublishedData_ViaCallback",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "104",
+    "line": "109",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -1724,7 +1906,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Init_CalledTwice_SecondCallReturnsSameResult",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": "126",
+    "line": "131",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2102,7 +2284,7 @@
   {
     "name": "FactoryImplTest__TestReadAndWrite",
     "file": "score/time_daemon/src/ipc/svt/common_factory_test.cpp",
-    "line": "23",
+    "line": "26",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -2369,6 +2551,20 @@
     "name": "TimeBaseSnapshotTest__NotEqualsWhenEachTopLevelFieldDiffers",
     "file": "score/time_daemon/src/ipc/svt/svt_time_info_test.cpp",
     "line": "448",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SvtPublisherConfigTest__PublisherWritesToConfiguredSharedMemory",
+    "file": "score/time_daemon/src/ipc/svt/publisher/svt_publisher_config_test.cpp",
+    "line": "43",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4860,7 +5056,7 @@
   {
     "name": "ConfigParserTest__ParseAllTopLevelFields",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "82",
+    "line": "83",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4874,7 +5070,7 @@
   {
     "name": "ConfigParserTest__ParsePhcConfig",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "110",
+    "line": "113",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4888,7 +5084,7 @@
   {
     "name": "ConfigParserTest__ParseQnxConfig",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "131",
+    "line": "134",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4902,7 +5098,7 @@
   {
     "name": "ConfigParserTest__ParsePartialFields",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "150",
+    "line": "153",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4916,7 +5112,7 @@
   {
     "name": "ConfigParserTest__FullExampleConfigRoundTrip",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "172",
+    "line": "175",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4930,7 +5126,7 @@
   {
     "name": "ConfigParserTest__AllPropertiesAreApplied",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "231",
+    "line": "235",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4944,7 +5140,7 @@
   {
     "name": "ConfigParserTest__ReportsAllErrorsNotJustTheFirst",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "315",
+    "line": "322",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4958,7 +5154,7 @@
   {
     "name": "ConfigParserTest__InvalidValueIsNeverApplied",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "331",
+    "line": "338",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4972,7 +5168,7 @@
   {
     "name": "ConfigParserTest__ErrorsResetConfigToDefaults",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "338",
+    "line": "345",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -4986,7 +5182,7 @@
   {
     "name": "ConfigParserTest__RangeBoundariesAreEnforcedExactly",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "354",
+    "line": "361",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5000,7 +5196,7 @@
   {
     "name": "ConfigParserTest__DirectoryPathReturnsDefaults",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "391",
+    "line": "399",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5014,7 +5210,7 @@
   {
     "name": "ConfigParserTest__NonExistentPathReturnsDefaults",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "401",
+    "line": "409",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5028,7 +5224,7 @@
   {
     "name": "ConfigParserTest__DeployedConfigsAreAccepted",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "412",
+    "line": "420",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5042,7 +5238,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/domain_above_max",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5056,7 +5252,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/domain_negative",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5070,7 +5266,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/domain_wraps_uint8",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5084,7 +5280,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/pdelay_interval_below_min",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5098,7 +5294,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/pdelay_interval_above_max",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5112,7 +5308,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/pdelay_warmup_negative",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5126,7 +5322,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/pdelay_warmup_above_max",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5140,7 +5336,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/sync_timeout_below_min",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5154,7 +5350,35 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/sync_timeout_above_max",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/follow_up_timeout_negative",
+    "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
+    "line": "277",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/follow_up_timeout_above_max",
+    "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5168,7 +5392,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/jump_threshold_negative",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5182,7 +5406,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/step_threshold_negative",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5196,7 +5420,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/bool_for_integer",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5210,7 +5434,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/bool_false_for_integer",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5224,7 +5448,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/bool_for_nested_integer",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5238,7 +5462,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/string_for_integer",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5252,7 +5476,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/fractional_for_integer",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5266,7 +5490,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/null_for_integer",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5280,7 +5504,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/integer_for_string",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5294,7 +5518,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/integer_for_bool",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5308,7 +5532,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/string_for_bool",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5322,7 +5546,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/unknown_root_key",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5336,7 +5560,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/unknown_phc_key",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5350,7 +5574,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/unknown_qnx_key",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5364,7 +5588,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/phc_not_object",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5378,7 +5602,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/qnx_not_object",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5392,7 +5616,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/root_not_object",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5406,7 +5630,7 @@
   {
     "name": "Schema/ConfigParserInvalidTest__RejectsValueViolatingSchema/not_json",
     "file": "score/time_slave/src/application/configuration/config_parser_test.cpp",
-    "line": "272",
+    "line": "277",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5434,7 +5658,7 @@
   {
     "name": "SchemaConsistencyTest__PhcMatchesTable",
     "file": "score/time_slave/src/application/configuration/config_schema_consistency_test.cpp",
-    "line": "222",
+    "line": "223",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5448,7 +5672,7 @@
   {
     "name": "SchemaConsistencyTest__QnxMatchesTable",
     "file": "score/time_slave/src/application/configuration/config_schema_consistency_test.cpp",
-    "line": "239",
+    "line": "240",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5698,9 +5922,23 @@
     "FullyVerifies": null
   },
   {
-    "name": "GptpEngineFakeTest__HandlePacket_SyncWithMissingTimestamp_IsDiscarded",
+    "name": "GptpEngineFakeTest__HandlePacket_FollowUpAfterReceiptTimeout_IsDiscarded",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
     "line": "516",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": "requirements-based",
+    "DerivationTechnique": "requirements-analysis",
+    "result_text": "",
+    "PartiallyVerifies": "comp_req__time_slave__followup_processing",
+    "FullyVerifies": null
+  },
+  {
+    "name": "GptpEngineFakeTest__HandlePacket_SyncWithMissingTimestamp_IsDiscarded",
+    "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
+    "line": "538",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5714,7 +5952,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_Sync_LocalTimeIsDerivedFromNicTimestamp",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "530",
+    "line": "552",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5728,7 +5966,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_Sync_ConversionUnavailable_FallsBackToMonotonicClock",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "549",
+    "line": "571",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5742,7 +5980,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_MultipleSyncFup_SnapshotUpdated",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "567",
+    "line": "589",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5756,7 +5994,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_PdelayRespSequence_DoesNotCrash",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "582",
+    "line": "604",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5770,7 +6008,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_PdelayReqWithAnyDomain_RespondsWithDomainZero",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "593",
+    "line": "615",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5784,7 +6022,7 @@
   {
     "name": "GptpEngineFakeTest__PdelayReqSent_WithConfiguredDomain_HasDomainZero",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "620",
+    "line": "642",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5798,7 +6036,7 @@
   {
     "name": "GptpEngineFakeTest__PdelayReq_Response_TimestampsInNetworkByteOrder",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "675",
+    "line": "697",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5812,7 +6050,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_PdelayReq_SendSucceedsWithSentinel_NoFollowUp",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "703",
+    "line": "725",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5826,7 +6064,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_UnknownMsgtype_DefaultBranchNocrash",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "723",
+    "line": "745",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5840,7 +6078,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TooShortFrame_EarlyReturn",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "732",
+    "line": "754",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5854,7 +6092,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TwoSyncFup_TimeJumpFuture_Detected",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "842",
+    "line": "864",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5868,7 +6106,7 @@
   {
     "name": "GptpEngineFakeTest__HandlePacket_TwoSyncFup_TimeJumpPast_Detected",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "868",
+    "line": "890",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5896,7 +6134,7 @@
   {
     "name": "GptpEngineTimeoutTest__ReadPTPSnapshot_TimeoutPath_IsTimeoutSet",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "741",
+    "line": "763",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5910,7 +6148,7 @@
   {
     "name": "GptpEngineTimeoutTest__ReadPTPSnapshot_TimeoutBeforeFirstSync_FlagIsReported",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "894",
+    "line": "916",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5924,7 +6162,7 @@
   {
     "name": "GptpEngineRealSocketTest__Initialize_NonExistentInterface_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "789",
+    "line": "811",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -5938,7 +6176,7 @@
   {
     "name": "GptpEngineSocketFailTest__Initialize_SocketOpenFails_ReturnsFalse",
     "file": "score/time_slave/src/gptp/gptp_engine_test.cpp",
-    "line": "806",
+    "line": "828",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8024,7 +8262,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_BeforeFirstSync_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "219",
+    "line": "304",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8038,7 +8276,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_AfterSuccessfulPair_WithLargeNow_ReturnsTrue",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "226",
+    "line": "311",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8052,7 +8290,7 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_AfterSuccessfulPair_WithSmallDelta_ReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "233",
+    "line": "318",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
@@ -8066,7 +8304,105 @@
   {
     "name": "SyncStateMachineTest__IsTimeout_ZeroTimeout_AlwaysReturnsFalse",
     "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
-    "line": "240",
+    "line": "325",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__FollowUpWithinTimeout_IsUsed",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "242",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__FollowUpAfterTimeout_IsIgnored",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "250",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__LateFollowUp_DoesNotPairWithDiscardedSync_ThenNextSyncIsHandledNormally",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "257",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__LateFollowUpOfReplacedSync_DoesNotAffectPendingSync",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "269",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__StaleFollowUpOfReplacedSync_AfterTimeout_DoesNotDiscardPendingSync",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "279",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutTest__SyncWithoutFollowUp_SameSequenceIdMuchLater_IsNotPaired",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "288",
+    "result": "passed",
+    "repo_name": "score_time",
+    "hash": "",
+    "url": "",
+    "TestType": null,
+    "DerivationTechnique": null,
+    "result_text": "",
+    "PartiallyVerifies": null,
+    "FullyVerifies": null
+  },
+  {
+    "name": "SyncStateMachineFupTimeoutDisabledTest__ZeroTimeout_AcceptsArbitrarilyLateFollowUp",
+    "file": "score/time_slave/src/gptp/details/sync_state_machine_test.cpp",
+    "line": "295",
     "result": "passed",
     "repo_name": "score_time",
     "hash": "",
