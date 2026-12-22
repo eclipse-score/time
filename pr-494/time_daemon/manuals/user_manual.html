@@ -487,7 +487,7 @@
                   
   <section id="time-daemon-user-manual">
 <span id="id1"></span><h1>Time Daemon User Manual<a class="headerlink" href="#time-daemon-user-manual" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-c41cec41">
+<div class="need_container docutils container" id="SNCB-75b69f1a">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__user_manual_time_daemon">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -542,7 +542,8 @@
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="config/configuration_guide.html">TimeDaemon Configuration</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#shared-memory-configuration">Shared Memory Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#configuring-the-vehicle-time-timebase">Configuring the Vehicle Time Timebase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#configuration-values">Configuration Values</a></li>
 </ul>
 </li>
 </ul>
@@ -552,8 +553,10 @@
 <h2>Composing Timebase Handlers<a class="headerlink" href="#composing-timebase-handlers" title="Link to this heading">#</a></h2>
 <p>The standard way to implement a custom timebase handler is to derive from <code class="docutils literal notranslate"><span class="pre">score::td::GenericTimebaseHandler&lt;T&gt;</span></code>.
 <code class="docutils literal notranslate"><span class="pre">T</span></code> is the message type exchanged by the handler’s machines. Pass a handler name to the base constructor and
-override <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">CreateComponents()</span> <span class="pre">noexcept</span></code> to create and connect the machines. The generic base manages the
-message broker, initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.</p>
+override <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">CreateComponents(const</span> <span class="pre">ConfigProvider&amp;</span> <span class="pre">config_provider)</span> <span class="pre">noexcept</span></code> to create and connect the
+machines. <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> passes the same provider to each handler’s <code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code>; use it to
+retrieve the configuration needed to construct the components. The generic base manages the message broker,
+initialization, startup, and shutdown; custom handlers do not need to reimplement that lifecycle.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>, call <code class="docutils literal notranslate"><span class="pre">Add()</span></code> for each machine and pass its initialization timeout.
 Each timeout counts from the start of initialization. If a machine’s <code class="docutils literal notranslate"><span class="pre">Init()</span></code> has not succeeded by then,
 the handler fails and does not start its machines.
@@ -561,12 +564,15 @@ Connect the machines with <code class="docutils literal notranslate"><span class
 Proactive machines start in <code class="docutils literal notranslate"><span class="pre">Add()</span></code> order and stop in reverse order.
 Add machines that must run first before their data sources.
 Do not add or connect machines after <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> is the reference implementation of this pattern. Its constructor names the handler,
-and <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> selects the machines, initialization timeouts, topics, and wiring for Vehicle Time.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> is the reference implementation of this pattern. Its constructor names the handler.
+<code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> retrieves <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> from the provider, then selects the machines, topics,
+and wiring for Vehicle Time and creates the machines with the configured names, timings, and initialization timeout.</p>
 <p>The handlers are composed at link time, not selected at runtime. <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> runs every handler returned by
 <code class="docutils literal notranslate"><span class="pre">score::td::CreateTimebaseHandlers()</span></code>, which the linked factory defines. The default
-<code class="docutils literal notranslate"><span class="pre">//score/time_daemon:time_daemon</span></code> program uses the S-CORE factory, which creates one <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code>.
-To use custom handlers, link your own factory into a program using <code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">//score/time_daemon:time_daemon</span></code> program uses the S-CORE factory, which creates one <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code>
+with the S-CORE default configuration.
+To use custom handlers or other configuration values, link your own factory into a program using <code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code>
+(see <a class="reference internal" href="config/configuration_guide.html#time-daemon-configuration"><span class="std std-ref">TimeDaemon Configuration</span></a>).</p>
 <p>Handler-related code is grouped under <code class="docutils literal notranslate"><span class="pre">score/time_daemon/src/application/timebase_handlers</span></code>:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>timebase_handlers/
     timebase_handler.h
@@ -578,13 +584,16 @@ To use custom handlers, link your own factory into a program using <code class="
         vehicle_time/
             score_vehicle_timebase_handler.h
             score_vehicle_timebase_handler.cpp
+            score_vehicle_timebase_config.h
+            score_vehicle_timebase_config_provider.cpp
             factory.h
             factory.cpp
 </pre></div>
 </div>
 <p>The contracts and <code class="docutils literal notranslate"><span class="pre">generic/</span></code> implementation do not depend on S-CORE’s selected handler composition.
 The <code class="docutils literal notranslate"><span class="pre">score/</span></code> subtree contains the supplied project-specific composition; its Vehicle Time handler selects the machines,
-timings, topics, and wiring. Other projects can provide their own compositions without changing the generic code.</p>
+topics, and wiring, and <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.cpp</span></code> defines the S-CORE configuration provider.
+Other projects can provide their own compositions and configurations without changing the generic code.</p>
 <p>The public targets for application and custom handler integration are available under <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon</span></code>:</p>
 <p>Application and entry points:</p>
 <ul class="simple">
@@ -598,6 +607,16 @@ because both constructors are defined in the same source file. Unit tests can su
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">timebase_handler_factory</span></code>: declaration of <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">generic_timebase_handler</span></code>: standard implementation base, <code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config_value</span></code>: <code class="docutils literal notranslate"><span class="pre">ConfigValue&lt;T,</span> <span class="pre">Tag&gt;</span></code>, for custom configuration values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">machine_config</span></code>: <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code>, <code class="docutils literal notranslate"><span class="pre">MachineName</span></code> and <code class="docutils literal notranslate"><span class="pre">InitTimeout</span></code>, the base and common settings of
+custom machine configuration structs.</p></li>
+</ul>
+<p>Standard Vehicle Time timebase:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_handler</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> and <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code>, to configure the
+standard Vehicle Time timebase in your own factory. It does not contain the S-CORE values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>: the S-CORE <code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code>
+specialization and default values. Link it only to use these values.</p></li>
 </ul>
 <p>Define <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> in one source file. Return the handlers in a
 <code class="docutils literal notranslate"><span class="pre">std::vector&lt;std::unique_ptr&lt;TimebaseHandler&gt;&gt;</span></code>. Add them with <code class="docutils literal notranslate"><span class="pre">push_back</span></code> or <code class="docutils literal notranslate"><span class="pre">emplace_back</span></code>.
@@ -645,9 +664,10 @@ With more than one directly linked or force-included factory, it reports multipl
 </section>
 <section id="handler-lifecycle">
 <h2>Handler Lifecycle<a class="headerlink" href="#handler-lifecycle" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> owns the handlers. Call <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code> once; it rejects empty lists and null handlers before
-initializing any handler. Otherwise, it performs setup in list order. For generic handlers, setup creates and
-connects machines but does not yet initialize or start them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> owns the handlers. Call its <code class="docutils literal notranslate"><span class="pre">Initialize(context)</span></code> once; it rejects empty lists and null handlers
+before initializing any handler. Otherwise, it creates one <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> and calls each handler’s
+<code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code> in list order. For generic handlers, setup creates and connects machines but does
+not yet initialize or start them.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Run()</span></code> calls <code class="docutils literal notranslate"><span class="pre">RunOnce()</span></code> on each handler in list order, waiting up to 100 ms between passes. Generic handlers
 initialize their machines asynchronously and start proactive machines only after all initialization succeeds.
 A failed initialization calls <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> and enters terminal <code class="docutils literal notranslate"><span class="pre">kStopped</span></code> without starting machines. A stop request
@@ -665,18 +685,22 @@ a stopped handler does nothing; reinitialization and restart are not supported.<
 <section id="reusable-machine-building-blocks">
 <h2>Reusable Machine Building Blocks<a class="headerlink" href="#reusable-machine-building-blocks" title="Link to this heading">#</a></h2>
 <p>These optional public targets under <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon</span></code> provide the reusable machine building
-blocks used by <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code>. Depend on only the ones used by your custom handler:</p>
+blocks used by <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code>. Depend on only the ones used by your custom handler.
+Each machine factory accepts a configuration struct with the settings of that machine only
+(see <a class="reference internal" href="config/configuration_guide.html#time-daemon-configuration"><span class="std std-ref">TimeDaemon Configuration</span></a>):</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msg_broker</span></code>: <code class="docutils literal notranslate"><span class="pre">Topic</span></code>, to connect machines.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ptp_time_info</span></code>: <code class="docutils literal notranslate"><span class="pre">PtpTimeInfo</span></code>, the message type of <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ptp_control_flow_divider</span></code>: <code class="docutils literal notranslate"><span class="pre">CreatePtpControlFlowDivider()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ptp_control_flow_divider</span></code>: <code class="docutils literal notranslate"><span class="pre">CreatePtpControlFlowDivider()</span></code> with <code class="docutils literal notranslate"><span class="pre">PtpControlFlowDividerConfig</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ptp_machine</span></code>: <code class="docutils literal notranslate"><span class="pre">PTPMachine&lt;PTPEngine&gt;</span></code>, the PTP machine for a custom engine.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">gptp_shm_machine</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateGPTPShmMachine()</span></code>, the PTP machine that reads <code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> data.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gptp_shm_machine</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateGPTPShmMachine()</span></code> with <code class="docutils literal notranslate"><span class="pre">GPTPShmMachineConfig</span></code>, the PTP machine that reads
+<code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> data.</p></li>
 </ul>
 <p>Vehicle Time building blocks (existing SVT API names):</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">svt_verification_machine</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateSvtVerificationMachine()</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">svt_publisher</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateSvtPublisher()</span></code>, which writes to <code class="docutils literal notranslate"><span class="pre">/svt_shmem_path</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">svt_verification_machine</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateSvtVerificationMachine()</span></code> with <code class="docutils literal notranslate"><span class="pre">SvtVerificationMachineConfig</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">svt_publisher</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateSvtPublisher()</span></code> with <code class="docutils literal notranslate"><span class="pre">SvtPublisherConfig</span></code>, which writes to the configured shared
+memory path. The Vehicle Time clients read <code class="docutils literal notranslate"><span class="pre">/svt_shmem_path</span></code>.</p></li>
 </ul>
 <p>To read PTP data from another source, write an engine and create its <code class="docutils literal notranslate"><span class="pre">PTPMachine</span></code> directly.
 Pass the machine’s name, update interval, and engine arguments to the constructor.

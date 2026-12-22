@@ -490,15 +490,170 @@
                   
   <section id="timedaemon-configuration">
 <span id="time-daemon-configuration"></span><h1>TimeDaemon Configuration<a class="headerlink" href="#timedaemon-configuration" title="Link to this heading">#</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> process currently operates <strong>without any external configuration</strong>. It relies on default, built-in settings for IPC communication.</p>
-<section id="shared-memory-configuration">
-<h2>Shared Memory Configuration<a class="headerlink" href="#shared-memory-configuration" title="Link to this heading">#</a></h2>
-<p>The daemon reads from the shared memory segment published by <code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code>:</p>
-<ul class="simple">
-<li><p><strong>Shared memory path</strong>: <code class="docutils literal notranslate"><span class="pre">/gptp_ptp_info</span></code></p></li>
-<li><p><strong>IPC mechanism</strong>: POSIX shared memory with seqlock protection</p></li>
-</ul>
-<p>No runtime configuration options are exposed at this time. All settings are compiled into the binary.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> is configured at link time. It reads no configuration file and has no runtime configuration
+options. Configuration types are selected through explicit specializations of <code class="docutils literal notranslate"><span class="pre">score::td::ConfigProvider::Get&lt;T&gt;()</span></code>.
+<code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> passes one provider to all handlers, which retrieve their typed configurations while
+creating their components.</p>
+<p>The default <code class="docutils literal notranslate"><span class="pre">//score/time_daemon:time_daemon</span></code> program links the S-CORE factory with the S-CORE default values listed
+below, which are defined in
+<code class="docutils literal notranslate"><span class="pre">score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config_provider.cpp</span></code>.
+To use other values, define your own configuration specialization and link it with your factory and
+<code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code> (see <a class="reference internal" href="../user_manual.html#time-daemon-user-manual"><span class="std std-ref">Time Daemon User Manual</span></a>).</p>
+<p>The settings of the gPTP slave, e.g. the gPTP domain, the network interface of the slave port, the local hardware
+clock, and the Pdelay_Req interval, are not part of this configuration. They are configured in the runtime
+configuration file of <code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> (see <a class="reference internal" href="../../../time_slave/manuals/config/configuration_guide.html#time-slave-configuration"><span class="std std-ref">TimeSlave Configuration</span></a>).</p>
+<section id="configuring-the-vehicle-time-timebase">
+<h2>Configuring the Vehicle Time Timebase<a class="headerlink" href="#configuring-the-vehicle-time-timebase" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> of the <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon:score_vehicle_timebase_handler</span></code> target creates
+the standard Vehicle Time timebase. During initialization, the handler retrieves <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> from
+the provider. Include <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> for the configuration types. Values are compile-time
+constants; missing values or values in the wrong position are compile errors. Each machine configuration starts
+with its <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> base, which holds the machine name and initialization timeout. The S-CORE defaults set
+each machine’s timeout to 20 seconds.</p>
+<p>The handler target does not contain the S-CORE values. To use them, link
+<code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon:score_vehicle_timebase_config</span></code>. For custom values, define exactly one
+<code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code> specialization instead, returning a reference to a configuration
+with static lifetime. Do not also link the default configuration target.</p>
+<p>The following configuration specialization and factory reproduce the S-CORE default values:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/score/vehicle_time/factory.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"score/time_daemon/src/application/timebase_handlers/timebase_handler_factory.h"</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;chrono&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+
+<span class="k">namespace</span><span class="w"> </span><span class="nn">score</span><span class="o">::</span><span class="nn">td</span>
+<span class="p">{</span>
+
+<span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
+
+<span class="k">namespace</span>
+<span class="p">{</span>
+
+<span class="k">constexpr</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="w"> </span><span class="n">kVehicleTimebaseConfig</span><span class="p">{</span>
+<span class="w">    </span><span class="n">PtpControlFlowDividerConfig</span><span class="p">{</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"ptp_control_flow_divider"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">RepublishTimeout</span><span class="p">{</span><span class="mi">250</span><span class="n">ms</span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="n">GPTPShmMachineConfig</span><span class="p">{</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"ptp_worker"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">PollPeriod</span><span class="p">{</span><span class="mi">50</span><span class="n">ms</span><span class="p">},</span>
+<span class="w">        </span><span class="n">GptpIpcName</span><span class="p">{</span><span class="s">"/gptp_ptp_info"</span><span class="p">},</span><span class="w">  </span><span class="c1">// written by TimeSlave</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="n">SvtVerificationMachineConfig</span><span class="p">{</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"time_verification_worker"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">ReceptionTimeout</span><span class="p">{</span><span class="mi">3300</span><span class="n">ms</span><span class="p">},</span>
+<span class="w">        </span><span class="n">MaxTimeJumpAllowed</span><span class="p">{</span><span class="mi">500u</span><span class="n">s</span><span class="p">},</span>
+<span class="w">        </span><span class="n">SyncDebounceThreshold</span><span class="p">{</span><span class="mi">5</span><span class="n">s</span><span class="p">},</span>
+<span class="w">        </span><span class="n">ValidFramesThreshold</span><span class="p">{</span><span class="mi">2U</span><span class="p">},</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="n">SvtPublisherConfig</span><span class="p">{</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"svt_ipc_publisher"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">SvtShmName</span><span class="p">{</span><span class="s">"/svt_shmem_path"</span><span class="p">},</span><span class="w">  </span><span class="c1">// read by the Vehicle Time clients</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">};</span>
+
+<span class="p">}</span><span class="w">  </span><span class="c1">// namespace</span>
+
+<span class="k">template</span><span class="w"> </span><span class="o">&lt;&gt;</span>
+<span class="k">const</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">ConfigProvider</span><span class="o">::</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">ScoreVehicleTimebaseConfig</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">kVehicleTimebaseConfig</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">CreateTimebaseHandlers</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">handlers</span><span class="p">;</span>
+<span class="w">    </span><span class="n">handlers</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">CreateVehicleTimebase</span><span class="p">());</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">handlers</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">}</span><span class="w">  </span><span class="c1">// namespace score::td</span>
+</pre></div>
+</div>
+</section>
+<section id="configuration-values">
+<h2>Configuration Values<a class="headerlink" href="#configuration-values" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-number">Table 14 </span><span class="caption-text">Vehicle Time timebase configuration</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 15.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> member</p></th>
+<th class="head"><p>S-CORE default</p></th>
+<th class="head"><p>Reference</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Synchronization timeout period</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">verification_machine.reception_timeout</span></code></p></td>
+<td><p>3.3 s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">aou_req__feature_time__veh_timeout_config</span></code>, <code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__timeout_detection</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Time leap threshold, to the future and to the past</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">verification_machine.max_time_jump_allowed</span></code></p></td>
+<td><p>500 µs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">aou_req__feature_time__veh_leap_fut_config</span></code>, <code class="docutils literal notranslate"><span class="pre">aou_req__feature_time__veh_leap_past_config</span></code>,
+<code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__time_jump_detection</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Time leap debounce period after the first synchronization</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">verification_machine.sync_debounce_threshold</span></code></p></td>
+<td><p>5 s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">aou_req__feature_time__veh_debounce_config</span></code>, <code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__sync_debounce</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Number of consecutive updates without a time leap that clear a time leap indication</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">verification_machine.valid_frames_threshold</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">aou_req__feature_time__veh_heal_count_config</span></code>, <code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__time_jump_recovery</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Republish timeout: maximum time without new data before the last data is published again</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">control_flow_divider.republish_timeout</span></code></p></td>
+<td><p>250 ms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__publish_interval</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>PTP poll period: period at which the <code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> shared memory is read</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ptp_machine.poll_period</span></code></p></td>
+<td><p>50 ms</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Shared memory name of the <code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> data</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ptp_machine.ipc_name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/gptp_ptp_info</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__gptp_shm_reception</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Shared memory name of the published Vehicle Time</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">publisher.shm_name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/svt_shmem_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__time_data_publishing</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Initialization timeout: deadline for this machine to complete initialization</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;machine&gt;.init_timeout</span></code></p></td>
+<td><p>20 s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__startup</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Machine names, used in log messages</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">name</span></code> of each machine configuration</p></td>
+<td><p>see example</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The time leap threshold applies to both directions; separate thresholds for leaps to the future and to the past are
+not supported.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> also indicates a timeout after <code class="docutils literal notranslate"><span class="pre">sync_timeout_ms</span></code> of its configuration file without a Sync and
+Follow_Up, which also applies after its start. The <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> forwards this indication, so the published timeout
+status follows the shorter of <code class="docutils literal notranslate"><span class="pre">sync_timeout_ms</span></code> and <code class="docutils literal notranslate"><span class="pre">verification_machine.reception_timeout</span></code>. Configure both
+consistently.</p>
+<p>The shared memory names must match the other processes. <code class="docutils literal notranslate"><span class="pre">TimeSlave</span></code> writes to <code class="docutils literal notranslate"><span class="pre">/gptp_ptp_info</span></code>. The Vehicle Time
+clients of <code class="docutils literal notranslate"><span class="pre">score::time</span></code> read <code class="docutils literal notranslate"><span class="pre">/svt_shmem_path</span></code> and do not use <code class="docutils literal notranslate"><span class="pre">publisher.shm_name</span></code>, so a different name requires
+clients with a matching receiver.</p>
 </section>
 </section>
 
@@ -549,7 +704,8 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-memory-configuration">Shared Memory Configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuring-the-vehicle-time-timebase">Configuring the Vehicle Time Timebase</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration-values">Configuration Values</a></li>
 </ul>
   </nav></div>
 
