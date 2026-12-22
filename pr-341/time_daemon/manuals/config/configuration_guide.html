@@ -36,13 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/css/score_design.css?v=f381fa98" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-data-viewer/jsonview.bundle.css?v=f6ef2277" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/libs/html/datatables.min.css?v=4b4fd840" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/common_css/needstable.css?v=5e1b6797" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/common_css/needstable.css?v=7b67799e" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/common_css/need_core.css?v=f5b60a78" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/common_css/need_style.css?v=92936fa5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/common_css/need_toggle.css?v=5c6620df" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/common_css/need_links.css?v=2150a916" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/modern.css?v=803738c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-needs/modern.css?v=c1bc121d" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
@@ -58,8 +57,6 @@
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../../_static/sphinx-data-viewer/jsonview.bundle.js?v=18cd53c5"></script>
     <script src="../../../_static/sphinx-data-viewer/jsonview_loader.js?v=f7ff7e7d"></script>
-    <script src="../../../_static/sphinx-needs/libs/html/datatables.min.js?v=8a4aee21"></script>
-    <script src="../../../_static/sphinx-needs/libs/html/datatables_loader.js?v=a2cae175"></script>
     <script src="../../../_static/sphinx-needs/libs/html/sphinx_needs_collapse.js?v=dca66431"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'time_daemon/manuals/config/configuration_guide';</script>
     <script>
@@ -511,7 +508,10 @@ configuration file of <code class="docutils literal notranslate"><span class="pr
 the standard Vehicle Time timebase. During initialization, the handler retrieves <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> from
 the provider. Include <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> to declare this specialization and obtain the
 configuration types. Every value must be specified: a forgotten value, a value without its type name, or a value in
-the wrong position does not compile.</p>
+the wrong position does not compile. Each machine configuration starts with its <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> base, which holds
+the machine name and initialization timeout: <code class="docutils literal notranslate"><span class="pre">MachineConfig{MachineName{...},</span> <span class="pre">InitTimeout{...}}</span></code>. Each timeout
+is measured from the common start of the initialization worker, and the timebase fails if any machine misses its
+configured deadline. The S-CORE defaults set each machine’s timeout to 20 seconds.</p>
 <p>The handler target does not contain the S-CORE values. To use them, link
 <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon:score_vehicle_timebase_config</span></code>. For custom values, define exactly one
 <code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code> specialization instead, returning a reference to a configuration
@@ -527,31 +527,33 @@ with static lifetime. Do not also link the default configuration target.</p>
 
 <span class="k">namespace</span><span class="w"> </span><span class="nn">score</span><span class="o">::</span><span class="nn">td</span>
 <span class="p">{</span>
+
+<span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
+
 <span class="k">namespace</span>
 <span class="p">{</span>
 
 <span class="k">constexpr</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="w"> </span><span class="n">kVehicleTimebaseConfig</span><span class="p">{</span>
 <span class="w">    </span><span class="n">PtpControlFlowDividerConfig</span><span class="p">{</span>
-<span class="w">        </span><span class="n">MachineName</span><span class="p">{</span><span class="s">"ptp_control_flow_divider"</span><span class="p">},</span>
-<span class="w">        </span><span class="n">RepublishTimeout</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="p">{</span><span class="mi">250</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"ptp_control_flow_divider"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">RepublishTimeout</span><span class="p">{</span><span class="mi">250</span><span class="n">ms</span><span class="p">},</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="n">GPTPShmMachineConfig</span><span class="p">{</span>
-<span class="w">        </span><span class="n">MachineName</span><span class="p">{</span><span class="s">"ptp_worker"</span><span class="p">},</span>
-<span class="w">        </span><span class="n">PollPeriod</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="p">{</span><span class="mi">50</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"ptp_worker"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">PollPeriod</span><span class="p">{</span><span class="mi">50</span><span class="n">ms</span><span class="p">},</span>
 <span class="w">        </span><span class="n">GptpIpcName</span><span class="p">{</span><span class="s">"/gptp_ptp_info"</span><span class="p">},</span><span class="w">  </span><span class="c1">// written by TimeSlave</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="n">SvtVerificationMachineConfig</span><span class="p">{</span>
-<span class="w">        </span><span class="n">MachineName</span><span class="p">{</span><span class="s">"time_verification_worker"</span><span class="p">},</span>
-<span class="w">        </span><span class="n">ReceptionTimeout</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">nanoseconds</span><span class="p">{</span><span class="mi">3'300'000'000</span><span class="p">}},</span>
-<span class="w">        </span><span class="n">MaxTimeJumpAllowed</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">nanoseconds</span><span class="p">{</span><span class="mi">500'000</span><span class="p">}},</span>
-<span class="w">        </span><span class="n">SyncDebounceThreshold</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">nanoseconds</span><span class="p">{</span><span class="mi">5'000'000'000</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"time_verification_worker"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
+<span class="w">        </span><span class="n">ReceptionTimeout</span><span class="p">{</span><span class="mi">3300</span><span class="n">ms</span><span class="p">},</span>
+<span class="w">        </span><span class="n">MaxTimeJumpAllowed</span><span class="p">{</span><span class="mi">500u</span><span class="n">s</span><span class="p">},</span>
+<span class="w">        </span><span class="n">SyncDebounceThreshold</span><span class="p">{</span><span class="mi">5</span><span class="n">s</span><span class="p">},</span>
 <span class="w">        </span><span class="n">ValidFramesThreshold</span><span class="p">{</span><span class="mi">2U</span><span class="p">},</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="n">SvtPublisherConfig</span><span class="p">{</span>
-<span class="w">        </span><span class="n">MachineName</span><span class="p">{</span><span class="s">"svt_ipc_publisher"</span><span class="p">},</span>
+<span class="w">        </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"svt_ipc_publisher"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
 <span class="w">        </span><span class="n">SvtShmName</span><span class="p">{</span><span class="s">"/svt_shmem_path"</span><span class="p">},</span><span class="w">  </span><span class="c1">// read by the Vehicle Time clients</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="n">InitTimeout</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">seconds</span><span class="p">{</span><span class="mi">20</span><span class="p">}},</span>
 <span class="p">};</span>
 
 <span class="p">}</span><span class="w">  </span><span class="c1">// namespace</span>
@@ -650,8 +652,8 @@ coverage.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">/svt_shmem_path</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__time_data_publishing</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Initialization timeout: deadline for all machines to complete their initialization</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">init_timeout</span></code></p></td>
+<tr class="row-even"><td><p>Initialization timeout: deadline for this machine to complete initialization</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;machine&gt;.init_timeout</span></code></p></td>
 <td><p>20 s</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">comp_req__time_daemon__startup</span></code></p></td>
 </tr>
