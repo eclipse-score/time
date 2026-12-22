@@ -146,7 +146,7 @@
   {
     "name": "GPTPShmMachineIntegrationTest__Start_DeliversPublishedData_ViaCallback",
     "file": "score/time_daemon/src/ptp_machine/shm/gptp_shm_machine_test.cpp",
-    "line": 104,
+    "line": 109,
     "need": "comp_req__time_daemon__time_sync_reception",
     "verify_type": "partially",
     "result": "passed",
