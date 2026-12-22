@@ -487,7 +487,7 @@
                   
   <section id="time-daemon-detailed-design">
 <span id="id1"></span><h1>Time Daemon Detailed Design<a class="headerlink" href="#time-daemon-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-1d7d1fb4">
+<div class="need_container docutils container" id="SNCB-a899a784">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_daemon_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -632,14 +632,18 @@ and clear responsibility boundaries critical for ASIL_B safety qualification.</p
 <h4>Application<a class="headerlink" href="#application" title="Link to this heading">#</a></h4>
 <p>The <code class="docutils literal notranslate"><span class="pre">Application</span></code> component is the main entry point for TimeDaemon, orchestrating lifecycle and initialization of all daemon components.</p>
 <p><code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code> is the standard implementation base for custom timebase handlers. It manages
-machine initialization, startup, shutdown, and message routing. Concrete handlers override <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>
-to select and connect machines for a particular timebase, following <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> as the reference.
+machine initialization, startup, shutdown, and message routing. Concrete handlers override
+<code class="docutils literal notranslate"><span class="pre">CreateComponents(const</span> <span class="pre">ConfigProvider&amp;)</span></code> to select and connect machines for a particular timebase, following
+<code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> as the reference. <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> passes the provider to each handler;
+the handler uses it to retrieve the configuration while creating its components.
 <code class="docutils literal notranslate"><span class="pre">TimebaseHandler</span></code> remains the polymorphic lifecycle contract used by the daemon and handler factory.
 Multiple handlers may exist, allowing different timebase implementations while maintaining consistent application structure.</p>
 <p>These objects are grouped under <code class="docutils literal notranslate"><span class="pre">src/application/timebase_handlers/</span></code>. The interface and factory declaration
 live at that package’s root, and <code class="docutils literal notranslate"><span class="pre">generic/</span></code> contains the reusable implementation. The <code class="docutils literal notranslate"><span class="pre">score/</span></code> subtree is
 project-specific: <code class="docutils literal notranslate"><span class="pre">score_timebase_handler_factory.cpp</span></code> defines the default S-CORE composition, and
-<code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> in <code class="docutils literal notranslate"><span class="pre">score/vehicle_time/</span></code> selects the supplied Vehicle Time pipeline’s machines, timings, topics, and wiring.
+<code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> in <code class="docutils literal notranslate"><span class="pre">score/vehicle_time/</span></code> selects the supplied Vehicle Time pipeline’s machines,
+topics, and wiring. The machine names and timings come from its configuration, whose S-CORE values are defined in
+<code class="docutils literal notranslate"><span class="pre">score/vehicle_time/score_vehicle_timebase_config_provider.cpp</span></code> (see <a class="reference internal" href="#time-daemon-link-time-configuration"><span class="std std-ref">Link-time timebase configuration</span></a>).
 The generic contracts and daemon core do not depend on this S-CORE composition.</p>
 <section id="factory-selection-and-ownership">
 <span id="time-daemon-factory-composition"></span><h5>Factory Selection and Ownership<a class="headerlink" href="#factory-selection-and-ownership" title="Link to this heading">#</a></h5>
@@ -651,7 +655,8 @@ The alternative constructor accepts that vector directly, allowing tests or othe
 including when it uses only the injected-handler constructor. Tests may supply a test-only factory implementation.
 The default binary links the <code class="docutils literal notranslate"><span class="pre">score_timebase_handler_factory</span></code> library; its
 <code class="docutils literal notranslate"><span class="pre">score_timebase_handler_factory.cpp</span></code> provider returns one <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> through
-<code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code>. The reusable <code class="docutils literal notranslate"><span class="pre">time_daemon_core</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code>. The S-CORE default values are supplied by the separately linked
+<code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code> library. The reusable <code class="docutils literal notranslate"><span class="pre">time_daemon_core</span></code> and
 <code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code> targets do not supply a provider. Custom binaries link their own provider with
 <code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code> instead of the default executable.</p>
 <p>A missing definition causes an undefined-reference link error. Multiple definitions in directly linked objects
@@ -661,7 +666,8 @@ duplicates because the linker need not extract both provider objects. Provider l
 selection mechanisms. For integration and build examples, see <a class="reference internal" href="../manuals/user_manual.html#time-daemon-user-manual"><span class="std std-ref">Time Daemon User Manual</span></a>.</p>
 <p>At runtime, <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> rejects an empty handler list or any null entry before calling any
 handler. These are configuration errors, distinct from missing or duplicate factory definitions at link time.
-For a valid list, it calls each handler’s <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code> in list order.</p>
+For a valid list, it creates one <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> and calls each handler’s <code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code> in list
+order.</p>
 <p>Each generic handler retains shared ownership of its machines and <code class="docutils literal notranslate"><span class="pre">MessageBroker</span></code>. Initialization jobs also
 retain their machines while needed. The broker holds weak producer and consumer references, so routing does
 not keep machines alive. The generic base creates the broker; in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>, each concrete handler:</p>
@@ -673,9 +679,10 @@ not keep machines alive. The generic base creates the broker; in <code class="do
 </section>
 <section id="generic-handler-lifecycle">
 <span id="time-daemon-handler-lifecycle"></span><h5>Generic Handler Lifecycle<a class="headerlink" href="#generic-handler-lifecycle" title="Link to this heading">#</a></h5>
-<p>The following lifecycle describes <code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code>. Its owner serializes <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Start()</span></code>, <code class="docutils literal notranslate"><span class="pre">RunOnce()</span></code>, and <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> calls. <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code> is called once, before <code class="docutils literal notranslate"><span class="pre">Start(token)</span></code>:
-it invokes <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code>, constructs the initialization <code class="docutils literal notranslate"><span class="pre">JobRunner</span></code>, and sets <code class="docutils literal notranslate"><span class="pre">is_configured_</span></code>.
+<p>The following lifecycle describes <code class="docutils literal notranslate"><span class="pre">GenericTimebaseHandler&lt;T&gt;</span></code>. Its owner serializes
+<code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code>, <code class="docutils literal notranslate"><span class="pre">Start()</span></code>, <code class="docutils literal notranslate"><span class="pre">RunOnce()</span></code>, and <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> calls.
+<code class="docutils literal notranslate"><span class="pre">Initialize(config_provider)</span></code> is called once, before <code class="docutils literal notranslate"><span class="pre">Start(token)</span></code>: it invokes
+<code class="docutils literal notranslate"><span class="pre">CreateComponents(config_provider)</span></code>, constructs the initialization <code class="docutils literal notranslate"><span class="pre">JobRunner</span></code>, and sets <code class="docutils literal notranslate"><span class="pre">is_configured_</span></code>.
 The status remains <code class="docutils literal notranslate"><span class="pre">kIdle</span></code>. Successful daemon initialization therefore means that setup is complete, not that
 machine initialization or startup is complete.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
@@ -726,16 +733,16 @@ receives <code class="docutils literal notranslate"><span class="pre">Stop()</sp
 <h5>Application Interaction Views<a class="headerlink" href="#application-interaction-views" title="Link to this heading">#</a></h5>
 <p>Class diagram:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-12616954b6650f62bda0e6c4a53d2b52dc1ee303.svg" type="image/svg+xml" style="width:1590px;height:906px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-50ce287da6641c371c3445bd87a272360e9a0bd6.svg" type="image/svg+xml" style="width:1633px;height:922px;background:#FFFFFF;"></object></p>
 </div><p>Initialization sequence showing component creation order and MessageBroker subscription wiring:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-466c110fc8f9cb870fd230080acc5a3b67c135a9.svg" type="image/svg+xml" style="width:1833px;height:1052px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-0307a4a25e6e7a281e89142475b9c5bffb8203ac.svg" type="image/svg+xml" style="width:1833px;height:1140px;background:#FFFFFF;"></object></p>
 </div><p>Application orchestration is split into four views. Startup, handler starting, and shutdown belong to the same
 <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Run()</span></code> call, which returns only after shutdown. Handler state transitions and initialization-result
 handling are covered by <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>.</p>
 <p>Setup: creation and topic wiring of each handler’s machines.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-e58cbc6ce88753343c6c913c0883e3318a335148.svg" type="image/svg+xml" style="width:835px;height:602px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-0fb100aac9feb295769e919927fed33d69c74c72.svg" type="image/svg+xml" style="width:1161px;height:706px;background:#FFFFFF;"></object></p>
 </div><p>Startup: launch of each handler’s initialization worker.</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
 <object data="../../_images/plantuml-f8ed9cd73a9c6e5305d97ae4abedf7f6b75143ad.svg" type="image/svg+xml" style="width:724px;height:421px;background:#FFFFFF;"></object></p>
@@ -787,10 +794,10 @@ handling are covered by <a class="reference internal" href="#time-daemon-handler
 <h4>ShmPTPEngine<a class="headerlink" href="#shmptpengine" title="Link to this heading">#</a></h4>
 <p>Class diagram:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-13fc2129014c758a6ae4acfa1827a0160a7f046e.svg" type="image/svg+xml" style="width:1036px;height:1275px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-4e445914443be69db32c923545d6170ad973b1f2.svg" type="image/svg+xml" style="width:1198px;height:1275px;background:#FFFFFF;"></object></p>
 </div><p>Initialization workflow:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-52afceb35451c971f128df9e2c6d6bcf66e434ec.svg" type="image/svg+xml" style="width:1427px;height:1024px;background:#FFFFFF;"></object></p>
+<object data="../../_images/plantuml-e1d3985d5d92195102494d915751f341d1d1c038.svg" type="image/svg+xml" style="width:1424px;height:1024px;background:#FFFFFF;"></object></p>
 </div><p>Shared memory read from TimeSlave gPTP publisher:</p>
 <div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
 <object data="../../_images/plantuml-305a33deed2f0228d5fd6a1c6458275ef31273e3.svg" type="image/svg+xml" style="width:1591px;height:966px;background:#FFFFFF;"></object></p>
@@ -882,72 +889,37 @@ handling are covered by <a class="reference internal" href="#time-daemon-handler
 </section>
 <section id="variability">
 <h3>Variability<a class="headerlink" href="#variability" title="Link to this heading">#</a></h3>
-<section id="configuration-files">
-<h4>Configuration files<a class="headerlink" href="#configuration-files" title="Link to this heading">#</a></h4>
-<p>The <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> uses structured configuration files to enable customization of its runtime behavior. These data could be configured:</p>
-<ol class="arabic simple">
-<li><p>Component-specific Configuration:</p>
-<ol class="loweralpha simple">
-<li><p>Each component can have dedicated configuration sections</p></li>
-<li><p>Parameters such as update rates, timeouts, and thresholds can be specified</p></li>
-</ol>
-</li>
-<li><p>Topic Configuration:</p>
-<ol class="loweralpha simple">
-<li><p>Topics for the <code class="docutils literal notranslate"><span class="pre">Message</span> <span class="pre">Broker</span></code> can be defined in configuration</p></li>
-<li><p>Publisher and subscriber relationships can be specified externally</p></li>
-<li><p>Component roles (publisher/subscriber) can be assigned through configuration</p></li>
-</ol>
-</li>
-<li><p>File Format and Structure: The configuration files use JSON format for readability and easy parsing:</p></li>
-</ol>
-<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">  </span><span class="nt">"message_broker"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"topics"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">      </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"raw_ptp_data"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"publishers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"PtpMachine"</span><span class="p">],</span>
-<span class="w">        </span><span class="nt">"subscribers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ControlFlowDivider"</span><span class="p">]</span>
-<span class="w">      </span><span class="p">},</span>
-<span class="w">      </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"input_ptp_data"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"publishers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ControlFlowDivider"</span><span class="p">],</span>
-<span class="w">        </span><span class="nt">"subscribers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"VerificationMachine"</span><span class="p">]</span>
-<span class="w">      </span><span class="p">},</span>
-<span class="w">      </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verified_ptp_data"</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">"publishers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"VerificationMachine"</span><span class="p">],</span>
-<span class="w">        </span><span class="nt">"subscribers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"IPCMachine"</span><span class="p">]</span>
-<span class="w">      </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"ptp_machine"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"update_interval_ms"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"ptp_stack_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ptp"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"ptp_stack_parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"device"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/dev/ptp0"</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"control_flow_divider"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"timeout_ms"</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"publishing_rate_ms"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"verification_machine"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"validation_stages"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"synchronization"</span><span class="p">,</span><span class="w"> </span><span class="s2">"timejumps"</span><span class="p">,</span><span class="w"> </span><span class="s2">"timeout"</span><span class="p">],</span>
-<span class="w">    </span><span class="nt">"timejumps_parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"max_backward_jump_ns"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">"timeout_parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"threshold_ns"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"ipc_machine"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"shared_memory_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vehicle_time"</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"shared_memory_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">4096</span>
-<span class="w">  </span><span class="p">}</span>
-<span class="p">}</span>
+<section id="link-time-timebase-configuration">
+<span id="time-daemon-link-time-configuration"></span><h4>Link-time timebase configuration<a class="headerlink" href="#link-time-timebase-configuration" title="Link to this heading">#</a></h4>
+<p>Timebase configuration is fixed at link time; the daemon reads no configuration file. <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code>
+selects the handlers, and <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> passes a <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> to each one. The handler retrieves
+its typed timebase configuration in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> and passes each machine its own configuration when
+calling its factory.</p>
+<p>Each machine config contains that machine’s settings and derives from <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> (machine name and
+initialization timeout). A timebase config groups the machine configs it uses. Values are supplied as <code class="docutils literal notranslate"><span class="pre">constexpr</span></code>
+objects using <code class="docutils literal notranslate"><span class="pre">ConfigValue&lt;T,</span> <span class="pre">Tag&gt;</span></code>, which makes missing or misordered values compile errors. For example:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">SvtVerificationMachineConfig</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MachineConfig</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ReceptionTimeout</span><span class="w"> </span><span class="n">reception_timeout</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">MaxTimeJumpAllowed</span><span class="w"> </span><span class="n">max_time_jump_allowed</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SyncDebounceThreshold</span><span class="w"> </span><span class="n">sync_debounce_threshold</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ValidFramesThreshold</span><span class="w"> </span><span class="n">valid_frames_threshold</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">ScoreVehicleTimebaseConfig</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">PtpControlFlowDividerConfig</span><span class="w"> </span><span class="n">control_flow_divider</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">GPTPShmMachineConfig</span><span class="w"> </span><span class="n">ptp_machine</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SvtVerificationMachineConfig</span><span class="w"> </span><span class="n">verification_machine</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SvtPublisherConfig</span><span class="w"> </span><span class="n">publisher</span><span class="p">;</span>
+<span class="p">};</span>
 </pre></div>
 </div>
+<p>The <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> type and provider specialization are declared in
+<code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code>. The S-CORE default specialization is defined in
+<code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.cpp</span></code> and linked separately, so integrators can provide their own values.
+The standard handler creates and connects its machines from the retrieved config; a different machine composition
+can use a custom handler and factory.</p>
 </section>
 <section id="scalability">
 <h4>Scalability<a class="headerlink" href="#scalability" title="Link to this heading">#</a></h4>
@@ -1159,7 +1131,7 @@ This component shall:</p>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#logging-configuration">Logging configuration</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#variability">Variability</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration-files">Configuration files</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#link-time-timebase-configuration">Link-time timebase configuration</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#scalability">Scalability</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#component-extensibility">Component Extensibility:</a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#example-based-on-qualified-vehicle-time-integration">Example based on Qualified Vehicle Time integration</a></li>
