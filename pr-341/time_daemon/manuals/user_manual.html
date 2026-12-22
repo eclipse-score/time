@@ -487,7 +487,7 @@
                   
   <section id="time-daemon-user-manual">
 <span id="id1"></span><h1>Time Daemon User Manual<a class="headerlink" href="#time-daemon-user-manual" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-be692b27">
+<div class="need_container docutils container" id="SNCB-db63da76">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__user_manual_time_daemon">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -543,7 +543,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="config/configuration_guide.html">TimeDaemon Configuration</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#configuring-the-vehicle-time-timebase">Configuring the Vehicle Time Timebase</a></li>
-<li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#testing-configuration-providers">Testing Configuration Providers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="config/configuration_guide.html#configuration-values">Configuration Values</a></li>
 </ul>
 </li>
@@ -616,8 +615,8 @@ custom machine configuration structs.</p></li>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_handler</span></code>: <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> and <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code>, to configure the
 standard Vehicle Time timebase in your own factory. It does not contain the S-CORE values.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>: <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code>, the S-CORE values. Link it only to use
-these values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>: the S-CORE <code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code>
+specialization and default values. Link it only to use these values.</p></li>
 </ul>
 <p>Define <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> in one source file. Return the handlers in a
 <code class="docutils literal notranslate"><span class="pre">std::vector&lt;std::unique_ptr&lt;TimebaseHandler&gt;&gt;</span></code>. Add them with <code class="docutils literal notranslate"><span class="pre">push_back</span></code> or <code class="docutils literal notranslate"><span class="pre">emplace_back</span></code>.

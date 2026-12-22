@@ -506,12 +506,10 @@ configuration file of <code class="docutils literal notranslate"><span class="pr
 <h2>Configuring the Vehicle Time Timebase<a class="headerlink" href="#configuring-the-vehicle-time-timebase" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> of the <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon:score_vehicle_timebase_handler</span></code> target creates
 the standard Vehicle Time timebase. During initialization, the handler retrieves <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> from
-the provider. Include <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> to declare this specialization and obtain the
-configuration types. Every value must be specified: a forgotten value, a value without its type name, or a value in
-the wrong position does not compile. Each machine configuration starts with its <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> base, which holds
-the machine name and initialization timeout: <code class="docutils literal notranslate"><span class="pre">MachineConfig{MachineName{...},</span> <span class="pre">InitTimeout{...}}</span></code>. Each timeout
-is measured from the common start of the initialization worker, and the timebase fails if any machine misses its
-configured deadline. The S-CORE defaults set each machine’s timeout to 20 seconds.</p>
+the provider. Include <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code> for the configuration types. Values are compile-time
+constants; missing values or values in the wrong position are compile errors. Each machine configuration starts
+with its <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> base, which holds the machine name and initialization timeout. The S-CORE defaults set
+each machine’s timeout to 20 seconds.</p>
 <p>The handler target does not contain the S-CORE values. To use them, link
 <code class="docutils literal notranslate"><span class="pre">&#64;score_time//score/time_daemon:score_vehicle_timebase_config</span></code>. For custom values, define exactly one
 <code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code> specialization instead, returning a reference to a configuration
@@ -572,24 +570,6 @@ with static lifetime. Do not also link the default configuration target.</p>
 <span class="p">}</span>
 
 <span class="p">}</span><span class="w">  </span><span class="c1">// namespace score::td</span>
-</pre></div>
-</div>
-</section>
-<section id="testing-configuration-providers">
-<h2>Testing Configuration Providers<a class="headerlink" href="#testing-configuration-providers" title="Link to this heading">#</a></h2>
-<p>The generic handler tests use one timebase configuration containing the source and sink settings and verify provider
-forwarding. Only the timebase configuration has a provider specialization; requesting an unsupported type must not
-compile. The daemon tests verify that every handler receives the same provider.</p>
-<p><code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider_test</span></code> links a custom specialization without the default configuration
-library. It verifies data transfer through configured gPTP and SVT shared memory names and enforces the configured
-initialization timeout when the gPTP channel is absent. The existing handler integration test retains default-provider
-coverage.</p>
-<p>Run these tests on the Linux host:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bazel<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--config<span class="o">=</span>x86_64-linux<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>//score/time_daemon/src/application:time_daemon_test<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>//score/time_daemon/src/application/timebase_handlers/generic:generic_timebase_handler_test<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_config_provider_test<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>//score/time_daemon/src/application/timebase_handlers/score/vehicle_time:score_vehicle_timebase_handler_integration_test
 </pre></div>
 </div>
 </section>
@@ -725,7 +705,6 @@ clients with a matching receiver.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuring-the-vehicle-time-timebase">Configuring the Vehicle Time Timebase</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-configuration-providers">Testing Configuration Providers</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration-values">Configuration Values</a></li>
 </ul>
   </nav></div>

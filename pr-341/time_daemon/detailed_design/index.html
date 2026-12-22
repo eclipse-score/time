@@ -487,7 +487,7 @@
                   
   <section id="time-daemon-detailed-design">
 <span id="id1"></span><h1>Time Daemon Detailed Design<a class="headerlink" href="#time-daemon-detailed-design" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-95db0eaf">
+<div class="need_container docutils container" id="SNCB-ed856d4b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__time_daemon_detailed_design">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -655,7 +655,8 @@ The alternative constructor accepts that vector directly, allowing tests or othe
 including when it uses only the injected-handler constructor. Tests may supply a test-only factory implementation.
 The default binary links the <code class="docutils literal notranslate"><span class="pre">score_timebase_handler_factory</span></code> library; its
 <code class="docutils literal notranslate"><span class="pre">score_timebase_handler_factory.cpp</span></code> provider returns one <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseHandler</span></code> through
-<code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code>, with the S-CORE values in <code class="docutils literal notranslate"><span class="pre">kScoreVehicleTimebaseConfig</span></code>. The reusable <code class="docutils literal notranslate"><span class="pre">time_daemon_core</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code>. The S-CORE default values are supplied by the separately linked
+<code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code> library. The reusable <code class="docutils literal notranslate"><span class="pre">time_daemon_core</span></code> and
 <code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code> targets do not supply a provider. Custom binaries link their own provider with
 <code class="docutils literal notranslate"><span class="pre">time_daemon_main</span></code> instead of the default executable.</p>
 <p>A missing definition causes an undefined-reference link error. Multiple definitions in directly linked objects
@@ -890,156 +891,36 @@ handling are covered by <a class="reference internal" href="#time-daemon-handler
 <h3>Variability<a class="headerlink" href="#variability" title="Link to this heading">#</a></h3>
 <section id="link-time-timebase-configuration">
 <span id="time-daemon-link-time-configuration"></span><h4>Link-time timebase configuration<a class="headerlink" href="#link-time-timebase-configuration" title="Link to this heading">#</a></h4>
-<p>Timebases are configured in code and fixed when the daemon is linked. The configuration flows through the factory
-composition described in <a class="reference internal" href="#time-daemon-factory-composition"><span class="std std-ref">Factory Selection and Ownership</span></a>: the integrator’s <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code>
-selects the timebases and passes their configurations to the timebase factories, and each handler passes the
-machine configurations to the machine factories. The configuration therefore mirrors the machine composition:</p>
-<ul class="simple">
-<li><p>Each machine factory accepts a configuration struct with only the settings of that machine, so the machine and
-its configuration can be reused in any timebase.</p></li>
-<li><p>The configuration struct of a timebase is a struct of structs: one machine configuration struct per machine,
-plus the initialization timeout.</p></li>
-</ul>
-<p>All configuration members are <code class="docutils literal notranslate"><span class="pre">const</span></code> and have literal types; for example, a machine name holds a
-<code class="docutils literal notranslate"><span class="pre">std::string_view</span></code> of a string literal, not a <code class="docutils literal notranslate"><span class="pre">std::string</span></code>. The integrator defines the configuration as a
-<code class="docutils literal notranslate"><span class="pre">constexpr</span></code> object, so its values are specified once, at compile time, and neither the object nor the handler’s
-copy can change.</p>
-<p>The integrator must specify every value. Aggregate initialization initializes an omitted member from <code class="docutils literal notranslate"><span class="pre">{}</span></code>, so a
-forgotten <code class="docutils literal notranslate"><span class="pre">std::chrono::nanoseconds</span></code> value would silently become zero. Each value is therefore a
-<code class="docutils literal notranslate"><span class="pre">ConfigValue&lt;T,</span> <span class="pre">Tag&gt;</span></code>:</p>
-<ul class="simple">
-<li><p>It has no default constructor, so a forgotten value or machine configuration struct is a compile error,
-regardless of the enabled compiler warnings.</p></li>
-<li><p>Its constructor is <code class="docutils literal notranslate"><span class="pre">explicit</span></code>, so each value must be written with its type name, for example
-<code class="docutils literal notranslate"><span class="pre">InitTimeout{...}</span></code>.</p></li>
-<li><p>Its <code class="docutils literal notranslate"><span class="pre">Tag</span></code> gives each alias a distinct type, which a plain <code class="docutils literal notranslate"><span class="pre">using</span></code> alias of <code class="docutils literal notranslate"><span class="pre">T</span></code> would not. A value in the
-wrong position therefore does not compile, even if it has the same <code class="docutils literal notranslate"><span class="pre">T</span></code> as the expected value, such as the
-<code class="docutils literal notranslate"><span class="pre">std::chrono::nanoseconds</span></code> values of the verification machine.</p></li>
-</ul>
-<p>These checks require that every member of a configuration struct is a <code class="docutils literal notranslate"><span class="pre">ConfigValue</span></code> or a machine configuration
-struct, that its only base is <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code>, and that no member has a default member initializer.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">Tag</span><span class="o">&gt;</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ConfigValue</span>
+<p>Timebase configuration is fixed at link time; the daemon reads no configuration file. <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code>
+selects the handlers, and <code class="docutils literal notranslate"><span class="pre">TimeDaemon::Initialize()</span></code> passes a <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> to each one. The handler retrieves
+its typed timebase configuration in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> and passes each machine its own configuration when
+calling its factory.</p>
+<p>Each machine config contains that machine’s settings and derives from <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> (machine name and
+initialization timeout). A timebase config groups the machine configs it uses. Values are supplied as <code class="docutils literal notranslate"><span class="pre">constexpr</span></code>
+objects using <code class="docutils literal notranslate"><span class="pre">ConfigValue&lt;T,</span> <span class="pre">Tag&gt;</span></code>, which makes missing or misordered values compile errors. For example:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">SvtVerificationMachineConfig</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MachineConfig</span>
 <span class="p">{</span>
-<span class="w">  </span><span class="k">public</span><span class="o">:</span>
-<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="k">explicit</span><span class="w"> </span><span class="n">ConfigValue</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">value_</span><span class="p">{</span><span class="n">value</span><span class="p">}</span><span class="w"> </span><span class="p">{}</span>
-
-<span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">Get</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">value_</span><span class="p">;</span>
-<span class="w">    </span><span class="p">}</span>
-
-<span class="w">  </span><span class="k">private</span><span class="o">:</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">value_</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ReceptionTimeout</span><span class="w"> </span><span class="n">reception_timeout</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">MaxTimeJumpAllowed</span><span class="w"> </span><span class="n">max_time_jump_allowed</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SyncDebounceThreshold</span><span class="w"> </span><span class="n">sync_debounce_threshold</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ValidFramesThreshold</span><span class="w"> </span><span class="n">valid_frames_threshold</span><span class="p">;</span>
 <span class="p">};</span>
-</pre></div>
-</div>
-<p>The settings that every machine has are in <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> (<code class="docutils literal notranslate"><span class="pre">machine_config.h</span></code>). Each machine configuration
-struct inherits it publicly, so a machine factory can rely on <code class="docutils literal notranslate"><span class="pre">config.name</span></code> and a new common machine setting is
-added in one place. <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code> is an aggregate without a default constructor, so the derived struct remains
-an aggregate and a forgotten base is a compile error, like a forgotten value. The base is the first element of the
-aggregate initialization and is written with its type name, <code class="docutils literal notranslate"><span class="pre">MachineConfig{MachineName{...},</span> <span class="pre">InitTimeout{...}}</span></code>.
-The initialization timeout is configured per machine. Each timeout is measured from the common start of the
-initialization worker; if any machine does not complete by its configured deadline, timebase initialization fails.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// machine_config.h</span>
-<span class="k">using</span><span class="w"> </span><span class="n">MachineName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">MachineNameTag</span><span class="o">&gt;</span><span class="p">;</span>
 
-<span class="k">using</span><span class="w"> </span><span class="n">InitTimeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">seconds</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">InitTimeoutTag</span><span class="o">&gt;</span><span class="p">;</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">MachineConfig</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">MachineName</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">InitTimeout</span><span class="w"> </span><span class="n">init_timeout</span><span class="p">;</span>
-<span class="p">};</span>
-</pre></div>
-</div>
-<p>For the standard Vehicle Time setup, <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> creates a handler without taking a configuration
-argument. During <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>, <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code> passes a <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> to the handler. Its
-<code class="docutils literal notranslate"><span class="pre">CreateComponents(const</span> <span class="pre">ConfigProvider&amp;)</span></code> retrieves the following configuration struct through the linked
-<code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code> specialization:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">ScoreVehicleTimebaseConfig</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">ScoreVehicleTimebaseConfig</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">PtpControlFlowDividerConfig</span><span class="w"> </span><span class="n">control_flow_divider</span><span class="p">;</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">GPTPShmMachineConfig</span><span class="w"> </span><span class="n">ptp_machine</span><span class="p">;</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SvtVerificationMachineConfig</span><span class="w"> </span><span class="n">verification_machine</span><span class="p">;</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SvtPublisherConfig</span><span class="w"> </span><span class="n">publisher</span><span class="p">;</span>
 <span class="p">};</span>
-
-<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">TimebaseHandler</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateVehicleTimebase</span><span class="p">();</span>
 </pre></div>
 </div>
-<p>The handler uses the retrieved configuration in <code class="docutils literal notranslate"><span class="pre">CreateComponents()</span></code> to create the machines, register each
-machine with its own <code class="docutils literal notranslate"><span class="pre">init_timeout</span></code> and connect the machines through the message broker. All machine timeouts
-count from the common start of the initialization worker (see <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>); they are
-absolute deadlines from that start, not sequential per-machine budgets. The S-CORE defaults set each machine’s
-timeout to 20 seconds. A custom configuration can set different deadlines for individual machines.</p>
-<p>For example, <code class="docutils literal notranslate"><span class="pre">SvtVerificationMachineConfig</span></code> inherits the machine name and holds the parameters of the timeout and
-time-jump validators; the synchronization validator has no parameters.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="n">ReceptionTimeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">nanoseconds</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ReceptionTimeoutTag</span><span class="o">&gt;</span><span class="p">;</span>
-<span class="k">using</span><span class="w"> </span><span class="n">MaxTimeJumpAllowed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">nanoseconds</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">MaxTimeJumpAllowedTag</span><span class="o">&gt;</span><span class="p">;</span>
-<span class="k">using</span><span class="w"> </span><span class="n">SyncDebounceThreshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">nanoseconds</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">SyncDebounceThresholdTag</span><span class="o">&gt;</span><span class="p">;</span>
-<span class="k">using</span><span class="w"> </span><span class="n">ValidFramesThreshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConfigValue</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ValidFramesThresholdTag</span><span class="o">&gt;</span><span class="p">;</span>
-
-<span class="k">struct</span><span class="w"> </span><span class="nc">SvtVerificationMachineConfig</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MachineConfig</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="c1">// TimeoutValidator</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ReceptionTimeout</span><span class="w"> </span><span class="n">reception_timeout</span><span class="p">;</span>
-
-<span class="w">    </span><span class="c1">// TimeJumpsValidator</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">MaxTimeJumpAllowed</span><span class="w"> </span><span class="n">max_time_jump_allowed</span><span class="p">;</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">SyncDebounceThreshold</span><span class="w"> </span><span class="n">sync_debounce_threshold</span><span class="p">;</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">ValidFramesThreshold</span><span class="w"> </span><span class="n">valid_frames_threshold</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">SvtVerificationMachine</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateSvtVerificationMachine</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">SvtVerificationMachineConfig</span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">);</span>
-</pre></div>
-</div>
-<p>The integrator composes the timebase configuration from <code class="docutils literal notranslate"><span class="pre">constexpr</span></code> machine configurations:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">std</span><span class="o">::</span><span class="nn">chrono_literals</span><span class="p">;</span>
-
-<span class="k">constexpr</span><span class="w"> </span><span class="n">SvtVerificationMachineConfig</span><span class="w"> </span><span class="n">kVerificationMachineConfig</span><span class="p">{</span>
-<span class="w">    </span><span class="n">MachineConfig</span><span class="p">{</span><span class="n">MachineName</span><span class="p">{</span><span class="s">"time_verification_worker"</span><span class="p">},</span><span class="w"> </span><span class="n">InitTimeout</span><span class="p">{</span><span class="mi">20</span><span class="n">s</span><span class="p">}},</span>
-<span class="w">    </span><span class="n">ReceptionTimeout</span><span class="p">{</span><span class="mi">3300</span><span class="n">ms</span><span class="p">},</span>
-<span class="w">    </span><span class="n">MaxTimeJumpAllowed</span><span class="p">{</span><span class="mi">500u</span><span class="n">s</span><span class="p">},</span>
-<span class="w">    </span><span class="n">SyncDebounceThreshold</span><span class="p">{</span><span class="mi">5</span><span class="n">s</span><span class="p">},</span>
-<span class="w">    </span><span class="n">ValidFramesThreshold</span><span class="p">{</span><span class="mi">2U</span><span class="p">},</span>
-<span class="p">};</span>
-
-<span class="c1">// kControlFlowDividerConfig, kPtpMachineConfig and kPublisherConfig are defined in the same way,</span>
-<span class="c1">// each with its own InitTimeout.</span>
-
-<span class="k">constexpr</span><span class="w"> </span><span class="n">ScoreVehicleTimebaseConfig</span><span class="w"> </span><span class="n">kVehicleTimebaseConfig</span><span class="p">{</span>
-<span class="w">    </span><span class="n">kControlFlowDividerConfig</span><span class="p">,</span>
-<span class="w">    </span><span class="n">kPtpMachineConfig</span><span class="p">,</span>
-<span class="w">    </span><span class="n">kVerificationMachineConfig</span><span class="p">,</span>
-<span class="w">    </span><span class="n">kPublisherConfig</span><span class="p">,</span>
-<span class="p">};</span>
-</pre></div>
-</div>
-<p>The declarations and the values are in separate files:</p>
-<ul class="simple">
-<li><p>Each machine declares its value aliases and its configuration struct in a separate header in its folder, for
-example <code class="docutils literal notranslate"><span class="pre">svt_verification_machine_config.h</span></code> next to the factory of the verification machine. These headers
-depend only on <code class="docutils literal notranslate"><span class="pre">ConfigValue</span></code> and <code class="docutils literal notranslate"><span class="pre">MachineConfig</span></code>, not on the machine implementations.</p></li>
-<li><p>The timebase declares its configuration struct and <code class="docutils literal notranslate"><span class="pre">ConfigProvider::Get&lt;ScoreVehicleTimebaseConfig&gt;()</span></code>
-specialization in <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code>. The S-CORE default configuration and specialization
-definition are in <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.cpp</span></code>. The machine folders contain no S-CORE
-configuration values.</p></li>
-<li><p>The source file with the values is a separate library, <code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config</span></code>. The handler does
-not depend on it, so an integrator can use the standard Vehicle Time timebase with its own configuration without
-linking the S-CORE values.</p></li>
-<li><p>The S-CORE <code class="docutils literal notranslate"><span class="pre">CreateTimebaseHandlers()</span></code> calls <code class="docutils literal notranslate"><span class="pre">CreateVehicleTimebase()</span></code> without arguments. The handler obtains
-the linked configuration specialization through the <code class="docutils literal notranslate"><span class="pre">ConfigProvider</span></code> passed to <code class="docutils literal notranslate"><span class="pre">Initialize()</span></code>.</p></li>
-</ul>
-<p>The standard Vehicle Time factory always creates the same machines. For a different machine composition, the
-integrator provides a custom factory and a custom handler that selects, configures and wires its machines. For
-example, a vendor-specific Vehicle Time handler can combine a vendor PTP machine with suitable S-CORE machines;
-its timebase configuration struct then holds the configuration structs of these machines.</p>
-<p>The following sequence shows the standard Vehicle Time configuration from construction to handler setup;
-machine initialization and startup follow later, as described in <a class="reference internal" href="#time-daemon-handler-lifecycle"><span class="std std-ref">Generic Handler Lifecycle</span></a>.</p>
-<div style="overflow-x: auto; max-width: 100%;"><p class="plantuml">
-<object data="../../_images/plantuml-a2833e7b1995ffdcd4c208f87431ad7ec670abb1.svg" type="image/svg+xml" style="width:3680px;height:1755px;background:#FFFFFF;"></object></p>
-</div></section>
+<p>The <code class="docutils literal notranslate"><span class="pre">ScoreVehicleTimebaseConfig</span></code> type and provider specialization are declared in
+<code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config.h</span></code>. The S-CORE default specialization is defined in
+<code class="docutils literal notranslate"><span class="pre">score_vehicle_timebase_config_provider.cpp</span></code> and linked separately, so integrators can provide their own values.
+The standard handler creates and connects its machines from the retrieved config; a different machine composition
+can use a custom handler and factory.</p>
+</section>
 <section id="scalability">
 <h4>Scalability<a class="headerlink" href="#scalability" title="Link to this heading">#</a></h4>
 <p>The <code class="docutils literal notranslate"><span class="pre">TimeDaemon</span></code>’s architecture supports scalability in the following ways:</p>
