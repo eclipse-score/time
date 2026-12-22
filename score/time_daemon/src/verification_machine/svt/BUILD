@@ -14,6 +14,19 @@
 load("@score_baselibs//:bazel/unit_tests.bzl", "cc_unit_test_suites_for_host_and_qnx")
 load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER_WARNING_FEATURES")
 
+cc_library(
+    name = "svt_verification_machine_config",
+    hdrs = [
+        "svt_verification_machine_config.h",
+    ],
+    features = COMPILER_WARNING_FEATURES,
+    tags = ["QM"],
+    visibility = ["//score/time_daemon:__subpackages__"],
+    deps = [
+        "//score/time_daemon/src/common/config:machine_config",
+    ],
+)
+
 [
     cc_library(
         name = name,
@@ -29,6 +42,7 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
         tags = ["QM"],
         visibility = ["//score/time_daemon:__subpackages__"],
         deps = [
+            ":svt_verification_machine_config",
             "//score/time_daemon/src/common/data_types:ptp_time_info",
             "//score/time_daemon/src/common/machines",
             "//score/time_daemon/src/verification_machine/core:verification_machine",
@@ -57,11 +71,30 @@ load("@score_baselibs//score/language/safecpp:toolchain_features.bzl", "COMPILER
 cc_unit_test_suites_for_host_and_qnx(
     name = "unit_test_suite",
     cc_unit_tests = [
+        ":svt_verification_machine_config_test",
         ":svt_verification_machine_test",
         ":svt_verification_machine_pipeline_integration_test",
     ],
     test_suites_from_sub_packages = ["//score/time_daemon/src/verification_machine/svt/validators:unit_test_suite"],
     visibility = ["//score/time_daemon:__subpackages__"],
+)
+
+cc_test(
+    name = "svt_verification_machine_config_test",
+    srcs = [
+        "svt_verification_machine_config_test.cpp",
+    ],
+    tags = [
+        "exclusive",
+        "unit",
+    ],
+    deps = [
+        ":svt_verification_machine_for_utests",
+        "//score/time/high_res_steady_time:high_res_steady_time_mock",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@score_baselibs//score/mw/log:console_only_backend",
+    ],
 )
 
 cc_test(

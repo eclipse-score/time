@@ -54,7 +54,7 @@ class GenericTimebaseHandler : public TimebaseHandler
     ~GenericTimebaseHandler() noexcept override;
 
     /// \brief Initializes the timebase handler. Call once, before Start().
-    void Initialize() noexcept override;
+    void Initialize(const ConfigProvider& config_provider) noexcept override;
 
     /// \brief Starts the timebase handler. Call after Initialize().
     /// \param token Stop token used to cancel initialization.
@@ -86,7 +86,7 @@ class GenericTimebaseHandler : public TimebaseHandler
 
   private:
     /// \brief Adds and connects machines. Initialize() calls this once.
-    virtual void CreateComponents() noexcept = 0;
+    virtual void CreateComponents(const ConfigProvider& config_provider) noexcept = 0;
 
     void PollInitialization() noexcept;
     void StartMachines() noexcept;
@@ -171,11 +171,11 @@ void GenericTimebaseHandler<T>::Subscribe(std::weak_ptr<Consumer<T>> consumer, c
 }
 
 template <typename T>
-void GenericTimebaseHandler<T>::Initialize() noexcept
+void GenericTimebaseHandler<T>::Initialize(const ConfigProvider& config_provider) noexcept
 {
     SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD_MESSAGE(!is_configured_, "Initialize() must be called only once");
 
-    CreateComponents();
+    CreateComponents(config_provider);
 
     init_job_runner_ = std::make_unique<JobRunner>(std::move(init_jobs_), name_ + "_init");
     is_configured_ = true;

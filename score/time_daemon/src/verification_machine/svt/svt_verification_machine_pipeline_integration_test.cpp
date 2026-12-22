@@ -24,6 +24,8 @@ namespace score
 namespace td
 {
 
+using namespace std::chrono_literals;
+
 // Verifies that PtpTimeInfo published by GPTPStubMachine flows correctly through
 // SvtVerificationMachine (SynchronizationValidator -> TimeoutValidator -> TimeJumpsValidator)
 // and emerges with the expected status fields intact.
@@ -33,7 +35,13 @@ class VerificationPipelineIntegrationTest : public ::testing::Test
     void SetUp() override
     {
         ptp_machine_ = CreateGPTPStubMachine("verif_pipeline_ptp");
-        verifier_ = CreateSvtVerificationMachine("verif_pipeline");
+        verifier_ = CreateSvtVerificationMachine(SvtVerificationMachineConfig{
+            MachineConfig{MachineName{"verif_pipeline"}, InitTimeout{20s}},
+            ReceptionTimeout{3300ms},
+            MaxTimeJumpAllowed{500us},
+            SyncDebounceThreshold{5s},
+            ValidFramesThreshold{2U},
+        });
 
         // Wire PTP machine output into the verification pipeline.
         ptp_machine_->SetPublishCallback([this](const PtpTimeInfo& data) {

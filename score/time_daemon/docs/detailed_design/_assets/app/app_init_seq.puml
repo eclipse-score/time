@@ -29,6 +29,7 @@ endlegend
 participant "LifecycleManager" as lcm #LightGreen
 participant "TimeDaemon" as td_app #LightCyan
 participant "Linked handler factory\n(default: S-CORE)" as factory #LightCyan
+participant "ConfigProvider\n(linked specializations)" as config_provider #LightCyan
 participant "GenericTimebaseHandler<T>\n(default: ScoreVehicleTimebaseHandler)" as tb_handler #LightCyan
 participant "Components" as components #Beige
 participant "JobRunner" as runner #LightCyan
@@ -60,11 +61,14 @@ td_app -> td_app : validate entire handler list
 alt empty list or null handler
     td_app --> lcm : EXIT_FAILURE (no handlers initialized)
 else valid composition
+    td_app -> config_provider : construct ConfigProvider{}
     loop handlers in list order
-        td_app -> tb_handler : Initialize()
+        td_app -> tb_handler : Initialize(config_provider)
         activate tb_handler
 
-        tb_handler -> tb_handler : CreateComponents()
+        tb_handler -> tb_handler : CreateComponents(config_provider)
+        tb_handler -> config_provider : Get<TimebaseConfig>()
+        config_provider --> tb_handler : linked configuration
         tb_handler -> components ** : create and Add() machines with timeouts
         tb_handler -> tb_handler : Publish() / Subscribe() topic wiring
         tb_handler -> runner ** : JobRunner(initialization jobs)

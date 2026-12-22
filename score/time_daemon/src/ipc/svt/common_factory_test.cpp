@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_daemon/src/common/data_types/ptp_time_info.h"
+#include "score/time_daemon/src/ipc/svt/config.h"
 #include "score/time_daemon/src/ipc/svt/publisher/factory.h"
 #include "score/time_daemon/src/ipc/svt/receiver/factory.h"
 
@@ -20,11 +21,14 @@
 namespace score::td
 {
 
+using namespace std::chrono_literals;
+
 TEST(FactoryImplTest, TestReadAndWrite)
 {
     // Create and initialize publisher and receiver
     auto receiver = CreateSvtReceiver();
-    auto publisher = CreateSvtPublisher("svt_publisher");
+    auto publisher = CreateSvtPublisher(
+        SvtPublisherConfig{MachineConfig{MachineName{"svt_publisher"}, InitTimeout{20s}}, SvtShmName{kSvtShmemPath}});
 
     EXPECT_TRUE(publisher->Init());
     EXPECT_TRUE(receiver->Init());

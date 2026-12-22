@@ -11,25 +11,19 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_handler.h"
+
 #include "score/time_daemon/src/application/timebase_handlers/generic/generic_timebase_handler.h"
+#include "score/time_daemon/src/application/timebase_handlers/score/vehicle_time/score_vehicle_timebase_config.h"
 #include "score/time_daemon/src/common/data_types/ptp_time_info.h"
+#include "score/time_daemon/src/config_provider.h"
 #include "score/time_daemon/src/control_flow_divider/ptp/factory.h"
 #include "score/time_daemon/src/ipc/svt/publisher/factory.h"
 #include "score/time_daemon/src/msg_broker/topic.h"
 #include "score/time_daemon/src/ptp_machine/shm/factory.h"
 #include "score/time_daemon/src/verification_machine/svt/factory.h"
 
-#include <chrono>
-
 namespace score::td
 {
-namespace
-{
-
-// comp_req__time_daemon__startup: overall initialization fails if not completed within 20 seconds.
-constexpr std::chrono::seconds kInitTimeout{20};
-
-}  // namespace
 
 ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler() noexcept
     : GenericTimebaseHandler<PtpTimeInfo>{"vehicle_time"}
@@ -37,15 +31,17 @@ ScoreVehicleTimebaseHandler::ScoreVehicleTimebaseHandler() noexcept
 }
 
 // req-Id: comp_req__time_daemon__init_timeout
-void ScoreVehicleTimebaseHandler::CreateComponents() noexcept
+void ScoreVehicleTimebaseHandler::CreateComponents(const ConfigProvider& config_provider) noexcept
 {
-    constexpr std::chrono::milliseconds kCtrlFlowDividerTimeout{250};
+    const auto config = config_provider.Get<ScoreVehicleTimebaseConfig>();
+
     // Start the control flow divider before the gPTP machine sends data.
     auto ctrl_flow_divider =
-        Add(CreatePtpControlFlowDivider("ptp_control_flow_divider", kCtrlFlowDividerTimeout), kInitTimeout);
-    auto gptp_machine = Add(CreateGPTPShmMachine("ptp_worker"), kInitTimeout);
-    auto verification_machine = Add(CreateSvtVerificationMachine("time_verification_worker"), kInitTimeout);
-    auto ipc_publisher = Add(CreateSvtPublisher("svt_ipc_publisher"), kInitTimeout);
+        Add(CreatePtpControlFlowDivider(config.control_flow_divider), config.control_flow_divider.init_timeout.Get());
+    auto gptp_machine = Add(CreateGPTPShmMachine(config.ptp_machine), config.ptp_machine.init_timeout.Get());
+    auto verification_machine =
+        Add(CreateSvtVerificationMachine(config.verification_machine), config.verification_machine.init_timeout.Get());
+    auto ipc_publisher = Add(CreateSvtPublisher(config.publisher), config.publisher.init_timeout.Get());
 
     const auto input_ptp_data_topic = Topic("in_ptp_data");
     const auto raw_ptp_data_topic = Topic("raw_ptp_data");

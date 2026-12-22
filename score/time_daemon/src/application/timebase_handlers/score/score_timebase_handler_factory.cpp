@@ -24,6 +24,7 @@ namespace score::td
 std::vector<std::unique_ptr<TimebaseHandler>> CreateTimebaseHandlers()
 {
     std::vector<std::unique_ptr<TimebaseHandler>> handlers;
+
     handlers.push_back(CreateVehicleTimebase());
     return handlers;
 }

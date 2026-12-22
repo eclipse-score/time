@@ -19,6 +19,7 @@
 #include <gtest/gtest.h>
 
 #include <atomic>
+#include <chrono>
 #include <future>
 #include <memory>
 #include <mutex>
@@ -26,6 +27,8 @@
 
 namespace score::td
 {
+
+using namespace std::chrono_literals;
 
 namespace
 {
@@ -60,7 +63,8 @@ class GPTPShmMachineIntegrationTest : public ::testing::Test
         ASSERT_TRUE(pub_.Open(name_));
         pub_.Publish(MakePublishedInfo());
 
-        machine_ = CreateGPTPShmMachine("ShmPTPMachine", name_);
+        machine_ = CreateGPTPShmMachine(GPTPShmMachineConfig{
+            MachineConfig{MachineName{"ShmPTPMachine"}, InitTimeout{20s}}, PollPeriod{50ms}, GptpIpcName{name_}});
         machine_->SetPublishCallback([this](const PtpTimeInfo& data) {
             {
                 std::lock_guard<std::mutex> lk(mu_);
@@ -97,7 +101,8 @@ TEST_F(GPTPShmMachineIntegrationTest, Init_WhenShmExists_ReturnsTrue)
 
 TEST_F(GPTPShmMachineIntegrationTest, Init_WhenShmMissing_ReturnsFalse)
 {
-    auto m = CreateGPTPShmMachine("NoShm", "/gptp_nosuchshm_xyz");
+    auto m = CreateGPTPShmMachine(GPTPShmMachineConfig{
+        MachineConfig{MachineName{"NoShm"}, InitTimeout{20s}}, PollPeriod{50ms}, GptpIpcName{"/gptp_nosuchshm_xyz"}});
     EXPECT_FALSE(m->Init());
 }
 

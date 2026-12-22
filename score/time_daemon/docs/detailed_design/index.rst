@@ -186,15 +186,19 @@ Application
 The ``Application`` component is the main entry point for TimeDaemon, orchestrating lifecycle and initialization of all daemon components.
 
 ``GenericTimebaseHandler<T>`` is the standard implementation base for custom timebase handlers. It manages
-machine initialization, startup, shutdown, and message routing. Concrete handlers override ``CreateComponents()``
-to select and connect machines for a particular timebase, following ``ScoreVehicleTimebaseHandler`` as the reference.
+machine initialization, startup, shutdown, and message routing. Concrete handlers override
+``CreateComponents(const ConfigProvider&)`` to select and connect machines for a particular timebase, following
+``ScoreVehicleTimebaseHandler`` as the reference. ``TimeDaemon::Initialize()`` passes the provider to each handler;
+the handler uses it to retrieve the configuration while creating its components.
 ``TimebaseHandler`` remains the polymorphic lifecycle contract used by the daemon and handler factory.
 Multiple handlers may exist, allowing different timebase implementations while maintaining consistent application structure.
 
 These objects are grouped under ``src/application/timebase_handlers/``. The interface and factory declaration
 live at that package's root, and ``generic/`` contains the reusable implementation. The ``score/`` subtree is
 project-specific: ``score_timebase_handler_factory.cpp`` defines the default S-CORE composition, and
-``ScoreVehicleTimebaseHandler`` in ``score/vehicle_time/`` selects the supplied Vehicle Time pipeline's machines, timings, topics, and wiring.
+``ScoreVehicleTimebaseHandler`` in ``score/vehicle_time/`` selects the supplied Vehicle Time pipeline's machines,
+topics, and wiring. The machine names and timings come from its configuration, whose S-CORE values are defined in
+``score/vehicle_time/score_vehicle_timebase_config_provider.cpp`` (see :ref:`time_daemon_link_time_configuration`).
 The generic contracts and daemon core do not depend on this S-CORE composition.
 
 .. _time_daemon_factory_composition:
@@ -212,7 +216,8 @@ A program linking ``time_daemon_core`` must link exactly one strong definition o
 including when it uses only the injected-handler constructor. Tests may supply a test-only factory implementation.
 The default binary links the ``score_timebase_handler_factory`` library; its
 ``score_timebase_handler_factory.cpp`` provider returns one ``ScoreVehicleTimebaseHandler`` through
-``CreateVehicleTimebase()``. The reusable ``time_daemon_core`` and
+``CreateVehicleTimebase()``. The S-CORE default values are supplied by the separately linked
+``score_vehicle_timebase_config`` library. The reusable ``time_daemon_core`` and
 ``time_daemon_main`` targets do not supply a provider. Custom binaries link their own provider with
 ``time_daemon_main`` instead of the default executable.
 
@@ -224,7 +229,8 @@ selection mechanisms. For integration and build examples, see :ref:`time_daemon_
 
 At runtime, ``TimeDaemon::Initialize()`` rejects an empty handler list or any null entry before calling any
 handler. These are configuration errors, distinct from missing or duplicate factory definitions at link time.
-For a valid list, it calls each handler's ``Initialize()`` in list order.
+For a valid list, it creates one ``ConfigProvider`` and calls each handler's ``Initialize(config_provider)`` in list
+order.
 
 Each generic handler retains shared ownership of its machines and ``MessageBroker``. Initialization jobs also
 retain their machines while needed. The broker holds weak producer and consumer references, so routing does
@@ -239,9 +245,10 @@ not keep machines alive. The generic base creates the broker; in ``CreateCompone
 Generic Handler Lifecycle
 '''''''''''''''''''''''''
 
-The following lifecycle describes ``GenericTimebaseHandler<T>``. Its owner serializes ``Initialize()``,
-``Start()``, ``RunOnce()``, and ``Stop()`` calls. ``Initialize()`` is called once, before ``Start(token)``:
-it invokes ``CreateComponents()``, constructs the initialization ``JobRunner``, and sets ``is_configured_``.
+The following lifecycle describes ``GenericTimebaseHandler<T>``. Its owner serializes
+``Initialize(config_provider)``, ``Start()``, ``RunOnce()``, and ``Stop()`` calls.
+``Initialize(config_provider)`` is called once, before ``Start(token)``: it invokes
+``CreateComponents(config_provider)``, constructs the initialization ``JobRunner``, and sets ``is_configured_``.
 The status remains ``kIdle``. Successful daemon initialization therefore means that setup is complete, not that
 machine initialization or startup is complete.
 
@@ -698,71 +705,43 @@ The daemon should have the following logging contexts:
 Variability
 ~~~~~~~~~~~
 
-Configuration files
-^^^^^^^^^^^^^^^^^^^
+.. _time_daemon_link_time_configuration:
 
-The ``TimeDaemon`` uses structured configuration files to enable customization of its runtime behavior. These data could be configured:
+Link-time timebase configuration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-1. Component-specific Configuration:
+Timebase configuration is fixed at link time; the daemon reads no configuration file. ``CreateTimebaseHandlers()``
+selects the handlers, and ``TimeDaemon::Initialize()`` passes a ``ConfigProvider`` to each one. The handler retrieves
+its typed timebase configuration in ``CreateComponents()`` and passes each machine its own configuration when
+calling its factory.
 
-   a. Each component can have dedicated configuration sections
-   b. Parameters such as update rates, timeouts, and thresholds can be specified
+Each machine config contains that machine's settings and derives from ``MachineConfig`` (machine name and
+initialization timeout). A timebase config groups the machine configs it uses. Values are supplied as ``constexpr``
+objects using ``ConfigValue<T, Tag>``, which makes missing or misordered values compile errors. For example:
 
-2. Topic Configuration:
+.. code-block:: cpp
 
-   a. Topics for the ``Message Broker`` can be defined in configuration
-   b. Publisher and subscriber relationships can be specified externally
-   c. Component roles (publisher/subscriber) can be assigned through configuration
-
-3. File Format and Structure: The configuration files use JSON format for readability and easy parsing:
-
-.. code-block:: json
-
+   struct SvtVerificationMachineConfig : MachineConfig
    {
-     "message_broker": {
-       "topics": [
-         {
-           "name": "raw_ptp_data",
-           "publishers": ["PtpMachine"],
-           "subscribers": ["ControlFlowDivider"]
-         },
-         {
-           "name": "input_ptp_data",
-           "publishers": ["ControlFlowDivider"],
-           "subscribers": ["VerificationMachine"]
-         },
-         {
-           "name": "verified_ptp_data",
-           "publishers": ["VerificationMachine"],
-           "subscribers": ["IPCMachine"]
-         }
-       ]
-     },
-     "ptp_machine": {
-       "update_interval_ms": 50,
-       "ptp_stack_type": "ptp",
-       "ptp_stack_parameters": {
-         "device": "/dev/ptp0"
-       }
-     },
-     "control_flow_divider": {
-       "timeout_ms": 500,
-       "publishing_rate_ms": 100
-     },
-     "verification_machine": {
-       "validation_stages": ["synchronization", "timejumps", "timeout"],
-       "timejumps_parameters": {
-         "max_backward_jump_ns": 100000
-       },
-       "timeout_parameters": {
-         "threshold_ns": 100000
-       }
-     },
-     "ipc_machine": {
-       "shared_memory_name": "vehicle_time",
-       "shared_memory_size": 4096
-     }
-   }
+       const ReceptionTimeout reception_timeout;
+       const MaxTimeJumpAllowed max_time_jump_allowed;
+       const SyncDebounceThreshold sync_debounce_threshold;
+       const ValidFramesThreshold valid_frames_threshold;
+   };
+
+   struct ScoreVehicleTimebaseConfig
+   {
+       const PtpControlFlowDividerConfig control_flow_divider;
+       const GPTPShmMachineConfig ptp_machine;
+       const SvtVerificationMachineConfig verification_machine;
+       const SvtPublisherConfig publisher;
+   };
+
+The ``ScoreVehicleTimebaseConfig`` type and provider specialization are declared in
+``score_vehicle_timebase_config.h``. The S-CORE default specialization is defined in
+``score_vehicle_timebase_config_provider.cpp`` and linked separately, so integrators can provide their own values.
+The standard handler creates and connects its machines from the retrieved config; a different machine composition
+can use a custom handler and factory.
 
 Scalability
 ^^^^^^^^^^^
