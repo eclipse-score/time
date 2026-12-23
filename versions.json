@@ -28,10 +28,6 @@
     "url": "https://eclipse-score.github.io/time/pr-329/"
   },
   {
-    "version": "pr-341",
-    "url": "https://eclipse-score.github.io/time/pr-341/"
-  },
-  {
     "version": "pr-360",
     "url": "https://eclipse-score.github.io/time/pr-360/"
   },
@@ -46,21 +42,5 @@
   {
     "version": "pr-482",
     "url": "https://eclipse-score.github.io/time/pr-482/"
-  },
-  {
-    "version": "pr-494",
-    "url": "https://eclipse-score.github.io/time/pr-494/"
-  },
-  {
-    "version": "pr-495",
-    "url": "https://eclipse-score.github.io/time/pr-495/"
-  },
-  {
-    "version": "pr-496",
-    "url": "https://eclipse-score.github.io/time/pr-496/"
-  },
-  {
-    "version": "pr-483",
-    "url": "https://eclipse-score.github.io/time/pr-483/"
   }
 ]
